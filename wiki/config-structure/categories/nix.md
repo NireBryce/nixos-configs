@@ -1,6 +1,6 @@
 # `nix` — `general-config/nix/`
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-11-25_
 
 ## Contents
 
@@ -26,7 +26,11 @@ _Last modified: 2026-10-22_
     (since 2026-09-26: service accounts don't reach the daemon),
     `nix.channel.enable = false` (paired with
     fixes for `comma` and `nix-index` not wanting channel-based lookups),
-    and `nixpkgs.config.allowUnfree = true`.
+    and `nixpkgs.config.allowUnfree = true`. While channels are disabled,
+    the activation script `remove-stale-channels` deletes leftover channel
+    symlinks (`/nix/var/nix/profiles/per-user/root`, and each user's
+    `~/.nix-defexpr` and `~/.local/state/nix/profiles`), which nixpkgs'
+    pre-switch check otherwise warns about on every switch.
   - `darwin` — the same shape minus `nix.settings.allowed-users` and
     `nix.channel.enable`; the latter is left out rather
     than guessed at because it isn't confirmed to exist on nix-darwin, and
