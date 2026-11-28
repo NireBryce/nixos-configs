@@ -18,9 +18,20 @@
             # put a second, plain build beside it, both claiming
             # bin/protontricks.
             protontricks.enable = true;
+            # proton-ge-bin is GE-Proton from nixpkgs: it shows up in Steam's
+            # compatibility tool list and updates with the flake lock, so
+            # protonup-qt downloads are no longer needed for it.
             extraCompatPackages = with pkgs; [
+                proton-ge-bin
                 steamtinkerlaunch
             ];
+
+            # extest is left off. nixpkgs' extest.enable preloads only the
+            # i686 libextest.so, and the Steam client has been 64-bit
+            # (~/.local/share/Steam/steamrt64/steam) since at least
+            # 2026-11-28, so the loader skips the library and it translates
+            # nothing. The preload would also reach every game Steam starts,
+            # in Gaming Mode as well as Plasma.
         };
 
         environment.systemPackages = with pkgs; [
