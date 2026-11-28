@@ -1,6 +1,6 @@
 # Wiki index, for agents
 
-_Last modified: 2026-11-07_
+_Last modified: 2026-11-28_
 
 Condensed from [00-INDEX.md](00-INDEX.md). Routing only.
 
@@ -26,6 +26,7 @@ root holds only entry points.
   [module files](config-structure/module-files.md),
   [where modules go](config-structure/where-modules-go.md), the style guides,
   [impermanence and secrets](config-structure/impermanence-and-secrets.md),
+  [plasma-manager](config-structure/plasma-manager.md),
   and [`categories/`](config-structure/categories/00-INDEX.md), one page per category.
 - [`fleet/`](fleet/) — the machines: [hosts](fleet/hosts.md),
   [disk formatting](fleet/disk-formatting.md),

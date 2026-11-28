@@ -165,6 +165,8 @@ command that touches it, from `.agents/lessons-map.toml`.
   `.agents/rules/flake-modules.md`, `wiki/config-structure/module-files.md`.
 - Home Manager shell/dotfiles: `home.file` text concatenates — skill
   `home-manager-dotfiles`, `.agents/rules/home-manager.md`.
+- Plasma settings (plasma-manager): removing a declaration leaves its old
+  value in place — skill `plasma-manager`.
 - Impermanence, initrd, host hardware: trust `/proc/1/mountinfo` over `lsblk`
   — skill `impermanence-initrd`, `.agents/rules/impermanence.md`.
 - Adding or platform-gating a package: Homebrew overlap is never automatic —
