@@ -115,12 +115,19 @@
                         accelerationProfile = "none";
                     }
                     {
-                        # A spare mouse kept configured left-handed; name is
-                        # copied verbatim from kcminputrc, leading spaces included.
+                        # Every mouse on this host is right-handed. This one
+                        # was set left-handed here until 2026-11-28; its
+                        # buttons are now handled in the mouse's firmware.
+                        # Explicitly false rather than removed:
+                        # plasma-manager leaves a key it stops managing in
+                        # place, so dropping the entry would leave the
+                        # earlier LeftHanded=true in kcminputrc. Name is
+                        # copied verbatim from kcminputrc, leading spaces
+                        # included.
                         name       = "  Mouse for Windows";
                         vendorId   = "045e";
                         productId  = "9";
-                        leftHanded = true;
+                        leftHanded = false;
                     }
                 ];
 
