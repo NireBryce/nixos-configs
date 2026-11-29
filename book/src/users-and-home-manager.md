@@ -49,6 +49,43 @@ A host-specific Home Manager addition leaves the aggregate alone: the host
 appends it to its own `home-manager.users.elly.imports`. Tenacity does this
 for its Plasma configuration (`host-config/tenacity/configuration/plasma-tenacity.nix`).
 
+### Plasma settings through plasma-manager
+
+That Plasma configuration uses plasma-manager, a Home Manager module that
+edits KDE's rc files in `~/.config` in place instead of owning them. It runs
+at every Home Manager activation (each switch, and each boot through
+`home-manager-elly.service`) and handles each key of the evaluated
+`programs.plasma.configFile` one of three ways:
+
+| In the evaluated config | What happens to the rc file |
+|---|---|
+| a value | the key is written |
+| `null` | the key is deleted |
+| not present | the key is left as it was |
+
+Three consequences follow:
+
+- **Deleting a declaration does not undo it.** The old value stays in the rc
+  file with nothing managing it. To reverse a setting, keep the declaration
+  and write the opposite value, or `null` to return the key to KDE's
+  default. The spare mouse in `plasma-tenacity.nix` went from
+  `leftHanded = true` to `false` this way.
+- **A typed device entry deletes the keys it leaves unset.** An entry in
+  `input.mice` or `input.touchpads` sends `null` for every option not given,
+  so removing one line from it resets that key.
+- **A System Settings change to an undeclared key of a declared device is
+  lost** at the next activation. Declare the key if it should stay.
+
+Before switching, evaluate
+`config.home-manager.users.elly.programs.plasma.configFile.<file>` to see
+each key's `value`; after switching, read the rc file itself.
+`programs.plasma.overrideConfig` would make the declarations authoritative,
+but it does so by deleting whole rc files, and `plasma-tenacity.nix` covers
+only part of the live settings. The full mechanism, the hex device-ID rule
+and how to capture a setting are in
+[plasma-manager.md](../../wiki/config-structure/plasma-manager.md) and
+the `plasma-manager` skill.
+
 Every host shares the aggregate, so **everything in it has to survive
 darwin**. [Darwin edge cases](darwin.md) covers how.
 
@@ -165,5 +202,6 @@ Test on the target host and say whether you evaluated, built or switched.
 - `flake/doc/trailhead-home-manager-standalone.md`
 - `flake/scripts/hm-collisions.sh`, `.justfile`, `AGENTS.md`
 - [system.md](../../wiki/config-structure/categories/system.md)
+- [plasma-manager.md](../../wiki/config-structure/plasma-manager.md)
 - [flake-parts-port-notes.md](../../wiki/config-structure/flake-parts-port-notes.md)
 - [maintenance.md](../../wiki/upkeep-and-admin/maintenance.md)
