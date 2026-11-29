@@ -20,6 +20,10 @@
 # wiki/config-structure/categories/desktop-env.md -- read that before
 # re-capturing, or the exclusions get silently swept back in.
 #
+# Removing a declaration here does not undo it on the machine: the old value
+# stays in the rc file. Write the opposite value or null instead -- skill
+# plasma-manager, wiki/config-structure/plasma-manager.md.
+#
 # The one fact worth carrying here: nearly every default Meta-based
 # kwin/plasmashell shortcut on this machine is deliberately UNBOUND, and
 # that is captured as configuration. Nothing in this repo says why.
@@ -115,12 +119,20 @@
                         accelerationProfile = "none";
                     }
                     {
-                        # A spare mouse kept configured left-handed; name is
-                        # copied verbatim from kcminputrc, leading spaces included.
+                        # Every mouse on this host is right-handed. This one
+                        # was set left-handed here until 2026-11-28; its
+                        # buttons are now handled in the mouse's firmware.
+                        # The entry stays, with false written out: removing
+                        # the whole entry would leave the earlier
+                        # LeftHanded=true in kcminputrc, because
+                        # plasma-manager does not touch a group it no longer
+                        # emits (wiki/config-structure/plasma-manager.md).
+                        # Name is copied verbatim from kcminputrc, leading
+                        # spaces included.
                         name       = "  Mouse for Windows";
                         vendorId   = "045e";
                         productId  = "9";
-                        leftHanded = true;
+                        leftHanded = false;
                     }
                 ];
 

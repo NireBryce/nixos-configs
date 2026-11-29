@@ -2,6 +2,9 @@
   "attribution": {
     "commit": "Co-Authored-By: Claude"
   },
+  "skillOverrides": {
+    "ship-local": "off"
+  },
   "permissions": {
     "allow": [
       "Bash(just wiki-lint)",

@@ -29,6 +29,13 @@ paths:
   `just install-hooks`, or by the SessionStart hook) is the backstop: it
   auto-corrects only the `Claude <model> <email>` shape; any other agent's
   trailer passes through.
+- `skillOverrides` in `.agents/settings.json` turns off one of Claude
+  Code's own built-ins, listed as `ship-local (ship)`, by its key
+  `ship-local`. It took the name `ship`, so the repo's own
+  `.agents/skills/ship` disappeared from the listing and "ship it" stopped
+  triggering it (2026-11-28). The key names the built-in only, never the
+  repo's `ship`. Unconfirmed until a new session's listing shows the repo's
+  `ship`; if it doesn't, the key is wrong.
 - Guard fixtures live in `flake/scripts/tests/test_guards.py` (`just guards-test`);
   a guard's path patterns and its fixtures change together.
 

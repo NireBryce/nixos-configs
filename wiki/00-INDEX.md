@@ -1,6 +1,6 @@
 # Wiki
 
-_Last modified: 2026-11-07_
+_Last modified: 2026-11-28_
 
 This is the wiki's topic index. The `flake/` folder is meant to be browsed by
 its file tree, with documentation next to the code; the heavy modularization
@@ -69,6 +69,7 @@ root holds only entry points.
   [module files](config-structure/module-files.md),
   [where modules go](config-structure/where-modules-go.md), the style guides,
   [impermanence and secrets](config-structure/impermanence-and-secrets.md),
+  [plasma-manager](config-structure/plasma-manager.md),
   and [`categories/`](config-structure/categories/00-INDEX.md), one page per category.
 - [`fleet/`](fleet/) — the machines: [hosts](fleet/hosts.md),
   [disk formatting](fleet/disk-formatting.md),
