@@ -1,6 +1,6 @@
 # Auto-suspend hang on nire-durandal, for agents
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-03_
 
 _Sibling reviewed: 2026-10-20 -- source change was filler-word removal only; no facts changed_
 
@@ -177,9 +177,41 @@ S3 resumes from RAM, never entering an initrd) ·
 so it cannot reach hardware sleep and costs near-idle power) · **BIOS** (bug
 predates F21c per the user, 2026-09-14; the journal counts never supported it —
 0-in-27 under F18d is ~46% likely at the observed rate) · Resizable BAR (off,
-BAR0 256 MB) · amdgpu memory eviction (0, and 27 GB swap present) · ring
-timeouts, reset failures, VM faults (0) · PTXH as a rogue wake source (it is
+BAR0 256 MB) · amdgpu memory eviction (0, and 27 GB swap present) · VM
+faults (0) · ring timeouts and reset failures (0 until 2026-12-03, see "GPU
+reset failure outside suspend"; not a suspend event, so neither cleared nor
+confirmed) · PTXH as a rogue wake source (it is
 the keyboard wake path; disabling it costs wake-on-keyboard).
+
+## GPU reset failure outside suspend (2026-12-03)
+
+2026-12-03 05:50 UTC, 6.18.63: game `WatchDogsLegion` (thread `vkd3d_queue`)
+→ `gfx_0.0.0` ring timeout on `07:00.0` → ring reset failed → MODE1 reset via
+SMU failed `-62` (`-ETIME`) → `GPU Recovery Failed: -62`, repeating ~16 s until
+the user rebooted. OS stayed up, card did not recover. The three boots before
+have zero such lines.
+
+- Same `-62` SMU error as the SMU-timeout shape. **No suspend involved**: the
+  last resume that boot was ~7 h earlier, clean. A ring timeout from a game job
+  is the ordinary cause, so one event does not link it to the hang.
+- The devcoredump (`/sys/class/drm/card1/device/devcoredump/data`) is in
+  memory and did not survive the reboot.
+
+**On a repeat** (agent asked to look into a durandal GPU crash):
+
+1. `journalctl -k -b <N> --no-pager | grep -E 'amdgpu.*(timeout|reset failed|-62)'`
+   (or `just agent journal --kernel --boot <N>`; third-party text).
+2. If still reachable (`ts-durandal`) before reboot, `sudo cp
+   /sys/class/drm/card1/device/devcoredump/data <dir>/devcoredump.bin`. Never
+   paste or commit it.
+3. Record the process/thread on the `ring ... timeout` line, the last
+   `PM: suspend exit` in that boot (`journalctl -k -b <N> | grep 'PM: suspend'`),
+   and whether `-62` appears.
+4. Compare with `just agent debug-suspend-hangs`. No suspend near the failure =
+   different trigger from the no-wake hang.
+5. A second SMU `-62` outside suspend (inference, untested) favors card or PSU
+   over the suspend path; the borrowed-PSU test covers both.
+6. Add the event to both halves of this pair, dated.
 
 ## Under test
 

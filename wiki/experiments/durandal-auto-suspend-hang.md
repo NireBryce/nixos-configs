@@ -1,6 +1,6 @@
 # Auto-suspend hang on nire-durandal
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-03_
 
 `nire-durandal` suspends into S3 and then cannot be woken — keyboard, power
 button, nothing — until power is physically removed at the PSU. **Status:
@@ -22,6 +22,7 @@ it too long and RAM goes, taking the session.
 - [The machine is asleep, not wedged](#the-machine-is-asleep-not-wedged)
 - [Established](#established)
 - [Ruled out](#ruled-out)
+- [A GPU reset failure outside suspend (2026-12-03)](#a-gpu-reset-failure-outside-suspend-2026-12-03)
 - [Under test](#under-test)
 - [Progress](#progress)
 - [Short sleeps and the PSU hypothesis](#short-sleeps-and-the-psu-hypothesis)
@@ -117,13 +118,56 @@ Two consequences, both load-bearing:
   the probe's, `sleep.target` has one dependency, and there are no
   `/etc/systemd/system-sleep` hooks.
 - **Resizable BAR** — off; GPU BAR0 is 256 MB.
-- **amdgpu memory eviction**, **ring timeouts, reset failures, VM faults** —
-  zero occurrences; 27 GB of swap present, so the eviction precondition fails.
+- **amdgpu memory eviction** — zero occurrences; 27 GB of swap present, so the
+  eviction precondition fails. **Ring timeouts, reset failures, VM faults** —
+  zero occurrences until 2026-12-03, when a game produced a ring timeout and a
+  failed reset (see [A GPU reset failure outside
+  suspend](#a-gpu-reset-failure-outside-suspend-2026-12-03)). Not a suspend
+  event, so still not cleared or confirmed as related.
 - **PTXH as a rogue wake source.** `01:00.0` is the only device with wakeup
   activity, but that is because **it is the keyboard wake path** — a keypress
   arrives as a controller-level PME, never as the Moonlander's own remote
   wakeup, so `1-6/power/wakeup_count` stays 0 and means nothing. Disabling PTXH
   would cost wake-on-keyboard for real. Not a fault.
+
+## A GPU reset failure outside suspend (2026-12-03)
+
+At 2026-12-03 05:50 UTC (boot -1 of that day's session, kernel 6.18.63) a game
+(process `WatchDogsLegion`, thread `vkd3d_queue`) hit a `gfx_0.0.0` ring
+timeout on `0000:07:00.0`. The ring reset failed, then the MODE1 reset through
+the SMU failed with `-62` (`-ETIME`), and `GPU Recovery Failed: -62`. The
+sequence repeated about every 16 s until the user rebooted; the OS stayed up
+and the card did not come back. The previous three boots have no such lines.
+
+- **Same error as the SMU-timeout shape above:** `-62` from the SMU on
+  `07:00.0`. Both mean the SMU stopped answering.
+- **No suspend was involved.** The last resume that boot was about 7 hours
+  earlier and was clean. A ring timeout from a game job is also the ordinary
+  cause of this log, so one event does not link it to the hang.
+- **The devcoredump did not survive.** The kernel logged
+  `/sys/class/drm/card1/device/devcoredump/data`; that file is in memory and
+  is gone after a reboot.
+
+**If it happens again** (this is the checklist for an agent asked to look into
+a GPU crash on durandal; do it before concluding anything):
+
+1. List the amdgpu failures per boot:
+   `journalctl -k -b <N> --no-pager | grep -E 'amdgpu.*(timeout|reset failed|-62)'`
+   (or `just agent journal --kernel --boot <N>`; the output is third-party text).
+2. If the machine is still reachable (ssh as `ts-durandal`) before a reboot,
+   copy the coredump off first: `sudo cp
+   /sys/class/drm/card1/device/devcoredump/data <dir>/devcoredump.bin`. Do not
+   paste it into the conversation or commit it.
+3. Record: the process and thread named on the `ring ... timeout` line, the
+   time of the last `PM: suspend exit` in the same boot (`journalctl -k -b <N>
+   | grep 'PM: suspend'`), and whether `-62` appears.
+4. Compare with the hang list: `just agent debug-suspend-hangs` prints the
+   suspend pairs on the host. A failure with no suspend near it is a different
+   trigger from the no-wake hang.
+5. Weigh a repeat. A second SMU `-62` outside suspend (inference, untested)
+   makes the card or PSU a better explanation than the suspend path, and the
+   borrowed-PSU test under "Short sleeps and the PSU hypothesis" covers both.
+6. Add the event to this page and to the `-for-agents` sibling, with the date.
 
 ## Under test
 
