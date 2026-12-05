@@ -339,6 +339,7 @@ preflight:
     @python3 flake/scripts/tests/test_retire_old_ssh_sign.py
     @python3 flake/scripts/tests/test_rebuild_ssh_sign_note.py
     @python3 flake/scripts/tests/test_tailscale_acl_token.py
+    @python3 flake/scripts/tests/test_git_config_isolation.py
     @just guards-test
     @just preflight-mirror-test
     @python3 flake/scripts/tests/test_offline_checks.py

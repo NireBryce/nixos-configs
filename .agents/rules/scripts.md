@@ -30,6 +30,13 @@ paths:
   user when you propose the script.
 - A new checker is tested against a case it should catch, in the same
   commit (§1 in `wiki/agent-lessons-learned.md`).
+- **A test that commits in a temp repo ignores the user's git config**:
+  point `GIT_CONFIG_GLOBAL` at `os.devnull` with `GIT_CONFIG_NOSYSTEM=1`
+  in the env its git calls get, or pass `-c commit.gpgsign=false`. The
+  user's global config signs commits through an SSH agent, so a fixture
+  commit would wait on an approval prompt.
+  `flake/scripts/tests/test_git_config_isolation.py` (in preflight) fails a
+  test file that commits without either.
 - A `preflight` recipe step must use literal paths, not `{{scripts}}`:
   `.agents/scripts/preflight-brief.py` runs each step verbatim as just's
   `--show` prints it, without substitutions.
