@@ -1,6 +1,6 @@
 # Wiki style guide, for agents
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-05_
 
 Condensed from [styleguide.md](styleguide.md). Rules only here. The *repo's* style guide is
 [../config-structure/conventions.md](../config-structure/conventions.md); module formatting is
@@ -34,7 +34,8 @@ A category page's order: **category contents → category-specific mechanism not
 1. `# Title`
 2. `_Last modified: YYYY-MM-DD_` — **bump it in the same change you edit
    content in.** A purely mechanical touch doesn't need it. This line is
-   load-bearing for the `siblings` check.
+   load-bearing for the `siblings` check, and it orders
+   [recently-changed.md](recently-changed.md).
 3. intro prose (what this page is), then the condensed-version blockquote
 4. `## Contents` — one bullet per `##` heading, **after** the intro, not
    before it.

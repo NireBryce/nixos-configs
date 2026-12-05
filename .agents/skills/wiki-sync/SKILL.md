@@ -58,6 +58,12 @@ Only the columns the marker calls hand-written are yours to edit.
 `just wiki-gen`. Do not bump the date for a regeneration
 (`wiki/meta/styleguide.md`, "Generated tables").
 
+**Bumping a page's `_Last modified:` line, or adding, moving or deleting a
+page, makes the recent-pages tables stale** (`wiki/meta/recently-changed.md`,
+`wiki/meta/recently-created.md`). The pre-commit hook regenerates them when a
+commit stages a wiki page. Without the hook, run `just wiki-gen --recent`
+before committing; `just wiki-lint` fails until you do.
+
 ## Procedure
 
 1. **Name what changed as facts, not files** ("host X now imports category Y",

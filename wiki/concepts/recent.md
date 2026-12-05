@@ -13,6 +13,17 @@ _Last swept for new concepts: 2026-12-05_
 
 ## Entries
 
+### Recent-pages tables
+_Introduced: 2026-12-05 · Checked: 2026-12-05_
+
+Two generated tables list the wiki pages edited most recently (by each
+page's `_Last modified:` line) and added most recently (by git history,
+renames followed). A wiki edit makes them stale; the pre-commit hook
+regenerates them, and wiki-lint fails while they are out of date.
+
+Where: `wiki/meta/scripts/recent_pages.py`, `.githooks/pre-commit`
+Anchor: `CHANGED_LIMIT`
+
 ### Concept rotation
 _Introduced: 2026-12-05 · Checked: 2026-12-05_
 

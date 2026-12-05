@@ -43,7 +43,11 @@ also keeps a region update from tripping the `siblings` check.
 Parsing is reused from nixtree.py (hosts.nix, category shims, host import
 lists, class declarations), never restated here.
 
-    wiki_gen.py [--check] [repo-root]
+    wiki_gen.py [--check] [--recent] [repo-root]
+
+`--recent` limits the run to the two recent-pages regions
+(recent_pages.py), for the pre-commit hook: they are the ones a wiki page
+edit makes stale, and the full run needs nix for the module-layout diagram.
 
 Pure stdlib; fixture tests in test_wiki_gen.py (`just wiki-gen-test`, part
 of `just preflight` and so of CI).
@@ -58,6 +62,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mdfence  # noqa: E402
 import nixtree  # noqa: E402
+import recent_pages  # noqa: E402
 import wikicore  # noqa: E402
 
 START = re.compile(r'(?m)^<!-- generated:([\w-]+)\b[^\n]*-->[ \t]*$')
@@ -318,6 +323,17 @@ def skill_rows(root):
         }
 
 
+def recent_rows(rows_fn):
+    """A recent_pages.py row function with its HistoryError reported as a
+    GenError, so a missing git history is a finding, not a traceback."""
+    def rows(root):
+        try:
+            yield from rows_fn(root)
+        except recent_pages.HistoryError as error:
+            raise GenError(str(error)) from error
+    return rows
+
+
 REGIONS = {region.name: region for region in [
     Region('skills-index', 'wiki/meta/skills-index.md',
            f'the frontmatter of each {SKILLS_DIR}/*/SKILL.md',
@@ -340,15 +356,26 @@ REGIONS = {region.name: region for region in [
     Block('module-layout', 'wiki/config-structure/architecture.md',
           'the categories under flake/modules/, drawn by the flake-module-graph input',
           module_layout),
+    Region('recently-changed', recent_pages.CHANGED_PAGE,
+           recent_pages.CHANGED_SOURCE, recent_pages.CHANGED_HEADERS,
+           'Path', [], recent_rows(recent_pages.changed_rows)),
+    Region('recently-created', recent_pages.CREATED_PAGE,
+           recent_pages.CREATED_SOURCE, recent_pages.CREATED_HEADERS,
+           'Path', [], recent_rows(recent_pages.created_rows)),
 ]}
+
+# The regions a wiki page edit can make stale, which the pre-commit hook
+# regenerates with `--only` (the others change with their sources).
+RECENT_REGIONS = ('recently-changed', 'recently-created')
 
 
 # --- driving it -----------------------------------------------------------
 
-def run(root, write):
+def run(root, write, only=None):
     """Walks every wiki page's regions. Returns (findings, notes): findings
     are what --check fails on; notes are what a write run reports (dropped
-    rows' hand text). With `write`, stale regions are rewritten in place."""
+    rows' hand text). With `write`, stale regions are rewritten in place.
+    `only`, a set of region names, limits the run to those regions."""
     findings, notes, seen = [], [], {}
     for page in wikicore.wiki_md(root):
         text = page.read_text()
@@ -367,6 +394,8 @@ def run(root, write):
         for match in regions:
             name = match.group('name')
             seen.setdefault(name, []).append(rel)
+            if only is not None and name in REGIONS and name not in only:
+                continue  # a known region this run wasn't asked for
             region = REGIONS.get(name)
             if region is None:
                 findings.append(
@@ -405,6 +434,8 @@ def run(root, write):
             page.write_text(''.join(new_text) + text[pos:])
             notes.append(f"updated  {rel}")
     for name, region in REGIONS.items():
+        if only is not None and name not in only:
+            continue
         where = seen.get(name, [])
         if region.page not in where:
             findings.append(
@@ -427,10 +458,11 @@ def check(root):
 def main(argv):
     args = argv[1:]
     write = '--check' not in args
-    args = [arg for arg in args if arg != '--check']
+    only = set(RECENT_REGIONS) if '--recent' in args else None
+    args = [arg for arg in args if arg not in ('--check', '--recent')]
     root = (pathlib.Path(args[0]).resolve() if args
             else pathlib.Path(__file__).resolve().parents[3])
-    findings, notes = run(root, write)
+    findings, notes = run(root, write, only)
     for note in notes:
         print(note)
     for finding in findings:
