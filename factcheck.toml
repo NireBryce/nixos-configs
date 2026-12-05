@@ -13,14 +13,20 @@ pages = ["wiki/**/*.md"]
 line = '_Last modified: {date}_'
 
 [contents]
-exempt = ['^wiki/agent-lessons-learned(\.md|/)', '-for-agents\.md$']
+# The concept pages hold one `## Entries` section; a Contents block
+# listing only that heading would add nothing.
+exempt = ['^wiki/agent-lessons-learned(\.md|/)', '-for-agents\.md$',
+          '^wiki/concepts/']
 
 [siblings]
 suffix = "-for-agents"
 required-words = 1000
 budget = 0.5
 fold-heading = "Quick facts"
-exempt = ['^wiki/agent-lessons-learned(\.md|/)', '-history\.md$']
+# The glossary is a lookup list that grows without bound (its recent.md
+# feeder is capped instead; tools/docchecks/concepts.py).
+exempt = ['^wiki/agent-lessons-learned(\.md|/)', '-history\.md$',
+          '^wiki/concepts/glossary\.md$']
 
 [recipes]
 justfile = ".justfile"
@@ -51,4 +57,5 @@ load = ["tools/docchecks/tree.py",
         "tools/docchecks/routes.py",
         "tools/docchecks/lessons.py",
         "tools/docchecks/nixos_regions.py",
-        "tools/docchecks/skills_index.py"]
+        "tools/docchecks/skills_index.py",
+        "tools/docchecks/concepts.py"]

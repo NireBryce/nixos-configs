@@ -131,6 +131,12 @@ paths   = ["wiki/agent-lessons-learned.md", "wiki/agent-lessons-learned/**", ".a
 see     = "wiki/agent-lessons-learned.md"
 remind  = "Lessons: a new lesson goes in its Home too, and here in .agents/lessons-map.toml when it applies to a path or a command; an entry whose lesson gained a mechanism names it under Enforced. `factcheck lessons` checks the shape."
 
+[[topic]]
+id      = "wiki-concepts"
+paths   = ["wiki/concepts/**"]
+skill   = "wiki-concepts"
+remind  = "Concept pages: new entries go at the top of recent.md with a git-derived Introduced date; make room with `just wiki-concepts rotate`, not by trimming. The CONCEPTS check parses the date, Where and Anchor lines."
+
 # -- commands ---------------------------------------------------------------
 
 [[topic]]

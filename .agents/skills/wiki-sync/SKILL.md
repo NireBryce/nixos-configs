@@ -27,6 +27,10 @@ small single-module internal edits). Grep first instead of opening every page.
 - Adding a `just agent` script (skill `agent-scripts`): add one line naming it
   on the `-for-agents` page for its topic, where an agent doing that task will
   look. If no page fits, skip.
+- Introducing a term, convention or mechanism a reader will meet without a
+  definition: add an entry to `wiki/concepts/recent.md` (skill
+  `wiki-concepts`). Renaming or removing one that has an entry: wiki-lint's
+  `CONCEPTS` check fails until the entry follows.
 
 Narrower cases have their own instructions; read them first:
 

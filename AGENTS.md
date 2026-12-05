@@ -32,8 +32,10 @@ reason.
   on boot. (Safety)
 - **Never decrypt sops output into the conversation.** (Safety)
 - **File issues and PRs only in `NireBryce/nixos-configs`**, unless the user
-  asks for a specific filing elsewhere. Security notes go in the private
-  `elly/infra-notes` repo, never in public text. (Working in this repo)
+  asks for a specific filing elsewhere, or skill `suggest-features` files a
+  feature request on a non-fork repo with the same owner. Security notes go
+  in the private `elly/infra-notes` repo, never in public text. (Working in
+  this repo)
 - **"push" means skill `ship`, landing on `experimental`**; `main` is
   promotion-only. (Working in this repo)
 - **Do work that will branch, commit or check out in its own worktree**,
@@ -224,7 +226,10 @@ branch --show-current`.
 another project (nixpkgs, ble.sh, carapace, anything else). The one exception
 is the user asking, in their own message, for that specific filing on that
 specific project; approving a list of tasks doesn't count, even if one item is
-an upstream filing. Skill `propose-issue` files here only. Drafts for other
+an upstream filing. Skill `propose-issue` files here only. The standing
+exception is skill `suggest-features`: feature requests (not bugs) on a repo
+whose owner, checked with `gh` at filing time, is this repo's owner, and that
+is not a fork. Drafts for other
 projects (`_loose-ends/bugs-pending-submission/`, `wiki/meta/open-threads.md`)
 are for the user to file; don't file, edit or close them unless asked. Security
 notes are the other exception (next paragraph). A filing here can still ping
@@ -312,6 +317,11 @@ flow). List a departure from a documented default (for example, a worktree
 path other than the one a skill names). Omit the section when there were no
 choices, and for read-only investigation and Q&A replies. Don't write
 "none".
+
+**Request the features you needed.** When a tool, script or check made you
+write a workaround, a stub or a repeated manual step during the task, load
+skill `suggest-features`: it puts the request in the report and files it on
+repos this repo's owner owns. Skip it when the task needed no workaround.
 
 **Surface related research you already hit.** At the end of the report, below the choices list if there is one, add
 a "Related documents, concepts and research" section when a document, concept

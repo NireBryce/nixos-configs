@@ -42,7 +42,8 @@ confirmation does not count, and neither does folding it into another
 approval. For an upstream bug, still track it here (`bug` label, or
 `wiki/meta/open-threads.md` / `_loose-ends/bugs-pending-submission/` if a
 draft write-up is what you have). The upstream filing is a separate ask by
-name.
+name. Feature requests (not bugs) on repos with this repo's owner have
+their own standing rule: skill `suggest-features`.
 
 ## Why propose instead of just filing
 

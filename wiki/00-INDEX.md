@@ -1,6 +1,6 @@
 # Wiki
 
-_Last modified: 2026-11-28_
+_Last modified: 2026-12-05_
 
 This is the wiki's topic index. The `flake/` folder is meant to be browsed by
 its file tree, with documentation next to the code; the heavy modularization
@@ -90,6 +90,9 @@ root holds only entry points.
   [risk and impact ratings](llm-aided-dev/risk-and-impact.md) (the 1-10 scale for PR bodies and issues),
   [skill locations](llm-aided-dev/skill-locations.md) (`.agents/skills`, the `.claude/skills` symlink, and loading a skill),
   [third-party text](llm-aided-dev/untrusted-text.md) (issue titles, journal lines and device strings that reach an agent, and what filters them).
+- [`concepts/`](concepts/) — terms the repo introduced:
+  [recently introduced](concepts/recent.md) (newest first, capped at 1,000 words)
+  and the [glossary](concepts/glossary.md) (older ones, alphabetical); skill `wiki-concepts`.
 - [`meta/`](meta/) — the wiki's own rules and the repo's memory:
   [style guide](meta/styleguide.md), [traps and skills](meta/traps-and-skills.md),
   [history](meta/history.md), [open threads](meta/open-threads.md), and `scripts/`.
@@ -157,6 +160,10 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
   `/root`-wipe-on-boot mechanism, which hosts opt in, sops-nix.
 - [Traps & skills](meta/traps-and-skills.md) — the mistakes that have
   happened here, and the skills that hold the long version of each.
+- [Recently introduced concepts](concepts/recent.md) and the
+  [concepts glossary](concepts/glossary.md) — short definitions of the
+  terms and conventions this repo made up, each pointing at the file that
+  carries it.
 - [Skills index](meta/skills-index.md) — every skill with what it does and when
   it fires, generated from their frontmatter.
 - [History & lessons learned](meta/history.md) — the den → flake-parts port, the
