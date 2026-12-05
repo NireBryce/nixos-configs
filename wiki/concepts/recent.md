@@ -1,0 +1,90 @@
+# Recently introduced concepts
+
+_Last modified: 2026-12-05_
+
+Terms, conventions and mechanisms this repo introduced recently, newest
+first, so a reader who meets one without a definition can look it up. The
+page stays under the wiki's 1,000-word long-page threshold; `just
+wiki-concepts rotate` moves the oldest entries to the
+[glossary](glossary.md) when it overflows. Format, checks and the Haiku
+relevance pass: skill `wiki-concepts`.
+
+_Last swept for new concepts: 2026-12-05_
+
+## Entries
+
+### Concept rotation
+_Introduced: 2026-12-05 · Checked: 2026-12-05_
+
+New concepts get an entry on this page. When the page passes the
+long-page word cap, the oldest entries move to the glossary. Each entry's
+`Anchor` must still appear in one of its `Where` files, which wiki-lint
+checks without a model; a Haiku pass checks the meaning of entries
+whose `Checked` date is past the review age (`REVIEW_DAYS`).
+
+Where: `wiki/meta/scripts/concepts.py`, `tools/docchecks/concepts.py`, `.agents/skills/wiki-concepts/SKILL.md`
+Anchor: `REVIEW_DAYS`
+
+### Related-research section
+_Introduced: 2026-11-19 · Checked: 2026-12-05_
+
+A closing section of an agent's report listing documents, concepts or
+research that came up during the task and bear on it, one line each with a
+link. It records what the agent already knew or read during the task;
+agents don't search to fill it.
+
+Where: `AGENTS.md`
+Anchor: `Related documents, concepts and research`
+
+### Unrequested-choices list
+_Introduced: 2026-11-15 · Checked: 2026-12-05_
+
+The end of a report on a change lists the decisions the agent made that the
+user did not ask for, one line each with how to reverse it, so the user can
+object to choices the diff does not show as choices.
+
+Where: `AGENTS.md`
+Anchor: `Choices I made that you didn't ask for`
+
+### Needs tag
+_Introduced: 2026-10-30 · Checked: 2026-12-05_
+
+A `**Needs:** bash-guards` line under a skill's title says its commands are
+checked by guard hooks that match only the `Bash` tool. In another harness
+or tool the agent warns the user and runs commands through `just agent
+guard-check`.
+
+Where: `.agents/skills/new-skill/SKILL.md`
+Anchor: `**Needs:** bash-guards`
+
+### Lessons map
+_Introduced: 2026-10-05 · Checked: 2026-12-05_
+
+`.agents/lessons-map.toml` maps paths and commands to skills, rule files and
+lessons. The lesson-reminder hook adds the matching one-line reminder to an
+agent's context once per topic per session, when it first touches that
+area; `just agent lessons` prints the same lookup.
+
+Where: `.agents/lessons-map.toml`, `.agents/hooks/lesson-reminder-pretooluse.py`
+Anchor: `lesson-reminder-pretooluse.py`
+
+### Verification rungs
+_Introduced: 2026-09-29 · Checked: 2026-12-05_
+
+The levels a change can be verified to: *evaluates*, *builds*, *runs*, and
+for a setting rendered into a file, *read the rendered artifact*. A report
+names the highest rung reached and claims nothing above it.
+
+Where: `AGENTS.md`
+Anchor: `Say which rung you reached`
+
+### Sibling-reviewed line
+_Introduced: 2026-09-11 · Checked: 2026-12-05_
+
+A dated `_Sibling reviewed:_` line with a reason, written on a
+`-for-agents` sibling when its source changed with nothing to sync. It
+satisfies the siblings check without bumping the sibling's date, which
+would hide a missed edit.
+
+Where: `.agents/rules/wiki.md`
+Anchor: `_Sibling reviewed:_`

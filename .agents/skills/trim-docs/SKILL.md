@@ -25,6 +25,7 @@ Run `just wiki-lint` before editing and note the REVIEW findings. After editing,
 - **`<page>-for-agents.md` siblings.** A sibling dated earlier than its source is a hard finding, so check the sibling in the same pass. The back-link between the two (`factcheck siblings` requires both directions) is checked; do not trim it.
 - **Anchors are GitHub slugs of headings.** Renaming a heading silently breaks every inbound `page.md#anchor` link. Grep `page.md#` across wiki/ and AGENTS.md first, or do not rename.
 - **agent-lessons-learned § numbers are referenced repo-wide.** Never renumber, merge, or drop a §.
+- **Concept entries** (`wiki/concepts/`). Keep each entry's date line, `Where:` and `Anchor:` lines intact; the `CONCEPTS` check parses them. Make room on `recent.md` with `just wiki-concepts rotate` (skill `wiki-concepts`); trimming an entry loses its definition.
 
 ## Cut
 

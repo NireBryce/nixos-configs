@@ -209,6 +209,21 @@ wiki-gen *args:
 wiki-gen-test:
     python3 wiki/meta/scripts/test_wiki_gen.py
 
+# The concept pages (wiki/concepts/): `rotate` moves the oldest entries of
+# recent.md into the glossary once it passes the wiki's word cap; `review`
+# and `suggest` are skill wiki-concepts' Haiku passes (`claude -p`, refused
+# unless the login is a subscription, so no API usage is billed); `brief`,
+# `checked` and `swept` prepare inputs and stamp dates. Details:
+# wiki/meta/scripts/concepts.py's docstring; wiki-lint checks the pages.
+# Rotate, review, suggest or stamp the wiki's concept entries
+[positional-arguments]
+wiki-concepts *args:
+    python3 wiki/meta/scripts/concepts.py "$@"
+
+# Fixture tests for concepts.py and its wiki-lint check; pure stdlib; in preflight and CI
+wiki-concepts-test:
+    python3 wiki/meta/scripts/test_concepts.py
+
 # Spots a page turning into hand-maintained toil (a stale-prone claim nearby
 # things keep forcing edits to) before it becomes another categories/
 # 00-INDEX.md-Members-column situation (removed 2026-08-29). Pass args through,
@@ -287,6 +302,7 @@ preflight:
     @flake/scripts/hooks-path-note.sh
     @just wiki-lint
     @just wiki-gen-test
+    @just wiki-concepts-test
     @just factcheck-test
     @python3 wiki/meta/scripts/test_mdfence.py
     @just branches-test
