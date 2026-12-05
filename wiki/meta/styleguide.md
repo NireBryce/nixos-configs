@@ -1,6 +1,6 @@
 # Wiki style guide
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-05_
 
 A page lives in the directory that matches its reader: `config-structure/`
 for how the flake is built (with `config-structure/categories/` for one page per
@@ -198,7 +198,9 @@ Pages go in one of these places:
   reader can tell at a glance how stale a page might be without opening
   `git log`. **Whoever edits a page's actual content bumps this line to
   today in the same change**; a purely mechanical touch (a `gen-contents`
-  run, a typo fix) doesn't need to. `factcheck dates`
+  run, a typo fix) doesn't need to. The line also orders
+  [recently-changed.md](recently-changed.md), so a bump moves the page up
+  that table and a mechanical touch leaves it in place. `factcheck dates`
   checks that the line exists and is shaped right (part of `just
   wiki-lint`), but — like every other date claim in this repo — can't check
   that it's still *true*; that's on the editor, the same discipline skill

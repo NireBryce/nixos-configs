@@ -41,8 +41,12 @@ writing a skill (`new-skill`).
    pages it extracts from (leave a pointer, not a duplicate); if the page
    documents a credential, add a `maintenance-schedule` row in the same
    change.
-6. **Run `just wiki-lint`.** It checks imports, counts, links, anchors,
-   recipes, dates and pair rules.
+6. **Run `just wiki-gen --recent`**: the new page joins the top of
+   `wiki/meta/recently-created.md` (and of `recently-changed.md`, by its
+   date line). The pre-commit hook does this at commit time; running it now
+   keeps `just wiki-lint` clean before then.
+7. **Run `just wiki-lint`.** It checks imports, counts, links, anchors,
+   recipes, dates, pair rules and generated tables.
 
 ## Traps
 

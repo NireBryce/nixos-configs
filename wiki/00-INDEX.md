@@ -166,6 +166,9 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
   carries it.
 - [Skills index](meta/skills-index.md) — every skill with what it does and when
   it fires, generated from their frontmatter.
+- [Recently changed pages](meta/recently-changed.md) and
+  [recently created pages](meta/recently-created.md) — the 15 pages edited
+  most recently and the 5 added most recently, generated.
 - [History & lessons learned](meta/history.md) — the den → flake-parts port, the
   first hardware boots, and what became of the sibling branch. The full log
   itself, [agent-lessons-learned.md](agent-lessons-learned.md) — every numbered lesson

@@ -198,16 +198,17 @@ factcheck-test:
 # the module counts) live in `<!-- generated:... -->` regions; this rewrites
 # them from source. `--check` only reports (wiki-lint's `generated` does the
 # same). Details: wiki/meta/scripts/wiki_gen.py's docstring.
-# Regenerate the wiki's derived tables from source; `--check` to only report
 # positional-arguments + "$@": arguments reach the script as-is, never
 # re-parsed by the recipe's shell line.
+# Regenerate the wiki's derived tables; `--check` only reports, `--recent` does only the recent-pages tables
 [positional-arguments]
 wiki-gen *args:
     python3 wiki/meta/scripts/wiki_gen.py "$@"
 
-# Fixture tests for wiki_gen.py; pure stdlib; runs in preflight and CI
+# Fixture tests for wiki_gen.py and recent_pages.py; pure stdlib; runs in preflight and CI
 wiki-gen-test:
     python3 wiki/meta/scripts/test_wiki_gen.py
+    python3 wiki/meta/scripts/test_recent_pages.py
 
 # The concept pages (wiki/concepts/): `rotate` moves the oldest entries of
 # recent.md into the glossary once it passes the wiki's word cap; `review`

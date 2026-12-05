@@ -12,6 +12,21 @@
 set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
 
+# A commit that adds, edits, moves or deletes a wiki page can make the
+# recently-changed and recently-created tables stale (wiki/meta/scripts/
+# recent_pages.py), so regenerate those two and stage them with it. They are
+# generated pages: any unstaged edit in them is staged too. A generator
+# error (a shallow clone) doesn't block the commit; `just wiki-lint` and CI
+# still report it. `-C "$repo_root"` for the reason given further down.
+staged_wiki="$(git -C "${repo_root}" diff --cached --name-only -- 'wiki/*.md')"
+if [[ -n "${staged_wiki}" ]]; then
+    if python3 "${repo_root}/wiki/meta/scripts/wiki_gen.py" --recent "${repo_root}" >/dev/null; then
+        git -C "${repo_root}" add wiki/meta/recently-changed.md wiki/meta/recently-created.md
+    else
+        echo "pre-commit: could not regenerate the recent-pages tables; run 'just wiki-gen --recent'" >&2
+    fi
+fi
+
 # statix/deadnix live only in the dev shell (flake/modules/dev-shell.nix);
 # with-nix-tools.sh enters it when they aren't on PATH, and exits 75 when it
 # can't -- no nix, or nix can't fetch the flake inputs (a Claude Code cloud

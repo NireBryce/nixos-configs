@@ -97,6 +97,7 @@ root holds only entry points.
   (names from filenames, categories from folders).
 - [meta/traps-and-skills.md](meta/traps-and-skills.md) — real past mistakes, and which skill holds each.
 - [meta/skills-index.md](meta/skills-index.md) — every skill: what it does, when it fires (generated).
+- [meta/recently-changed.md](meta/recently-changed.md), [meta/recently-created.md](meta/recently-created.md) — newest 15 edited, newest 5 added (generated).
 - [agent-lessons-learned.md](agent-lessons-learned.md) — every § as one line (rule,
   Home, Enforced), grouped by when it applies: read your task's group. By
   number: `ls wiki/agent-lessons-learned/43-*`. By file or area: `just agent
