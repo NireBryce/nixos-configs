@@ -1,6 +1,6 @@
 # Claude Code cloud sessions: plan and runbook
 
-_Last modified: 2026-10-31_
+_Last modified: 2026-12-07_
 
 What to set up so a repo works well when the agent runs in a Claude Code
 cloud session (claude.ai/code, or the app driving a remote container)
@@ -32,7 +32,7 @@ polymorph and this repo; the tracking issue is
 | remote branch delete (`git push origin --delete`) | the git proxy answers HTTP 403; the GitHub MCP tools have no delete-branch call | turn on GitHub's auto-delete of head branches |
 | `just` | not installed | setup script: `pip install rust-just` |
 | `nix` | present, cannot fetch flake inputs (AGENTS.md, "Commands") | `nix eval`/`build`/`flake check` rungs are CI's; the git hooks degrade to `offline_checks.py` |
-| pre-push hook (`offline_checks.py preflight`) | fails: `flake/scripts/tests/test_orphan_gate.py` skips only when `nix` is absent, and here `nix` is present but its input downloads get HTTP 403 | push with `--no-verify` after reading the failure; [#617](https://github.com/NireBryce/nixos-configs/issues/617) tracks a fix |
+| pre-push hook (`offline_checks.py preflight`) | failed on 2026-10-31: `flake/scripts/tests/test_orphan_gate.py` skips only when `nix` is absent, and here `nix` is present but its input downloads get HTTP 403. Since 2026-12-07 the offline set skips it (`NEEDS_NIX`); not yet run in a cloud session | if it still fails, push with `--no-verify` after reading the failure; [#617](https://github.com/NireBryce/nixos-configs/issues/617) tracks it |
 | `gh` | installed, not logged in | recipes built on `gh` don't run; the agent uses the GitHub MCP tools |
 | repo `.claude/settings.json` (hooks, `attribution.commit`) | likely not loaded when the session starts above the repos | CI trailer check is the layer that holds; setup script wires `core.hooksPath` |
 | repo skills | loaded, scoped by repo (`nixos-configs:ship`) | nothing to do |
