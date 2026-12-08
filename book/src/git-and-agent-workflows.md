@@ -43,8 +43,10 @@ for `--root`. Under Claude Code, a subagent gets its own worktree by passing
 Clean up with `git worktree remove --force <path>` once the work has shipped
 or been abandoned. `just agent worktree prune --root <dir>` reports each
 linked worktree under `<dir>`. With `--yes`, it removes only clean worktrees
-whose commits have landed, or that have no commits ahead, were never pushed,
-and have sat untouched past `--min-age` (60 minutes by default). It never
+whose commits have landed, or that have no commits ahead and were never pushed.
+A worktree with no commits ahead counts as landed only through a merged PR
+whose head commit is its exact tip, and is kept, whichever the verdict, until
+it has sat untouched past `--min-age` (60 minutes by default). It never
 removes a dirty worktree or the main checkout.
 
 Check: `just agent where` (or `git status -sb`) inside the new directory shows
@@ -175,9 +177,10 @@ the merge and the branch deletion.
    `experimental`. `mergeable` alone is not enough: it means only "no
    conflicts". On READY, show the printed summary and ask the one
    question. On NOT READY, fix what the gate names and do not ask.
-4. Land, on yes only. `just agent ship-land <n>` re-runs the gate, merges
-   (rebase for one commit, a merge commit for several), pinned to the head
-   commit the gate read, confirms the PR is `MERGED`, updates `experimental`
+4. Land, on yes only. `just agent ship-land <n> --head <oid>`, the command
+   `ship-ready` printed, re-runs the gate, refuses if the PR head is no
+   longer `<oid>`, merges (rebase for one commit, a merge commit for
+   several) pinned to that commit, confirms the PR is `MERGED`, updates `experimental`
    (from a linked worktree it detaches that worktree and leaves the shared
    checkout alone), deletes the local and remote branch and
    runs `just close-fixed <n>` (closes issues the PR's closing keywords missed). A failed merge deletes nothing.
@@ -328,7 +331,7 @@ checkout and `<scratch>` the session's scratch directory.
     of this worktree and the local `git branch -D`.
 
     ```sh
-    just agent ship-land <n>
+    just agent ship-land <n> --head <oid>   # as ship-ready printed it
     ```
 
 11. Remove the worktree. The git guard asks before `worktree remove --force`;

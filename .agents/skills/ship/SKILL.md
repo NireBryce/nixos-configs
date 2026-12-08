@@ -107,27 +107,28 @@ It waits for CI (`gh pr checks --watch`; this takes minutes and is required), th
 - `mergeStateStatus` is `CLEAN` (`mergeable` only means no conflicts: #413)
 - the base is `experimental`
 - the head is in this repo and is neither a protected branch nor the base (`land` deletes the head by name; §52)
+- there is a head commit (`headRefOid`) to pin the merge to
 
-It prints the title, URL, stats, the commit list, and the merge method: one commit uses `--rebase`, more use `--merge` (their messages carry real reasoning, and squashing flattens it).
+It prints the title, URL, stats, the commit list, the merge method (one commit uses `--rebase`, more use `--merge`: their messages carry real reasoning, and squashing flattens it), the head commit, and the exact `ship-land` command to run with that head.
 
 **NOT READY** means do not ask; fix what it names. For a red check, run `gh run view <run> --log-failed`, fix, push, and re-run. If `just preflight` passed locally, the step it missed belongs in `preflight` too.
 
-**READY**: show that summary and ask the one combined question.
+**READY**: show that summary, head commit included, and ask the one combined question.
 
 **No**: leave the PR open, say so, and stop. Do not merge, close, delete, or clean up.
 
 ## 3. Merge, then delete — on yes only
 
 ```sh
-just agent ship-land <n>
+just agent ship-land <n> --head <oid>   # the command ship-ready printed
 ```
 
-The script:
+`--head` is required. It is the head commit the user saw, so a push between the ask and the land is never merged unseen: `ship-land` refuses, and you gate and ask again. The script:
 
-1. re-runs the gate and refuses if it fails
-2. merges with the computed method (never `--delete-branch`, pinned to the head commit the gate read) and confirms `MERGED`
-3. checks out and pulls `experimental` (from a linked worktree whose shared checkout holds `experimental`, it leaves that checkout alone and detaches this worktree instead)
-4. deletes the local branch, and the remote branch if still there
+1. re-runs the gate, and refuses if it fails or if the PR head is no longer `<oid>`
+2. merges with the computed method (never `--delete-branch`, pinned with `--match-head-commit <oid>`) and confirms `MERGED`
+3. pulls `experimental` where this checkout has it, or checks it out first when no checkout has it and this one is on the PR branch. A checkout on any other branch is not switched; the script prints how to update `experimental` instead. From a linked worktree whose shared checkout holds `experimental`, it leaves that checkout alone and detaches this worktree.
+4. deletes the local branch, and `refs/heads/<branch>` on origin if still there (by full ref name, so a tag of the same name is never the target; a failed `ls-remote` is reported, not read as "gone")
 5. runs `just close-fixed <n>` (#177: closing keywords silently not closing)
 
 Any failure stops it and prints what is left; a failed merge deletes nothing. Raise the failure instead of retrying silently. A remote-branch delete that errors with "remote ref does not exist" or "cannot lock ref" is already done (the repo deletes merged branches itself); the script prints `failed, but its goal already holds; going on`.

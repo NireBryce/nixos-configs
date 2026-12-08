@@ -42,8 +42,8 @@ preflight-brief:
 ship-ready pr:
     @cd "{{invocation_directory()}}" && "{{scripts}}/ship.py" ready "$@"
 
-# On a yes only: re-gate, merge (rebase/merge by commit count), clean up
-ship-land pr:
+# On a yes only: re-gate, merge the head ship-ready showed, clean up: ship-land <pr> --head <oid>
+ship-land pr *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/ship.py" land "$@"
 
 # Mechanical checks of the mdBook (links, anchors, SUMMARY, stale dates and counts): check | prose
