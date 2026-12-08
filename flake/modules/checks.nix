@@ -122,7 +122,7 @@
             # config in .agents/ beside it.
             polymorph = pkgs.runCommand "polymorph-check"
                 { nativeBuildInputs = [ inputs'.polymorph.packages.default ]; }
-                "polymorph check --repo ${self.sourceInfo.outPath} && touch $out";
+                "polymorph manage check --repo ${self.sourceInfo.outPath} && touch $out";
         };
     };
 }

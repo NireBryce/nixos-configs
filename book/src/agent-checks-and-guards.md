@@ -16,8 +16,8 @@ Claude Code reads the hook list from `.agents/settings.json` (seen as
 `.zcode/config.json`, which is generated from `.agents/settings.json` by
 [polymorph](https://github.com/NireBryce/polymorph) (a flake input, experimental
 and unvetted) and kept in step by the `polymorph` flake check, which fails when
-the generated file differs from what `polymorph generate` would write (`nix run
-.#polymorph -- generate` rewrites it). The events used are `SessionStart`, `PreToolUse`
+the generated file differs from what `polymorph manage generate` would write (`nix run
+.#polymorph -- manage generate` rewrites it). The events used are `SessionStart`, `PreToolUse`
 (before a tool runs, matched by tool name: `Bash`, `Edit|Write|MultiEdit`,
 `Read|Grep|Glob`) and `PostToolUse` (after it runs).
 
