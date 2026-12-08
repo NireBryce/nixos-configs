@@ -6,7 +6,7 @@ re-typing -- the post-merge cleanup alone was a 31-session SEQUENCES row
 in `just agent recurring` at 2026-09-29.
 
   ship.py ready <pr>       wait for CI, gate, print the summary to ask with
-  ship.py land <pr>        gate again, merge, clean up; only after a yes
+  ship.py land <pr> --head <oid>   gate again, merge, clean up; after a yes
   ship.py commit [--agent NAME] [--] <path>...   message on stdin
   ship.py pr <body-file> [--title T]     push if needed, open the PR
   ship.py pr <body-file> --edit <n> [--title T]   replace a PR's body
@@ -15,15 +15,22 @@ Exit status: 0 done; 1 gate refused or a step failed (the message says
 which, and `land` prints what is left to do); 2 usage.
 
 The gate (both `ready` and `land`): state OPEN, not draft,
-mergeStateStatus CLEAN, baseRefName experimental. `mergeable` is NOT the CI
-answer, only "no conflicts": #413 (2026-09-28) read MERGEABLE with red CI
-and mergeStateStatus BLOCKED, and the ask went out calling it mergeable.
+mergeStateStatus CLEAN, baseRefName experimental, a head `land` may delete
+by name (in this repo, not protected, not the base; §52), and a headRefOid
+to pin the merge to (a missing or empty one would give an unpinned merge).
+`mergeable` is NOT the CI answer, only "no conflicts": #413 (2026-09-28)
+read MERGEABLE with red CI and mergeStateStatus BLOCKED, and the ask went
+out calling it mergeable.
+
+`ready` prints the head oid it gated and the exact land command. `land`
+requires that oid as `--head` and refuses when the PR head is anything
+else, so a push between the ask and the merge is never landed unseen:
+gate and ask again. The merge is pinned with `--match-head-commit` to
+that oid, which also fails it if the head moves after land's own read.
 
 Merge method from the commit count: one commit -> --rebase; more ->
 --merge, because individual commit messages carry real reasoning and
-squashing flattens it. `--match-head-commit` pins the merge to the commit
-the gate read, so a push between the ask and the merge fails the merge
-rather than landing something unseen.
+squashing flattens it.
 
 `land` never passes `gh pr merge --delete-branch`: it removes only the
 remote branch, and the flow also wants the local branch gone and
@@ -31,12 +38,16 @@ experimental current. After the merge it re-reads the PR and deletes
 nothing unless state is MERGED. Then, in order, stopping at the first
 failure and printing the steps left:
 
-  - experimental: `git checkout experimental && git pull --ff-only` when no
-    other worktree has it checked out. When one does (the usual case from a
+  - experimental: `git pull --ff-only` when this checkout has it; `git
+    checkout experimental` first when no worktree has it and this checkout
+    is on the head branch. A checkout on any other branch is not switched
+    away from its task: the command to update experimental is printed
+    instead. When another worktree has experimental (the usual case from a
     linked worktree, skill use-a-worktree: the shared checkout holds
     experimental), that checkout belongs to another session -- it is not
     pulled; this worktree is detached at the fetched origin/experimental
-    instead, which frees the head branch for deletion.
+    instead, which frees the head branch for deletion. The main checkout
+    is never detached.
   - local branch: `-D` when its tip is exactly the PR head GitHub merged
     (nothing local beyond what landed), else `-d`. Plain `-d` alone fails
     after every rebase merge once origin/<branch> is pruned: rebasing gives
@@ -46,10 +57,13 @@ failure and printing the steps left:
   - remote branch: `delete_branch_on_merge` is on, so it is normally
     already gone, and a bare `git push origin --delete` then fails with
     `failed to push some refs` (every ship since at least #416,
-    2026-09-28). Deleted only if `git ls-remote --exit-code` still finds it.
-    That check can still race GitHub's delete (ls-remote sees the branch,
-    the delete then finds it gone): a failed delete is re-checked with
-    ls-remote, and a branch now absent counts as done.
+    2026-09-28). Deleted only if `git ls-remote origin refs/heads/<head>`
+    still lists exactly that ref (ls-remote's pattern also matches any ref
+    ending in /<head>), and deleted by that full ref name, so a tag of the
+    same name is never the target. A failed ls-remote is reported, not
+    read as "gone". The check can still race GitHub's delete (ls-remote
+    sees the branch, the delete then finds it gone): a failed delete is
+    re-checked with ls-remote, and a branch now absent counts as done.
   - `just close-fixed <pr>`: closing keywords in a PR body silently failed
     to close issues (#177, 2026-09-06); its own header has the detail.
 
@@ -59,9 +73,10 @@ now -- hit twice 2026-08-30, sweeping up unrelated staged files. The
 message comes on stdin because backticks and `$(...)` in an inline -m are
 executed by the shell (2026-08-30: a backtick span became empty); feed it
 through a quoted heredoc (`<<'EOF'`). Appends `Co-Authored-By: <agent>`
-(default Claude; other harnesses commit here too) unless a
-Co-Authored-By trailer is already there -- and warns when that one carries
-an email or model, which AGENTS.md's trailer rule forbids. Refuses to
+(default Claude; other harnesses commit here too) unless the final
+trailer paragraph already has a Co-Authored-By line (a body line that
+happens to start with one does not count) -- and warns when that one
+carries an email or model, which AGENTS.md's trailer rule forbids. Refuses to
 commit on experimental or main: work lands there only through a PR.
 
 `pr`: `gh pr create --base experimental --head <branch> --body-file F`
@@ -170,6 +185,9 @@ def gate_problems(pr_data):
     if pr_data["baseRefName"] != BASE:
         probs.append(f"base is {pr_data['baseRefName']}, not {BASE}"
                      " (promotion to main is side-flows.md, not this)")
+    # The merge is pinned to this oid; without one it would be unpinned.
+    if not pr_data.get("headRefOid"):
+        probs.append("no headRefOid to pin the merge to")
     return probs
 
 
@@ -188,6 +206,7 @@ def summary(pr_data):
     say(f"merge method: {method(pr_data)}"
         + (" (single commit)" if commit_count == 1
            else " (several commits: keep each message)"))
+    say(f"head: {pr_data.get('headRefOid') or '(none)'}")
 
 
 def cmd_ready(args):
@@ -203,7 +222,8 @@ def cmd_ready(args):
             say(f"  - {problem}")
         return 1
     say("\nREADY: ask the one combined question (merge, and delete the"
-        " branch afterward?)")
+        " branch afterward?). After a yes, land exactly this head:\n"
+        f"  just agent ship-land {args.pr} --head {pr_data['headRefOid']}")
     return 0
 
 
@@ -252,15 +272,41 @@ class Steps:
         return True
 
 
+def main_checkout():
+    """The main checkout's path (realpath), from the common git dir."""
+    common = out(["git", "rev-parse", "--path-format=absolute",
+                  "--git-common-dir"])
+    return os.path.realpath(os.path.dirname(common)) if common else None
+
+
+def remote_branch(head):
+    """True/False: origin has exactly refs/heads/<head>; None when
+    ls-remote failed. Compared by full ref name, because ls-remote's
+    pattern matches any ref ending in /<head> (feat/x for x)."""
+    ref = f"refs/heads/{head}"
+    listed = run(["git", "ls-remote", "origin", ref], capture_output=True)
+    if listed.returncode != 0:
+        say(f"note: git ls-remote origin {ref} failed:"
+            f" {listed.stderr.strip()}")
+        return None
+    return any(line.split("\t")[-1] == ref
+               for line in listed.stdout.splitlines())
+
+
 def cmd_land(args):
     pr_data = view(args.pr)
     probs = gate_problems(pr_data)
+    head, oid = pr_data.get("headRefName"), pr_data.get("headRefOid")
+    if not probs and oid != args.head:
+        probs.append(f"the PR head is now {oid}, not {args.head}, the head"
+                     " that was gated and shown; run ready again and ask"
+                     " again")
     if probs:
         say(f"refusing to merge #{args.pr}:")
         for problem in probs:
             say(f"  - {problem}")
         return 1
-    head, oid, merge_method = pr_data["headRefName"], pr_data["headRefOid"], method(pr_data)
+    merge_method = method(pr_data)
     local_tip = out(["git", "rev-parse", "--verify", "-q", f"refs/heads/{head}"])
     if local_tip and local_tip != oid:
         say(f"note: local {head} is at {local_tip[:8]}, the PR head is"
@@ -279,69 +325,101 @@ def cmd_land(args):
     say(f"merged #{args.pr} ({merge_method})")
 
     here = os.path.realpath(out(["git", "rev-parse", "--show-toplevel"]))
+    main_path = main_checkout()
     # The main checkout is shared by other sessions and can't be removed
     # like a linked worktree, so it is never detached (PR #435 review).
-    is_main = (out(["git", "rev-parse", "--path-format=absolute", "--git-dir"])
-               == out(["git", "rev-parse", "--path-format=absolute",
-                       "--git-common-dir"]))
+    is_main = here == main_path
+    current = out(["git", "branch", "--show-current"])
     wt = worktrees()
     exp_at = wt.get(BASE)
+    delete_remote = f"git push origin --delete refs/heads/{head}"
+    close_fixed = f"just close-fixed {args.pr}"
     steps = Steps()
     steps.add(["git", "fetch", "origin"])
-    if exp_at in (None, here):
-        if exp_at is None:
-            steps.add(["git", "checkout", BASE])
+    if exp_at == here:
         steps.add(["git", "pull", "--ff-only"])
+    elif exp_at is None and current == head:
+        steps.add(["git", "checkout", BASE])
+        steps.add(["git", "pull", "--ff-only"])
+    elif exp_at is None:
+        # Switching a checkout that holds some other branch (or the shared
+        # main checkout) would take it away from whatever it is for.
+        say(f"note: {BASE} is checked out nowhere, and this checkout holds"
+            f" {current or 'a detached HEAD'}; not switched. To update"
+            f" {BASE}: git fetch origin && git branch -f {BASE}"
+            f" origin/{BASE}")
     else:
         say(f"note: {BASE} is checked out at {exp_at}, another checkout;"
             " not pulled there.")
-        if wt.get(head) == here and is_main:
-            say(f"note: {head} is checked out here, in the main checkout;"
-                " left as is rather than detaching a shared checkout.")
-        elif wt.get(head) == here:
-            steps.add(["git", "checkout", "--detach", f"origin/{BASE}"],
+    if exp_at not in (None, here) and wt.get(head) == here and not is_main:
+        steps.add(["git", "checkout", "--detach", f"origin/{BASE}"],
                   note=f"note: this worktree is now detached at origin/{BASE};"
                        f" remove it when done: git worktree remove {here}")
     if not steps.run():
+        say(f"  then: git branch -d {head}   (-D if it is at {oid[:12]})")
+        say(f"  then, if origin still has it: {delete_remote}")
+        say(f"  then: {close_fixed}")
         return 1
 
     # Re-read: the checkout/detach above may have freed the branch.
     held = worktrees().get(head)
     tip = out(["git", "rev-parse", "--verify", "-q", f"refs/heads/{head}"])
-    if held and is_main and held == here:
-        say(f"note: {head} is checked out here, in the main checkout; left."
-            f" To finish: move this checkout off {head} ({BASE} is checked"
-            f" out at {exp_at}), then git branch -D {head}")
+    if held and held == main_path:
+        say(f"note: {head} is checked out in the main checkout ({held});"
+            f" left. To finish: switch that checkout off {head}, then"
+            f" git branch -D {head}")
     elif held:
         say(f"note: {head} is checked out at {held}; left. To finish:"
             f" git worktree remove {held} && git branch -D {head}")
     elif tip:
         steps.add(["git", "branch", "-D" if tip == oid else "-d", head])
-    def on_remote():
-        return run(["git", "ls-remote", "--exit-code", "--heads", "origin",
-                    head], capture_output=True).returncode == 0
-    # settled: GitHub's delete-on-merge can land between the ls-remote and
-    # the delete; the branch being gone is the step's goal either way.
-    steps.add(["git", "push", "origin", "--delete", head], check=on_remote,
-          settled=lambda: not on_remote())
+    if not steps.run():
+        say(f"  then, if origin still has it: {delete_remote}")
+        say(f"  then: {close_fixed}")
+        return 1
+
+    present = remote_branch(head)
+    if present is None:
+        say(f"origin/{head} not checked; if it is still there: {delete_remote}")
+    elif present:
+        # settled: GitHub's delete-on-merge can land between the ls-remote
+        # and the delete; the branch being gone is the step's goal either
+        # way. The full ref name, so a tag of the same name is never the
+        # target.
+        steps.add(["git", "push", "origin", "--delete", f"refs/heads/{head}"],
+                  settled=lambda: remote_branch(head) is False)
     steps.add(["just", "close-fixed", args.pr])
-    return 0 if steps.run() else 1
+    if not steps.run():
+        return 1
+    return 1 if present is None else 0
 
 
 # ---- commit ----------------------------------------------------------------
 
-TRAILER = re.compile(r"(?im)^co-authored-by:(.*)$")
+TRAILER = re.compile(r"(?i)^co-authored-by:(.*)$")
+TRAILER_LINE = re.compile(r"^[A-Za-z][A-Za-z0-9-]*: ")
+
+
+def split_trailers(msg):
+    """(everything before the trailer paragraph, its lines). The trailer
+    paragraph is the last paragraph, not the subject, when every line in
+    it is `Key: value`; otherwise there is none and the lines are []. A
+    body line that merely starts with `Co-authored-by:` is not a trailer."""
+    paragraphs = msg.strip("\n").split("\n\n")
+    last = paragraphs[-1].splitlines()
+    if len(paragraphs) > 1 and last and all(TRAILER_LINE.match(line)
+                                            for line in last):
+        return "\n\n".join(paragraphs[:-1]), last
+    return "\n\n".join(paragraphs), []
 
 
 def with_trailer(msg, agent):
-    """msg plus `Co-Authored-By: agent`, unless it already has one."""
-    msg = msg.rstrip() + "\n"
-    if TRAILER.search(msg):
-        return msg
-    last = msg.rstrip("\n").split("\n\n")[-1].splitlines()
-    in_block = len(msg.split("\n\n")) > 1 and all(
-        re.match(r"^[A-Za-z][A-Za-z0-9-]*: ", line) for line in last)
-    return msg + ("" if in_block else "\n") + f"Co-Authored-By: {agent}\n"
+    """msg plus `Co-Authored-By: agent`, unless its trailer paragraph
+    already has one."""
+    body, trailers = split_trailers(msg.rstrip())
+    if not any(TRAILER.match(line) for line in trailers):
+        trailers.append(f"Co-Authored-By: {agent}")
+    return body + "\n\n" + "\n".join(trailers) + "\n"
 
 
 def cmd_commit(args):
@@ -367,7 +445,10 @@ def cmd_commit(args):
     if not msg.strip():
         sys.exit("empty commit message on stdin")
     msg = with_trailer(msg, args.agent)
-    for trailer_match in TRAILER.finditer(msg):
+    for line in split_trailers(msg)[1]:
+        trailer_match = TRAILER.match(line)
+        if not trailer_match:
+            continue
         if "<" in trailer_match.group(1) or "@" in trailer_match.group(1) or len(trailer_match.group(1).split()) > 1:
             print(f"warning: trailer `{trailer_match.group(0).strip()}` -- AGENTS.md wants"
                   " the agent name only, no model or email", file=sys.stderr)
@@ -486,10 +567,15 @@ def cmd_pr(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="ship.py", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("ready", cmd_ready), ("land", cmd_land)):
-        subparser = sub.add_parser(name)
-        subparser.add_argument("pr")
-        subparser.set_defaults(fn=fn)
+    subparser = sub.add_parser("ready")
+    subparser.add_argument("pr")
+    subparser.set_defaults(fn=cmd_ready)
+    subparser = sub.add_parser("land")
+    subparser.add_argument("pr")
+    subparser.add_argument("--head", required=True, metavar="OID",
+                           help="the head oid `ready` printed; land refuses"
+                                " if the PR head has moved")
+    subparser.set_defaults(fn=cmd_land)
     subparser = sub.add_parser("commit")
     subparser.add_argument("--agent", default="Claude")
     subparser.add_argument("paths", nargs=argparse.REMAINDER)
