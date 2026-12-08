@@ -1,6 +1,6 @@
 # Temporary patches and hacks
 
-_Last modified: 2026-11-04_
+_Last modified: 2026-12-07_
 
 This page lists every workaround in this config that exists only because a
 third-party project has a bug, with what each one works around and when it
@@ -188,18 +188,18 @@ around them, so there is nothing to undo:
   is `systemctl --user restart xdg-desktop-portal.service
   plasma-xdg-desktop-portal-kde.service` after login
   (`flake/modules/general-config/system/xdg/xdg-portals.nix` history block).
-- Tenacity's internal SD card reader intermittently failing to enumerate
-  since 6.18.57, which also delays the lock screen's YubiKey prompt
-  ([../experiments/tenacity-sd-reader-enumeration.md](../experiments/tenacity-sd-reader-enumeration.md)).
-  Suspected cause is a 6.18.56 USB hub change; tabled until a kernel bump.
-  Recheck on the same bump that retires the `tiny_power_button` blacklist.
 
 ## Not on this page, on purpose
 
 Fixes for hardware behaviour are permanent, not temporary:
 `durandal/fixes/b550-suspend-fix.nix` (kept local on purpose although
-nixos-hardware now ships the same rule; its comment says why) and
-`tenacity/fixes/touchscreen-wakeup-tenacity.nix`. Workarounds that have
+nixos-hardware now ships the same rule; its comment says why),
+`tenacity/fixes/touchscreen-wakeup-tenacity.nix`, and
+`tenacity/fixes/sd-reader-early-stop-tenacity.nix` (the internal SD reader
+gets stuck until a power drain; no upstream bug identified, see
+[../experiments/tenacity-sd-reader-enumeration.md](../experiments/tenacity-sd-reader-enumeration.md)).
+This page listed the reader under threads with no workaround until
+2026-12-07, as a suspected 6.18.56 regression. Workarounds that have
 already been removed are recorded in their module's history block; for
 example `jovian.nix` once carried an hhd `pkg_resources` overlay
 (2026-08-10 to 2026-09-13).

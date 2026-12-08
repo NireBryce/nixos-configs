@@ -19,7 +19,9 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
-| [Wiki](../00-INDEX.md) | `wiki/00-INDEX.md` | 2026-12-05 |
+| [Wiki](../00-INDEX.md) | `wiki/00-INDEX.md` | 2026-12-07 |
+| [Tenacity: SD card reader gets stuck, and the lock screen's YubiKey prompt](../experiments/tenacity-sd-reader-enumeration.md) | `wiki/experiments/tenacity-sd-reader-enumeration.md` | 2026-12-07 |
+| [Temporary patches and hacks](../upkeep-and-admin/temporary-patches-and-hacks.md) | `wiki/upkeep-and-admin/temporary-patches-and-hacks.md` | 2026-12-07 |
 | [Lessons learned](../agent-lessons-learned.md) | `wiki/agent-lessons-learned.md` | 2026-12-05 |
 | [55. A test that commits ignores the user's git config](../agent-lessons-learned/55-test-commits-ignore-user-git-config.md) | `wiki/agent-lessons-learned/55-test-commits-ignore-user-git-config.md` | 2026-12-05 |
 | [Concepts glossary](../concepts/glossary.md) | `wiki/concepts/glossary.md` | 2026-12-05 |
@@ -32,8 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [Module style guide](../config-structure/module-style-guide.md) | `wiki/config-structure/module-style-guide.md` | 2026-11-21 |
 | [Durandal suspend instrumentation: what is running](../experiments/durandal-suspend-instrumentation-state.md) | `wiki/experiments/durandal-suspend-instrumentation-state.md` | 2026-11-21 |
 | [Third-party text in an agent's context](../llm-aided-dev/untrusted-text.md) | `wiki/llm-aided-dev/untrusted-text.md` | 2026-11-21 |
-| [Commit signing through the SSH agent](../ssh/commit-signing.md) | `wiki/ssh/commit-signing.md` | 2026-11-21 |
-| [54. Name variables for what they hold](../agent-lessons-learned/54-name-variables-for-what-they-hold.md) | `wiki/agent-lessons-learned/54-name-variables-for-what-they-hold.md` | 2026-11-15 |
 
 <!-- /generated -->
 

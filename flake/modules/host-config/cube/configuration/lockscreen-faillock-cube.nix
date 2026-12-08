@@ -13,12 +13,12 @@
 # cube has no monitor, so its lock screen is in practice only reachable
 # through Sunshine. PAM sees keystrokes, not which device sent them, so this
 # applies to every attempt at the lock screen. Password is the only working
-# factor there: the u2f rule (order 10900) is in the stack, but u2f login is
+# factor there: `kde` has no u2f rule (yubikey.nix moves the touch to
+# `kde-fingerprint`, which this lockout does not cover), and u2f login is
 # registered for tenacity only. During a lockout the way in is waiting out
 # unlock_time or the ssh reset above.
 #
-# Stack, by order (nixpkgs' own rules: u2f 10900, unix 13100 `sufficient`,
-# deny 13900):
+# Stack, by order (nixpkgs' own rules: unix 13100 `sufficient`, deny 13900):
 # - 10950 preauth, `requisite`: refuses at once while locked out.
 # - 13800 authfail, `[default=die]`: reached only when pam_unix didn't
 #   succeed; records the failure.

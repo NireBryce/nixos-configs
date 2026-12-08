@@ -15,7 +15,8 @@
         # ── this machine ──────────────────────────────────────────────────────
         # host-config/tenacity/: hardware-tenacity, boot-tenacity,
         # touchscreen-wakeup-tenacity, iommu-tenacity,
-        # nixpkgs-hostPlatform-tenacity, nixpkgs-stateVersion-tenacity -- suffixed
+        # sd-reader-early-stop-tenacity, nixpkgs-hostPlatform-tenacity,
+        # nixpkgs-stateVersion-tenacity -- suffixed
         # because a module's name is its filename: two nixos hosts both
         # declaring a bare nixpkgs-hostPlatform.nix would share one name, and a
         # repeated name stops evaluation (dirs-as-categories names both
