@@ -1,6 +1,6 @@
 # Module style guide, for agents
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-07_
 
 Condensed from [module-style-guide.md](module-style-guide.md). Rules only.
 
@@ -82,7 +82,7 @@ Was `moduleName = lib.removeSuffix ".nix" (baseNameOf __curPos.file)` +
   `flakeCheck = false`.
 - **Comment width: a pure `#` comment line wraps at 80 columns plus the
   line's own indent.** `just comment-wrap` reports and exits 1 on any;
-  `--fix` rewrites prose only. Exempt: strings, trailing comments, URLs,
+  preflight runs it (since 2026-12-07); `--fix` rewrites prose only. Exempt: strings, trailing comments, URLs,
   aligned `# ... # ...` tables, banners, commented-out code/shell snippets,
   over-wide tokens. `# summary:` stays one line — tighten it, never wrap it
   (the lead under it refills mechanically). Procedure: skill `comment-wrap`.

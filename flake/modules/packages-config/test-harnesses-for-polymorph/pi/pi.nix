@@ -4,7 +4,7 @@
 # https://github.com/NireBryce/dirs-as-categories/wiki
 {
     nixos = { pkgs, ... }: {
-        # package summary: pi -- coding agent CLI with read, bash, edit, write tools and session management
+        # package summary: pi -- coding agent CLI (read/bash/edit/write tools, sessions)
         # nixos class, not homeManager: the category is imported by
         # nire-durandal only, and elly-home-manager is shared by every host.
         environment.systemPackages = with pkgs; [

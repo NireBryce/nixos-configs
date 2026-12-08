@@ -1,11 +1,11 @@
 # This is a dirs-as-categories module file, which means its name is its
 # filename minus the .nix suffix, and its category is the name of the folder
 # it belongs to.
-# https://github.com/dirs-as-categories/wiki
+# https://github.com/NireBryce/dirs-as-categories/wiki
 { inputs, ... }:
 {
     nixos = {
-        # summary: Bitwarden's confirm dialog comes to front and takes focus on durandal.
+        # summary: Bitwarden's confirm dialog comes to front with focus on durandal.
         home-manager.users.elly = {
             # plasma-manager's HM module, scoped to durandal: tenacity keeps its
             # own (plasma-tenacity.nix); durandal never loaded it before this
