@@ -1,133 +1,155 @@
-# Tenacity: SD card reader intermittently fails to enumerate
+# Tenacity: SD card reader gets stuck, and the lock screen's YubiKey prompt
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-12-07_
 
-On `nire-tenacity`, the internal SD card reader stopped coming up on some
-boots and resumes after the jump from Linux 6.18.55 to 6.18.57. While it is
-missing, the lock screen's YubiKey prompt is slow. **Tabled 2026-10-21**, on
-the expectation that a nixpkgs kernel bump may fix it. Nothing in the config
-works around it yet. Recheck after the next kernel bump on tenacity: the
-same bump that makes `no-tiny-power-button.nix` warn
-([temporary-patches-and-hacks.md](../upkeep-and-admin/temporary-patches-and-hacks.md)).
+On `nire-tenacity`, the internal SD card reader sometimes stops answering
+and stays stuck across reboots until a full power drain. While stuck, the
+kernel retries it for 30–45 s after every resume. Separately, the lock
+screen's YubiKey touch stopped working after any long suspend. Both made
+"slow coming out of suspend". Both have a fix in the tree since 2026-12-07
+(*builds*; not yet switched and tested on the host). What makes the reader
+get stuck is still unknown.
 
 ## Contents
 
+- [Quick facts](#quick-facts)
 - [Symptom](#symptom)
-- [Evidence](#evidence)
+- [What the reader does](#what-the-reader-does)
 - [Ruled out](#ruled-out)
-- [Suspected cause](#suspected-cause)
-- [Next test](#next-test)
-- [Stopgap](#stopgap)
+- [The lock screen's touch request](#the-lock-screens-touch-request)
+- [Fixes in the tree](#fixes-in-the-tree)
+- [Open](#open)
+- [History](#history)
+
+## Quick facts
+
+- Reader: Genesys `05e3:0764` ("USB Storage"), port 1 of xHCI
+  `0000:c3:00.3` (`usb2-port1`, USB2 peer `usb1-port1`). The YubiKey is on
+  port 2 of the same controller (`1-2`, `1050:0406`).
+- Stuck signature: `xhci_hcd 0000:c3:00.3: Timeout while waiting for setup
+  device command` and `usb 2-1: device not accepting address N, error -62`.
+  Check: `journalctl -b -k -g 'usb 2-1: device not accepting'`.
+- Recover a stuck reader: shut down, unplug the charger, hold power
+  15–30 s, boot. A reboot does not cut its power and does not recover it.
+- Fix for the retry loop: `host-config/tenacity/fixes/sd-reader-early-stop-tenacity.nix`
+  (port `early_stop=yes`). Check it applied:
+  `cat /sys/bus/usb/devices/usb2/2-0:1.0/usb2-port1/early_stop` prints `yes`.
+- Fix for the touch: `general-config/system/security/yubikey.nix` moves
+  `pam_u2f` from the `kde` PAM service to `kde-fingerprint`, behind a
+  wait-for-key step.
 
 ## Symptom
 
-The reader is a Genesys Logic `05e3:0764` ("USB Storage") on USB3 root
-port `2-1` of xHCI `0000:c3:00.3`. When it fails:
+After a wake, the lock screen ignored a YubiKey touch for a long time or for
+good, and the password worked. Two causes produced it:
 
-```
-xhci_hcd 0000:c3:00.3: Timeout while waiting for setup device command
-usb 2-1: device not accepting address N, error -62
-usb usb2-port1: unable to enumerate USB device
-```
+1. **The reader's retry loop** (when the reader is stuck). The kernel
+   spends 30–45 s retrying the reader after each resume, and the YubiKey on
+   the same controller waits behind it. On 2026-10-21 kscreenlocker's worker
+   started 12.8 s after the greeter (1.6 s on a good boot).
+2. **The touch request had expired** (any long suspend, reader or not).
+   2026-12-07, reader working: wake at 18:55:19, unlock by password at
+   18:55:47, touch ignored throughout. See
+   [the lock screen's touch request](#the-lock-screens-touch-request).
 
-The kernel retries for about 45 s: four address attempts plus one port
-power cycle. The loop runs at boot and again after every resume while the
-reader is missing. The card never appears as a block device.
+## What the reader does
 
-**The slow FIDO prompt is a side effect.** The YubiKey (`1-2`, `1050:0406`)
-is on the same controller and autosuspends after 2 s. While the retry loop
-holds the controller, the lock screen's `pam_u2f` prompt comes up late. On
-2026-10-21, kscreenlocker's worker started 12.8 s after the greeter (1.6 s
-on a good boot). The greeter also logged `Received prompt response, but no
-pending prompt` 5 and 15 s after a wake. SDDM login doesn't show it,
-because the boot-time loop finishes before the user reaches the prompt. On
-wakes where the reader enumerated (20:04 and 20:19 that day), the prompt
-was immediate and no xHCI timeouts were logged.
-
-## Evidence
-
-Reader state per boot, from `journalctl -b <n> -k -g 'usb 2-1'`:
+Reader state per boot, from `journalctl -b <n> -k`:
 
 | kernel | boots | reader enumerated |
 |---|---|---|
-| 6.18.43, .53, .55 | 5 | 5 of 5 (one boot had 10 resumes with no reader errors) |
+| 6.18.53, .55 | 3 | 3 of 3 |
 | 6.18.57 | 11 | 6 of 11 |
+| 6.18.60 | 4 | 2 of 4 (a fifth boot logged no kernel version) |
+| 6.18.63 | 5 | 2 of 5; failed every boot from 2026-11-27 |
+| 6.18.66 | 4 | 0 of 2 reboots; after a power drain, absent once, then enumerated |
 
-- **Recovers on its own.** After failing on every resume in one boot, it
-  came back on a later resume with nothing changed.
-- **Fails without system suspend.** In one 6.18.57 boot it enumerated at
-  boot (card visible as `sda`), went quiet for 47 s, then failed
-  re-addressing and disconnected.
-- The reader's own `power/control` is `on`, so it doesn't autosuspend.
-  The `usb2` root hub's is `auto`.
+- **Stuck survives reboots.** From 2026-11-27 it failed on every boot,
+  including two reboots on 2026-12-05 on the new kernel. After a full power
+  drain (charger out, power held), the first boot (113 s, clock reset) saw
+  no device on the port at all, with no retries; the boot after it
+  enumerated the reader at once.
+- **Not every resume makes it stuck.** After the power drain it survived
+  three suspends with the card in, one of them 45 h (2026-12-05 to
+  2026-12-07). Older boots ran 9–10 resumes clean. Once (6.18.57) it
+  dropped out 47 s after boot with no suspend.
+- **A second device fails with it.** While the reader was stuck, a
+  low-speed device on `usb3-port1` (`0000:c3:00.4`) failed with `error -71`
+  at each boot, with nothing plugged into any port. It was gone after the
+  power drain too. What it is is not known; it does not touch the YubiKey's
+  controller.
 
 ## Ruled out
 
-- **The system generation.** Two consecutive boots on the identical system
-  and kernel build (`jz29q…`) differed: one worked, one didn't.
-- **A power-off during resume.** Before the `tiny_power_button` blacklist,
-  a power-button wake signalled init to power off mid-resume. One boot
-  ended that way and the next boot's reader worked.
-- **6.18.57 itself.** Its changelog has no xHCI, USB core, hub or
-  usb-storage commits.
-- **A partial backport like the power-button one.** See the candidate
-  below.
+All on 2026-12-05, with the reader stuck:
 
-## Suspected cause
+- **Root-hub runtime PM.** `usb2/power/control=on`, then the port disabled
+  and re-enabled: three full rounds of retries, still failing. An earlier
+  attempt that re-authorized `usb2` was not clean, because re-authorizing
+  reset `power/control` to `auto`.
+- **The card.** Removed (a Ventoy card), port re-enabled: still failing.
+  The failure is before the kernel reads anything from the card, so its
+  contents cannot matter.
+- **The charger.** Unplugged; still failing after a reboot.
+- **The kernel version.** The last clean boot and the first stuck boot
+  (2026-11-25, 2026-11-27) ran the same 6.18.63 build. The 2026-12-05
+  update to 6.18.66 (generation 107) did not recover it; the power drain
+  did.
+- **6.18.56's shorter SS root hub hold** (upstream `29480b05e6e2`, the
+  previous suspect) is not ruled out as a contributor, but its runtime-PM
+  path is what the `power/control=on` test bypassed.
 
-Unconfirmed. 6.18.56 carries `usb: hub: use shorter 120ms post resume hold
-for SS root hubs` (upstream `29480b05e6e2`, stable `e9545dd8bc62`). It cuts
-a USB3 root hub's post-resume runtime-PM hold from 200 ms to 120 ms, and was
-written for an AMD platform issue. Its own message says a root hub "still
-need[s] some time for USB3 link training to complete". With the reader
-missing, the `usb2` root hub has nothing attached and keeps suspending and
-resuming, so it goes through this path repeatedly.
+## The lock screen's touch request
 
-It is a complete backport. v1 was patch 1/2. Patch 2/2 (`xhci: drop 120ms
-U3 LFPS wake retry wait from runtime resume`) was dropped on purpose by the
-xHCI maintainer, and v2 is a standalone patch. No reports of enumeration
-failures against it were found.
+kscreenlocker (6.8.3) runs PAM service `kde` for the password and, beside
+it, `kde-fingerprint` as a background authenticator
+(`greeter/pamauthenticators.cpp`). It restarts the background one after
+each failure, and stops restarting it after more than three failures less
+than 2 s apart (`greeter/pamauthenticator.cpp`, `m_failedCount`).
 
-- [v2 patch](https://ratatoskr.run/lkml/2026/09/17504293/t)
-- [v1 series and the 2/2 discussion](https://ratatoskr.run/regressions/2026/08/17487335/t)
-- [ChangeLog-6.18.56](https://cdn.kernel.org/pub/linux/kernel/v6.x/ChangeLog-6.18.56),
-  [ChangeLog-6.18.57](https://cdn.kernel.org/pub/linux/kernel/v6.x/ChangeLog-6.18.57)
+Before 2026-12-07, `pam_u2f` ran first in `kde`. Its worker starts when the
+screen locks, so it asked for one touch at lock time. Once that request
+expired, the stack was waiting on the password and a touch did nothing.
+After the 2026-12-07 wake, the worker that unlocked had been running since
+the lock 45 h earlier. `kde-fingerprint` had no stack of its own (nixpkgs
+defines it only with fprintd), fell through to `other`, and was given up
+after four fast failures.
 
-## Next test
+The fix puts `pam_u2f` in `kde-fingerprint`, so a new touch request starts
+each time the previous one fails. A step before it waits up to about 10 s
+for a YubiKey HID device. Without that wait, a lock with no key plugged in
+fails four times within 2 s and the locker stops trying, so a key plugged in
+later would never be asked.
 
-Run this while the reader is missing (check with `journalctl -b -k -g 'usb
-2-1: device not accepting'`). It lasts until reboot:
+## Fixes in the tree
 
-```sh
-echo on | sudo tee /sys/bus/usb/devices/usb2/power/control
-echo 0 | sudo tee /sys/bus/usb/devices/usb2/authorized
-echo 1 | sudo tee /sys/bus/usb/devices/usb2/authorized
-journalctl -k -g 'usb 2-1'
-```
+| fix | file | effect |
+|---|---|---|
+| port `early_stop=yes` on `c3:00.3` port 1 | `host-config/tenacity/fixes/sd-reader-early-stop-tenacity.nix` | a stuck reader costs two attempts once, then the port is ignored until reboot; a working reader is unaffected |
+| touch moved to `kde-fingerprint`, behind a wait step | `general-config/system/security/yubikey.nix` | the lock screen keeps a touch request open while locked; every host with the KDE lock screen gets it |
 
-- **`New USB device found, idVendor=05e3` appears at once:** root-hub
-  runtime PM is implicated. The fix would be a udev rule setting
-  `power/control=on` for `usb2` under `0000:c3:00.3`. No such rule exists
-  in the config yet; add it to
-  [temporary-patches-and-hacks.md](../upkeep-and-admin/temporary-patches-and-hacks.md) when
-  it lands. It would also remove the lock-screen delay, since no retry loop would run on
-  resume.
-- **It doesn't:** boot a 6.18.55 generation (95–98 on tenacity) several
-  times. At about 50 % failure on 6.18.57, one good boot proves nothing.
+To test after a switch:
 
-## Stopgap
+1. `early_stop` reads `yes` on `usb1-port1` and `usb2-port1`.
+2. Lock, wait 2 minutes, touch: unlocks. (Checks that a request that
+   expires starts a new one.)
+3. Lock with the key out, wait 1 minute, plug it in, touch: unlocks.
+4. Lock, suspend for an hour or more, wake, touch: unlocks.
+5. Password still unlocks at once.
 
-(Opening the card in a file manager or KDE Partition Manager doesn't
-bring the reader back; they only list what the kernel has already
-detected. On 2026-10-21 it looked that way: Dolphin was opened at
-19:42:45, 10 s after the kernel gave up, and stayed open until 20:30. The
-kernel logged nothing for the reader until the 20:04:17 wake, then
-detected it 110 ms later. A resume is the only thing so far that has made
-the kernel retry once it has given up.)
+## Open
 
-For the lock-screen delay only, this stops the retry loop until reboot. It
-also disables the reader:
+- What makes the reader stop answering. Next data point: the next time it
+  is stuck, note the preceding sleep's length and whether the card was in.
+- How long the YubiKey holds a touch request before failing it. If under
+  2 s, the locker would stop restarting `kde-fingerprint`; test 2 above
+  shows it.
 
-```sh
-echo 1 | sudo tee /sys/bus/usb/devices/usb2/2-0:1.0/usb2-port1/disable
-```
+## History
+
+- 2026-10-21: written as a 6.18.57 regression with the shorter SS root hub
+  hold as suspect, and the slow prompt put down to the reader alone;
+  tabled until a kernel bump.
+- 2026-12-05 to 2026-12-07: runtime PM, card, charger and kernel version
+  ruled out; power drain found to recover the reader; the expired touch
+  request found as a second cause of the slow unlock; both fixes added.

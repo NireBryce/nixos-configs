@@ -1,6 +1,6 @@
 # Wiki index, for agents
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-07_
 
 Condensed from [00-INDEX.md](00-INDEX.md). Routing only.
 
@@ -133,9 +133,10 @@ sleeps into S3 and will not wake without a PSU power cut. `suspend_stats`
 reports those as `success`; s2idle and the BIOS are ruled out; `amdgpu.runpm=0`
 tried 2026-09-14, failed; nothing under test, cause not found.
 [tenacity-sd-reader-enumeration.md](experiments/tenacity-sd-reader-enumeration.md) —
-reader `05e3:0764` on `usb2` port 1 fails to enumerate (error -62) on ~half of
-6.18.57 boots and delays `pam_u2f` on the lock screen; suspect 6.18.56's 120ms
-SS root hub hold; tabled, recheck on the next kernel bump. Also in `experiments/`: [durandal-suspend-instrumentation-state.md](experiments/durandal-suspend-instrumentation-state.md)
+reader `05e3:0764` stays stuck (error -62) until a power drain, retrying
+30–45 s per resume; the lock-screen touch expired over long suspends. Fixed
+in the tree 2026-12-07 (`early_stop`, touch in `kde-fingerprint`), untested
+on the host; the reader's trigger is unknown. Also in `experiments/`: [durandal-suspend-instrumentation-state.md](experiments/durandal-suspend-instrumentation-state.md)
 (what is running on durandal for the hang, each row with its check command) and
 [a 2026-09-16 probe transcript](experiments/durandal-superio-probe-runbook-2026-09-16.md)
 (historical, do not follow). On resolution the outcome moves to

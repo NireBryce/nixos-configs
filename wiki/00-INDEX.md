@@ -1,6 +1,6 @@
 # Wiki
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-07_
 
 This is the wiki's topic index. The `flake/` folder is meant to be browsed by
 its file tree, with documentation next to the code; the heavy modularization
@@ -246,8 +246,9 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
   those as `success`; `amdgpu.runpm=0` was tried 2026-09-14 and failed, and
   nothing is under test now), and
   [tenacity's SD card reader](experiments/tenacity-sd-reader-enumeration.md)
-  (fails to enumerate on about half of boots since 6.18.57 and slows the
-  lock-screen YubiKey prompt; tabled until a kernel bump). The directory
+  (gets stuck until a full power drain and slows every resume while stuck;
+  the lock-screen YubiKey touch also expired over long suspends; fixes in
+  the tree since 2026-12-07, not yet tested on the host). The directory
   also holds [what is instrumented on durandal right now](experiments/durandal-suspend-instrumentation-state.md)
   and [a historical 2026-09-16 probe transcript](experiments/durandal-superio-probe-runbook-2026-09-16.md).
   When a question closes, the
