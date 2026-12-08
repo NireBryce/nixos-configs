@@ -90,7 +90,7 @@ debug-suspend-hangs *args:
 untrusted *args:
     @"{{scripts}}/untrusted.py" "$@"
 
-# Journal for named units, fenced as third-party text, no unfiltered reads: journal --unit U | --kernel [--lines N]
+# Journal for named units, fenced as third-party text, no unfiltered reads: journal --unit U | --kernel [--since/--until T] [--grep P] [--lines N]
 journal *args:
     @"{{scripts}}/journal.py" "$@"
 
