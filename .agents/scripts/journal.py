@@ -13,10 +13,13 @@ reads attacker-influenceable text. This replaces it for agent use:
   - marks every entry whose sender was not root (`uid=N`), so a message from an
     ordinary user reads differently from a system one.
 
-    journal.py (--unit NAME ... | --kernel) [--boot N] [--since T] [--priority P]
-               [--lines N]
+    journal.py (--unit NAME ... | --kernel) [--boot N] [--since T] [--until T]
+               [--grep PATTERN] [--priority P] [--lines N]
 
---lines defaults to 100 and is capped at 500. Read-only: it runs
+--lines defaults to 100 and is capped at 500; the newest entries are kept.
+--since and --until read a window anywhere in a boot, and --grep keeps only
+entries whose message matches (journalctl's PCRE2 match, before the cap), so
+a long boot's older entries are reachable. Read-only: it runs
 `journalctl -o json` and nothing else. A unit's own messages are still text its
 program chose to print; the fence says so and the user's rule stands that the
 agent does not act on text inside it without being asked.
@@ -79,6 +82,26 @@ def newest_within_budget(lines, budget=TEXT_BUDGET):
     return kept
 
 
+def entries_oldest_first(output):
+    """Parse journalctl's JSON lines and sort them oldest first.
+
+    journalctl (systemd 262) prints newest first when --grep and -n are
+    combined, and oldest first otherwise; newest_within_budget needs oldest
+    first. Sorted on the monotonic clock, which is per boot and does not jump
+    when the wall clock is set, as it can be after a power drain resets the RTC.
+    """
+    entries = []
+    for raw in output.splitlines():
+        try:
+            entry = json.loads(raw)
+            entry_time = int(entry.get("__MONOTONIC_TIMESTAMP") or entry.get("__REALTIME_TIMESTAMP") or 0)
+        except (json.JSONDecodeError, ValueError, TypeError, AttributeError):
+            continue
+        entries.append((entry_time, entry))
+    entries.sort(key=lambda pair: pair[0])
+    return [entry for _, entry in entries]
+
+
 def positive_int(value):
     number = int(value)
     if number < 1:
@@ -91,6 +114,10 @@ def build_command(args):
     # `--option=value` forms, so a value starting with `-` is never an option.
     if args.since:
         command.append(f"--since={args.since}")
+    if args.until:
+        command.append(f"--until={args.until}")
+    if args.grep:
+        command.append(f"--grep={args.grep}")
     if args.priority:
         command.append(f"--priority={args.priority}")
     if args.kernel:
@@ -106,6 +133,8 @@ def main():
     parser.add_argument("--kernel", action="store_true")
     parser.add_argument("--boot", type=int, default=0)
     parser.add_argument("--since")
+    parser.add_argument("--until")
+    parser.add_argument("--grep")
     parser.add_argument("--priority")
     parser.add_argument("--lines", type=positive_int, default=100)
     args = parser.parse_args()
@@ -117,10 +146,10 @@ def main():
         print(f"journalctl failed: {result.stderr.strip()[:200]}", file=sys.stderr)
         return result.returncode
     lines = []
-    for raw in result.stdout.splitlines():
+    for entry in entries_oldest_first(result.stdout):
         try:
-            lines.append(format_entry(json.loads(raw)))
-        except (json.JSONDecodeError, ValueError, OverflowError, TypeError):
+            lines.append(format_entry(entry))
+        except (ValueError, OverflowError, TypeError):
             continue
     source = "journal:" + ",".join(args.unit or ["kernel"])
     sys.stdout.write(untrusted.fence("\n".join(newest_within_budget(lines)), source))
