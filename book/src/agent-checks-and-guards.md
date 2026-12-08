@@ -59,10 +59,11 @@ a security boundary.
 | Edit-check hook | After an `Edit`/`Write` | Stale sibling pair, shell-shaped `${…}` in a Nix `''` string, untracked new module | Reminds | `.agents/hooks/edit-check-posttooluse.sh` |
 | ZCode canary | `Bash` call | Detects that the ZCode payload detection may be disarmed | Warns | `.agents/hooks/zcode-canary-pretooluse.sh` |
 | pre-commit | `git commit` | [Lint ratchet](glossary.md#lint-ratchet), or the [offline checks](glossary.md#offline-checks) where nix cannot run | Blocks the commit | `.githooks/pre-commit` |
-| commit-msg | `git commit` | Canonical `Co-Authored-By: Claude` trailer | Rewrites the trailer | `.githooks/commit-msg` |
+| commit-msg | `git commit` | Canonical `Co-Authored-By: Claude` trailer; no kaomoji or text faces in the message | Rewrites the trailer; blocks the commit on a face | `.githooks/commit-msg` |
 | pre-push | `git push` | Preflight's offline steps where nix cannot run | Blocks the push | `.githooks/pre-push` |
 | `just wiki-lint` | [Preflight](glossary.md#preflight), CI, by hand | Docs agree with the repo | Fails | the factcheck flake input (`flake/scripts/factcheck.sh`), with this repo's checkers in `tools/docchecks/` |
 | `just modules` | Preflight, CI, by hand | No untracked `.nix`; no `mkOption` outside a `*-options.nix` file; static and evaluated module graphs agree | Fails | `flake/scripts/modules.py` |
+| `just no-faces` | Preflight, CI, by hand | No kaomoji or text faces in a tracked file (emoji are not checked) | Fails | `flake/scripts/no_faces.py` |
 | `just lint` | Preflight, CI, pre-commit | statix, deadnix and oversized-file counts never rise | Fails | `flake/scripts/lint.py` |
 | `just check` | Preflight, CI | Every host's toplevel and home evaluate (including `module-orphans` and `module-class-contents`, set to `"eval"` so they fail under `--no-build`) | Fails | `flake/modules/checks.nix` |
 | Trailer check | CI, on a PR's commits | No non-canonical Claude trailer | Fails the PR | `flake/scripts/check_trailers.py` |
@@ -210,7 +211,10 @@ every worktree. The commit-time flow is in
   cannot be fetched), the hook runs `offline_checks.py staged` instead.
 - `commit-msg` rewrites a `Co-Authored-By: Claude …` trailer that carries a
   model name or email into the canonical `Co-Authored-By: Claude`. It never
-  rejects a trailer. Other agents' trailers pass through untouched.
+  rejects a trailer. Other agents' trailers pass through untouched. It does
+  reject a message containing a kaomoji or text face (`no_faces.py
+  message`): those belong in the chat transcript only (`AGENTS.md`,
+  Conventions).
 - `pre-push` does nothing where nix works. Where `with-nix-tools.sh`
   exits 75 it runs `offline_checks.py preflight`.
 

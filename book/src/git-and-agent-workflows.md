@@ -166,7 +166,8 @@ the merge and the branch deletion.
 2. Open the PR. Commit with `just agent commit`, write the PR body to a file,
    and run `just agent pr <body-file>`. It pushes the branch and runs
    `gh pr create --base experimental`. It refuses on `experimental` or `main`
-   and refuses a body missing the [disclosure line](#the-pr-body).
+   and refuses a body missing the [disclosure line](#the-pr-body) or
+   containing a kaomoji or text face.
 3. Gate, then ask. `just agent ship-ready <n>` waits for CI, then requires the
    PR to be open, not a draft, `mergeStateStatus` `CLEAN` and based on
    `experimental`. `mergeable` alone is not enough: it means only "no

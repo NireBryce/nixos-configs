@@ -108,6 +108,13 @@ class PreflightClassification(unittest.TestCase):
             self.skipTest("factcheck not on PATH -- dev-shell runs cover it")
         self.assertEqual(oc.run_wiki_lint(), [])
 
+    def test_no_unsubstituted_recipe_parameter_reaches_a_step(self):
+        # `just short-names` (a `*args` recipe) once ran as
+        # `short_names.py {{args}}` and failed on its usage check.
+        for argv, label, _ in self.steps:
+            for arg in argv or []:
+                self.assertNotIn("{{", arg, label)
+
     def test_something_actually_runs(self):
         self.assertGreater(sum(1 for argv, _, _ in self.steps if argv), 5)
 

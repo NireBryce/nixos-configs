@@ -58,6 +58,21 @@ def recipe_body(name, lines):
     return body
 
 
+def empty_variadics(name, lines):
+    """`{{param}}` for each `*param`/`+param` of recipe `name` that has no
+    default. A `just <recipe>` line in preflight passes no arguments, so
+    these expand to nothing; left in, `{{args}}` reached a script as a
+    literal argument and failed its usage check."""
+    header = re.compile(rf"^{re.escape(name)}((?: [^:]*)?):\s*$")
+    for line in lines:
+        match = header.match(line)
+        if match:
+            return [f"{{{{{param}}}}}" for param in
+                    re.findall(r"[*+]([A-Za-z_][A-Za-z0-9_-]*)(?=\s|$)",
+                               match.group(1))]
+    return []
+
+
 def expand(name, lines, depth=0):
     """preflight's command lines with `just <recipe>` lines replaced by the
     recipe's own command lines, recursively, and the {{...}} substitutions
@@ -72,6 +87,8 @@ def expand(name, lines, depth=0):
             continue
         for old, new in SUBS.items():
             line = line.replace(old, new)
+        for param in empty_variadics(name, lines):
+            line = " ".join(line.replace(param, "").split())
         match = re.match(r"^just\s+([A-Za-z0-9_-]+)\s*$", line)
         if match:
             out += expand(match.group(1), lines, depth + 1)

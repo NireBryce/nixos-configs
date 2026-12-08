@@ -1,6 +1,6 @@
 # Recently introduced concepts
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-07_
 
 Terms, conventions and mechanisms this repo introduced recently, newest
 first, so a reader who meets one without a definition can look it up. The
@@ -12,6 +12,19 @@ relevance pass: skill `wiki-concepts`.
 _Last swept for new concepts: 2026-12-05_
 
 ## Entries
+
+### Text face
+_Introduced: 2026-12-07 · Checked: 2026-12-07_
+
+A face drawn from several characters: a kaomoji built from kana, box
+drawing and full-width glyphs, or an ASCII face such as a colon and a
+parenthesis. Agents use them in chat to show how they feel and to make tone
+clear, and keep them out of everything that leaves the transcript.
+`just no-faces`, `.githooks/commit-msg` and `ship.py pr` refuse them. Single
+emoji are not text faces and are not checked.
+
+Where: `flake/scripts/no_faces.py`, `AGENTS.md`
+Anchor: `FACE_GLYPHS`
 
 ### Recent-pages tables
 _Introduced: 2026-12-05 · Checked: 2026-12-05_

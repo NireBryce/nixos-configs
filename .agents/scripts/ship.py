@@ -85,6 +85,11 @@ import shlex
 import subprocess
 import sys
 import time
+from pathlib import Path
+
+# Kaomoji and text faces stay out of PR bodies (AGENTS.md, Conventions).
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "flake/scripts"))
+import no_faces  # noqa: E402
 
 BASE = "experimental"
 PROTECTED = {"experimental", "main"}
@@ -423,6 +428,13 @@ def cmd_pr(args):
             " .github/PULL_REQUEST_TEMPLATE.md asks for at the top:")
         for problem in probs:
             say(f"  - {problem}")
+        return 1
+    faces = no_faces.faces_in_text(body)
+    if faces:
+        say(f"refusing: {args.body_file} has kaomoji or text faces, which"
+            " belong in the chat transcript only (AGENTS.md, Conventions):")
+        for number, face in faces:
+            say(f"  - line {number}: {face}")
         return 1
     if args.edit:
         cmd = ["gh", "pr", "edit", args.edit, "--body-file", args.body_file]
