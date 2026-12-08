@@ -62,6 +62,11 @@
 #    their skills invoke them as documented cleanup, and the context
 #    (#456) tells the model when they are expected.
 #
+#    Every deny under ZCode also writes its reason to stderr and exits 2:
+#    ZCode 3.17.2 ignored the JSON deny and blocked only on exit 2
+#    (polymorph's docs/observed-zcode-session.md, 2026-11-04), while 3.14.3
+#    enforced the JSON. Claude Code's output is unchanged.
+#
 # A deny outranks an ask when one command line trips both.
 #
 # Not gated: `stash` push/save (-u/-a included) -- it moves work into a stash
@@ -528,6 +533,13 @@ Denied rather than asked: an ask is a silent no-op under auto permission mode (i
             additionalContext: $reason
         }
     }'
+    # ZCode 3.17.2 ignored a JSON deny and blocked only on exit 2, showing
+    # stderr to the model (polymorph's docs/observed-zcode-session.md,
+    # 2026-11-04); 3.14.3 enforced the JSON (#448). Under ZCode do both.
+    if [ -n "$zcode" ]; then
+        printf '%s\n' "$reason" >&2
+        exit 2
+    fi
     exit 0
 fi
 
@@ -668,6 +680,12 @@ Denied rather than asked: this harness does not enforce an ask (ZCode treats it 
             additionalContext: $reason
         }
     }'
+    # A deny under ZCode also exits 2, as in tier 1 (header, last paragraph
+    # of tier 2). An ask stays exit 0: exit 2 would turn it into a block.
+    if [ "$decision" = "deny" ] && [ -n "$zcode" ]; then
+        printf '%s\n' "$reason" >&2
+        exit 2
+    fi
 fi
 
 exit 0

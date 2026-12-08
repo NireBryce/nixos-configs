@@ -107,10 +107,16 @@ def zcode_env():
 
 def run_hook_raw(script, payload, env=None, cwd=None):
     """Run a hook; return (returncode, stdout text)."""
+    returncode, stdout, _ = run_hook_with_stderr(script, payload, env, cwd)
+    return returncode, stdout
+
+
+def run_hook_with_stderr(script, payload, env=None, cwd=None):
+    """Run a hook; return (returncode, stdout text, stderr text)."""
     proc = subprocess.run(
         ["bash", str(script)], input=json.dumps(payload).encode(),
         capture_output=True, timeout=60, env=env, cwd=cwd)
-    return proc.returncode, proc.stdout.decode()
+    return proc.returncode, proc.stdout.decode(), proc.stderr.decode()
 
 
 def make_repo(prefix="guard-repo-"):
@@ -142,6 +148,25 @@ def model_context(out):
     hso = (out or {}).get("hookSpecificOutput", {})
     return hso.get("additionalContext", "") if hso.get(
         "hookEventName") == "PreToolUse" else ""
+
+
+def assertZcodeExit2(case, script, payload, needle=None):
+    """A deny under ZCode exits 2 with the reason on stderr, beside the
+    JSON deny on stdout. ZCode 3.14.3 enforced the JSON deny (#448);
+    ZCode 3.17.2 ignored it and blocked only on exit 2, showing stderr to
+    the model (polymorph's docs/observed-zcode-session.md, 2026-11-04).
+    Returns the parsed stdout JSON."""
+    rc, raw, err = run_hook_with_stderr(script, payload, zcode_env())
+    case.assertEqual(rc, 2, f"{script.name} did not exit 2 under ZCode; "
+                            f"stdout was: {raw}")
+    out = json.loads(raw) if raw.strip() else None
+    reason = (out or {}).get("hookSpecificOutput", {}).get(
+        "permissionDecisionReason", "")
+    case.assertTrue(reason, f"{script.name}: no JSON deny beside exit 2")
+    case.assertIn(reason, err, f"{script.name}: stderr lacks the reason")
+    if needle:
+        case.assertIn(needle, err)
+    return out
 
 
 class GuardCase(unittest.TestCase):
@@ -178,10 +203,9 @@ class GuardCase(unittest.TestCase):
         set), where the must-hold asks return deny. Also pins that the
         reason rides additionalContext -- the one channel known to reach
         a ZCode model (systemMessage is dropped there for PreToolUse)."""
-        rc, raw = run_hook_raw(script, zcode_payload(bash_payload(command, cwd)),
-                               zcode_env())
-        self.assertEqual(rc, 0)
-        out = json.loads(raw) if raw.strip() else None
+        out = assertZcodeExit2(self, script,
+                               zcode_payload(bash_payload(command, cwd)),
+                               needle)
         hso = (out or {}).get("hookSpecificOutput", {})
         self.assertEqual(
             hso.get("permissionDecision"), "deny",
@@ -209,6 +233,9 @@ class SecretsGuardPreToolUse(GuardCase):
 
     def test_bare_decrypt_trips(self):
         self.assertDeny(self.script, "sops -d secrets.yaml", "2026-08-26")
+
+    def test_zcode_deny_exits_2(self):
+        self.assertZcodeDeny(self.script, "sops -d secrets.yaml", "2026-08-26")
 
     def test_stderr_redirect_still_trips(self):
         # The 2026-09-09 shape: 2>/dev/null redirects stderr only; stdout
@@ -398,6 +425,12 @@ class SecretsReadGuardPreToolUse(GuardCase):
             self.assertTrue((out or {}).get("systemMessage"))
             # The reason must reach the model and name the safe forms.
             self.assertIn("just read-sops-names", model_context(out))
+
+    def test_zcode_deny_exits_2(self):
+        assertZcodeExit2(self, self.script, zcode_payload(
+            {"tool_name": "Read",
+             "tool_input": {"file_path": "/run/secrets/atuin_key"},
+             "cwd": str(REPO)}), "just read-sops-names")
 
     def test_symlink_into_the_tree_denies(self):
         directory = pathlib.Path(tempfile.mkdtemp(prefix="read-guard-"))
@@ -1086,7 +1119,10 @@ class GitGuardPreToolUse(GuardCase):
             for payload in (bash_payload(cmd), zcode_payload(bash_payload(cmd))):
                 rc, raw = run_hook_raw(self.script, payload,
                                        {**env, "GUARD_ASK_ENFORCED": value})
-                self.assertEqual(rc, 0)
+                # A deny exits 2 only when the payload is ZCode's: the exit
+                # follows the harness, the decision follows the capability.
+                exits_2 = want == "deny" and "hookEventName" in payload
+                self.assertEqual(rc, 2 if exits_2 else 0, f"{value} {payload.keys()}")
                 got = json.loads(raw)["hookSpecificOutput"]["permissionDecision"]
                 self.assertEqual(got, want, f"{value} {payload.keys()}")
 
@@ -1126,15 +1162,15 @@ class GitGuardPreToolUse(GuardCase):
 
     def test_zcode_tier1_deny_unchanged(self):
         # Tier 1 denied before #458 and must not be downgraded to an ask
-        # by the new decision logic.
+        # by the new decision logic; under ZCode it also exits 2.
         repo = self.repo()
         (repo / "tracked.txt").write_text("changed\n")
-        rc, raw = run_hook_raw(self.script,
-                               zcode_payload(bash_payload("git reset --hard", repo)),
-                               zcode_env())
-        self.assertEqual(rc, 0)
-        self.assertEqual(json.loads(raw)["hookSpecificOutput"]
-                         ["permissionDecision"], "deny")
+        out = assertZcodeExit2(
+            self, self.script,
+            zcode_payload(bash_payload("git reset --hard", repo)),
+            "dirty")
+        self.assertEqual(out["hookSpecificOutput"]["permissionDecision"],
+                         "deny")
 
     def test_benign_commands_pass(self):
         for cmd in ("git status -sb", "git add -A", "git log --oneline -5",
@@ -1463,13 +1499,15 @@ class ZcodeCanary(GuardCase):
 
     def test_detection_matches_the_guards(self):
         # The canary is only as good as its copy of the guards' detection:
-        # update git-guard and just-guard after a ZCode change but not the
-        # canary, and it false-alarms or misses the real shape change.
-        # Exactly one copy per file, all three identical.
+        # update the guards after a ZCode change but not the canary, and
+        # it false-alarms or misses the real shape change. Exactly one copy
+        # per file, all identical.
         found = {name: self.detection((HOOKS / name).read_text())
                  for name in ("zcode-canary-pretooluse.sh",
                               "git-guard-pretooluse.sh",
-                              "just-guard-pretooluse.sh")}
+                              "just-guard-pretooluse.sh",
+                              "secrets-guard-pretooluse.sh",
+                              "secrets-read-guard-pretooluse.sh")}
         for name, exprs in found.items():
             self.assertEqual(len(exprs), 1, f"{name}: {exprs}")
         self.assertEqual(len({error[0] for error in found.values()}), 1, found)

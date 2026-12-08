@@ -231,7 +231,7 @@ The [offline checks](glossary.md#offline-checks) have two modes:
 | Harness | Hooks enforced | Evidence |
 |---|---|---|
 | Claude Code, including through the Claude Agent SDK (t3code) | Yes | Fires for every tool call; a hook added mid-session fires without a restart; `Monitor` fires hooks. Observed in a live t3code session with polymorph's discovery logger (its notes: polymorph's `docs/observed-t3code.md`). |
-| ZCode | Yes, with limits | Live-checked on ZCode 3.14.3 (#448): every hook fires; an `ask` is treated as allow, so the must-hold guards deny there. |
+| ZCode | Yes, with limits | Live-checked on ZCode 3.14.3 (#448): every hook fires; an `ask` is treated as allow, so the must-hold guards deny there. On ZCode 3.17.2 (polymorph's `docs/observed-zcode-session.md`) a JSON deny was ignored and only exit 2 blocked, so under ZCode each deny also exits 2 with its reason on stderr. |
 | Any other harness | No | Nothing runs the hooks. Use `guard-check` (below), an honor system. |
 
 Two behaviours of the post-call scan to know: a background `Bash` command or
