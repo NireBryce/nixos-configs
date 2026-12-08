@@ -1,6 +1,6 @@
 # Module style guide
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-07_
 
 Every module under `flake/modules/` follows these conventions, not just
 packages. See
@@ -100,6 +100,9 @@ blocks used, and the sweep that fixed those added the checker.
 `just comment-wrap` reports violations and exits nonzero on any;
 `just comment-wrap --fix` rewrites the unambiguous prose (preview with
 `--diff`). Skill `comment-wrap` is the procedure for what it declines.
+`just preflight`, and so CI, runs the check since 2026-12-07. Until then
+only its tests ran there, and four violations landed in the ten days after
+the sweep.
 
 The fixer reflows only prose. Left alone, and exempt from the rule: anything
 inside a `''` or `"` string (`#` there is shell text — see "Rationale goes

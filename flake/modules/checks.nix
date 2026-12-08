@@ -13,12 +13,12 @@
 { config, lib, self, ... }:
 {
     # checks.<system>.module-orphans: fails naming any module inside a
-    # category that no `includes`/`enables` reaches (wiki/config-structure/module-files.md).
-    # "eval" throws while the check is evaluated, so `just check`
-    # (--no-build) fails on it; "build" would fail only when built, which
-    # --no-build never does. The throw comes from the check attribute, not
-    # from flake.moduleGraph, so `modules.py` can still read the graph of a
-    # tree that has an orphan.
+    # category that no `includes`/`enables` reaches
+    # (wiki/config-structure/module-files.md). "eval" throws while the check
+    # is evaluated, so `just check` (--no-build) fails on it; "build" would
+    # fail only when built, which `--no-build` never does. The throw comes
+    # from the check attribute, not from flake.moduleGraph, so `modules.py`
+    # can still read the graph of a tree that has an orphan.
     dirsAsCategories.checkOrphans = "eval";
 
     # checks.<system>.module-class-contents: names a class part that sets a
