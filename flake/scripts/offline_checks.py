@@ -52,6 +52,11 @@ import preflight_steps  # noqa: E402
 NEEDS_NIX = {
     "flake/scripts/modules.py":
         "reads the module tree through nix eval",
+    # Its own guard is `skipUnless(shutil.which("nix"))`, which passes in a
+    # cloud container: nix is installed there, but the input downloads get
+    # HTTP 403. Skipped here rather than in the test, so CI never skips it.
+    "flake/scripts/tests/test_orphan_gate.py":
+        "runs a real `nix flake check`, which must fetch the flake inputs",
 }
 # Steps that are not python: skipped, with the reason shown.
 NOT_PYTHON = "not a python3 step (needs nix, or warn-only)"
