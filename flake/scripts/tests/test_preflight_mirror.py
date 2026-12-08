@@ -9,7 +9,7 @@ about from a red PR). CI now runs `just preflight`, so there is one list
 and nothing to diff. What can still go wrong is the copy growing back --
 someone adds a check as a CI step instead of a preflight step, and the
 agent's preflight is again testing a different checklist than the one
-gating the PR. So this holds three things:
+gating the PR. So this holds four things:
 
 1. check.yml has a `run:` that invokes `just preflight`.
 2. Every check a check.yml `run:` names (a .py/.sh script, or `nix flake
@@ -17,6 +17,9 @@ gating the PR. So this holds three things:
    its reason -- a new CI-only check has to be a deliberate edit here.
 3. preflight names no undefined recipe, and still runs the anchor checks
    (a floor: the same check vanishing from preflight passes (1) and (2)).
+
+4. No preflight command line reaches a shell with `{{...}}` still in it
+   through either reader that skips just's substitution (unsubstituted()).
 
 How checks are identified: preflight is expanded (a `just <recipe>` line
 pulls in that recipe's command lines, with {{scripts}}/{{flake}}/
@@ -58,6 +61,21 @@ def recipe_body(name, lines):
     return body
 
 
+def empty_variadics(name, lines):
+    """`{{param}}` for each `*param`/`+param` of recipe `name` that has no
+    default. A `just <recipe>` line in preflight passes no arguments, so
+    these expand to nothing; left in, `{{args}}` reached a script as a
+    literal argument and failed its usage check."""
+    header = re.compile(rf"^{re.escape(name)}((?: [^:]*)?):\s*$")
+    for line in lines:
+        match = header.match(line)
+        if match:
+            return [f"{{{{{param}}}}}" for param in
+                    re.findall(r"[*+]([A-Za-z_][A-Za-z0-9_-]*)(?=\s|$)",
+                               match.group(1))]
+    return []
+
+
 def expand(name, lines, depth=0):
     """preflight's command lines with `just <recipe>` lines replaced by the
     recipe's own command lines, recursively, and the {{...}} substitutions
@@ -72,12 +90,42 @@ def expand(name, lines, depth=0):
             continue
         for old, new in SUBS.items():
             line = line.replace(old, new)
+        for param in empty_variadics(name, lines):
+            line = " ".join(line.replace(param, "").split())
         match = re.match(r"^just\s+([A-Za-z0-9_-]+)\s*$", line)
         if match:
             out += expand(match.group(1), lines, depth + 1)
             continue
         out.append(line)
     return out
+
+
+PLACEHOLDER = re.compile(r"\{\{.*?\}\}")
+
+
+def unsubstituted(justfile):
+    """[(who runs it, line)] for every preflight command line that would
+    reach a shell with `{{...}}` still in it. `just preflight` substitutes
+    everything, so CI cannot see these; two readers of the justfile do
+    not:
+
+    - preflight-brief.py runs preflight's own step lines verbatim (`just
+      --show` applies no substitutions): any `{{...}}` there fails, as a
+      `{{scripts}}` step did on 2026-09-29.
+    - offline_checks.py (the pre-push hook where nix cannot run) runs the
+      lines expand() produces, which substitutes only SUBS and empty
+      `*args`; any other variable reaches the script as literal text, as
+      `{{args}}` did until 2026-12-07.
+    """
+    problems = []
+    for raw in recipe_body("preflight", justfile):
+        line = raw.lstrip("@").strip()
+        if not line.startswith("#") and PLACEHOLDER.search(line):
+            problems.append(("preflight-brief.py (verbatim)", line))
+    for line in expand("preflight", justfile):
+        if PLACEHOLDER.search(line):
+            problems.append(("offline_checks.py (via expand)", line))
+    return problems
 
 
 # Checks check.yml may run that preflight does not, each with its reason.
@@ -144,6 +192,20 @@ def main():
     if unknown:
         sys.exit(f"preflight-mirror: preflight calls recipe(s) {unknown} "
                  f"that .justfile does not define")
+
+    problems = unsubstituted(justfile)
+    if problems:
+        print("preflight-mirror: `{{...}}` would reach a shell as literal "
+              "text (just preflight substitutes it, so CI passes):",
+              file=sys.stderr)
+        for reader, line in problems:
+            print(f"  {reader}: {line}", file=sys.stderr)
+        print("In preflight's own steps, write the literal path "
+              "(`@flake/scripts/x.py`). In a recipe preflight calls, add "
+              "the variable to SUBS in flake/scripts/tests/"
+              "test_preflight_mirror.py, or give it a literal value.",
+              file=sys.stderr)
+        sys.exit(1)
 
     preflight_keys = set().union(*(keys_of(command_line)
                                     for command_line in expand("preflight", justfile)))

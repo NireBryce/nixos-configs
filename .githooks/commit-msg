@@ -46,3 +46,12 @@ if grep -qE "$pattern" "$msg_file" && ! grep -qxF "$canonical" "$msg_file"; then
     mv "$tmp" "$msg_file"
     echo "commit-msg: corrected the Co-Authored-By trailer to the canonical form (agent name only -- no model name, no email)" >&2
 fi
+
+# Kaomoji and text faces belong in the chat transcript only (AGENTS.md,
+# Conventions). Refused rather than corrected: there is no safe rewrite of a
+# face. Plain python3, no nix, so this runs in a cloud container too.
+repo_root="$(git rev-parse --show-toplevel)"
+if ! python3 "${repo_root}/flake/scripts/no_faces.py" message "${msg_file}" >&2; then
+    echo "commit-msg: remove the face(s) above from the commit message" >&2
+    exit 1
+fi

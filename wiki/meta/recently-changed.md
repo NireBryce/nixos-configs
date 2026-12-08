@@ -20,12 +20,12 @@ recently: [recently-created.md](recently-created.md).
 | Page | Path | Last modified |
 |---|---|---|
 | [Wiki](../00-INDEX.md) | `wiki/00-INDEX.md` | 2026-12-07 |
+| [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-07 |
 | [Tenacity: SD card reader gets stuck, and the lock screen's YubiKey prompt](../experiments/tenacity-sd-reader-enumeration.md) | `wiki/experiments/tenacity-sd-reader-enumeration.md` | 2026-12-07 |
 | [Temporary patches and hacks](../upkeep-and-admin/temporary-patches-and-hacks.md) | `wiki/upkeep-and-admin/temporary-patches-and-hacks.md` | 2026-12-07 |
 | [Lessons learned](../agent-lessons-learned.md) | `wiki/agent-lessons-learned.md` | 2026-12-05 |
 | [55. A test that commits ignores the user's git config](../agent-lessons-learned/55-test-commits-ignore-user-git-config.md) | `wiki/agent-lessons-learned/55-test-commits-ignore-user-git-config.md` | 2026-12-05 |
 | [Concepts glossary](../concepts/glossary.md) | `wiki/concepts/glossary.md` | 2026-12-05 |
-| [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-05 |
 | [Wiki style guide](styleguide.md) | `wiki/meta/styleguide.md` | 2026-12-05 |
 | [Auto-suspend hang on nire-durandal](../experiments/durandal-auto-suspend-hang.md) | `wiki/experiments/durandal-auto-suspend-hang.md` | 2026-12-03 |
 | [`desktop-env` — `general-config/desktop-env/`](../config-structure/categories/desktop-env.md) | `wiki/config-structure/categories/desktop-env.md` | 2026-11-28 |

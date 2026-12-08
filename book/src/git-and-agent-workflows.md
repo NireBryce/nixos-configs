@@ -128,7 +128,9 @@ the recipe itself, never a copy of its steps. `just --show preflight` lists
 the current steps. A step added to the recipe gates PRs with no edit to
 `.github/workflows/check.yml`; `just preflight-mirror-test` fails if the
 workflow stops calling the recipe or adds checks of its own beyond the
-CI-only ones. On a pull request CI also runs `check_trailers.py` over the PR's
+CI-only ones. It also fails when a `{{...}}` in a preflight step would reach
+a shell as literal text through `preflight-brief.py` or the offline
+preflight, which skip just's substitution. On a pull request CI also runs `check_trailers.py` over the PR's
 own commits.
 
 `just agent preflight-brief` runs the same steps concurrently and prints one
@@ -166,7 +168,8 @@ the merge and the branch deletion.
 2. Open the PR. Commit with `just agent commit`, write the PR body to a file,
    and run `just agent pr <body-file>`. It pushes the branch and runs
    `gh pr create --base experimental`. It refuses on `experimental` or `main`
-   and refuses a body missing the [disclosure line](#the-pr-body).
+   and refuses a body missing the [disclosure line](#the-pr-body) or
+   containing a kaomoji or text face.
 3. Gate, then ask. `just agent ship-ready <n>` waits for CI, then requires the
    PR to be open, not a draft, `mergeStateStatus` `CLEAN` and based on
    `experimental`. `mergeable` alone is not enough: it means only "no

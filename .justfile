@@ -112,6 +112,17 @@ short-names *args:
 short-names-test:
     python3 {{scripts}}/tests/test_short_names.py
 
+# Fails when a tracked file has a kaomoji or text face; `message <file>` checks
+# a commit message or PR body instead. Faces go in the chat transcript only
+# (AGENTS.md, Conventions). In preflight and CI, and in .githooks/commit-msg
+no-faces *args:
+    python3 {{scripts}}/no_faces.py {{args}}
+
+# Fixture test for no_faces.py: the faces it must catch and the code it must
+# leave alone. Pure stdlib; runs in preflight and CI
+no-faces-test:
+    python3 {{scripts}}/tests/test_no_faces.py
+
 # Draw the module tree: just module-graph tree|hosts|dot|html [--category X] [--depth N]
 # [--categories-only] [--wrap N]. tree/hosts print Mermaid, dot prints Graphviz
 # (`just module-graph dot --view hosts | nix shell nixpkgs#graphviz -c dot -Tsvg`).
@@ -285,6 +296,8 @@ trailers-test:
 # runs `just preflight` itself, so this holds that in place instead:
 # check.yml must call preflight and may run no check of its own beyond
 # the CI-only ones, and preflight must keep its floor of anchor checks.
+# Also fails when a `{{...}}` would reach a shell unsubstituted through
+# preflight-brief.py or offline_checks.py, which CI cannot see.
 # CI runs `just preflight`, not a copy of it, or this fails; pure stdlib; in preflight
 preflight-mirror-test:
     python3 {{scripts}}/tests/test_preflight_mirror.py
@@ -309,6 +322,8 @@ preflight:
     @just branches-test
     @just short-names-test
     @just short-names
+    @just no-faces-test
+    @just no-faces
     @just keybindings-test
     @just cod-desc-test
     @just trailers-test
