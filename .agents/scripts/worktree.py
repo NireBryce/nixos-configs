@@ -26,13 +26,17 @@ commits landed there (patch-id, `flake/scripts/branches.py`'s functions,
 so rebased merges count), and whether origin still has the branch.
 Removable when clean AND one of:
   - landed: >= 1 commit ahead, every non-merge one's patch-id already in
-    origin/experimental; or 0 ahead and gh records the branch's PR MERGED
-    (a --merge landing, branches.py's #334 case); or detached and 0 ahead
+    origin/experimental; or 0 ahead and gh records a MERGED PR from the
+    branch whose head commit is exactly the worktree's tip (a --merge
+    landing, branches.py's #334 case; the name alone is not enough, since
+    a new branch can reuse a merged one's name); or detached and 0 ahead
     (what ship-land leaves behind);
-  - fresh: 0 ahead, never pushed, and untouched for --min-age minutes
-    (default 60). The age guard is branches.py's #300 window: another
-    session's brand-new worktree looks exactly like an abandoned one until
-    its first commit.
+  - fresh: 0 ahead, never pushed.
+  A worktree on a branch with 0 ahead is removed only when also untouched
+  for --min-age minutes (default 60), whichever of the above it meets.
+  The age guard is branches.py's #300 window: another session's brand-new
+  worktree looks exactly like an abandoned or landed one until its first
+  commit.
 Without --yes it prints what it would do and deletes nothing. With --yes:
 `git worktree remove` (no --force -- git's own dirty check is the
 backstop for this script's), then `git branch -D` on its branch. -D, not
@@ -165,14 +169,19 @@ def verdict(worktree, landed, min_age):
         why = "landed" if landed.check(ahead) else "NOT landed"
     elif branch is None:
         why = "landed"  # detached at or behind the trunk: nothing to lose
-    elif branches.pr_merged(branch):
-        why = "landed (PR merged)"
-    elif not pushed:
-        age = age_minutes(path)
-        why = ("fresh" if age >= min_age
-               else f"fresh, but touched {age:.0f}m ago (< --min-age {min_age})")
     else:
-        why = "pushed, nothing ahead"
+        # Nothing ahead: the age guard applies to every verdict that could
+        # remove it, the PR record included.
+        age = age_minutes(path)
+        young = (f", but touched {age:.0f}m ago (< --min-age {min_age:g})"
+                 if age < min_age else "")
+        tip = git("rev-parse", "HEAD", cwd=path)
+        if branches.pr_merged(branch, tip):
+            why = "landed (PR merged)" + young
+        elif not pushed:
+            why = "fresh" + young
+        else:
+            why = "pushed, nothing ahead"
     desc = (f"{'dirty' if dirty else 'clean'}  {branch or '(detached)'}  "
             f"{len(ahead)} ahead, {why}; "
             + ("on origin" if pushed else "not on origin"))

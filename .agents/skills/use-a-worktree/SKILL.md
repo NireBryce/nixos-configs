@@ -135,8 +135,11 @@ unrecognized one without checking (`git -C <path> status`, mtime), because it
 may belong to a live session. `just agent worktree prune --root <dir>` reports
 each linked worktree under `<dir>` (clean or dirty, branch, landed on
 `origin/experimental` by patch-id, on origin or not). With `--yes` it removes
-only clean worktrees that landed, or that were never pushed with nothing ahead
-and untouched for an hour (`--min-age`). It never removes dirty ones, the main
+only clean worktrees that landed, or that were never pushed with nothing ahead.
+A branch with nothing ahead counts as landed only through a merged PR whose
+head commit is exactly the worktree's tip (a reused branch name is not
+enough), and any worktree with nothing ahead is kept until it has been
+untouched for an hour (`--min-age`). It never removes dirty ones, the main
 checkout, or the worktree it runs in.
 
 ## See also

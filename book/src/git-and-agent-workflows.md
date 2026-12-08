@@ -43,8 +43,10 @@ for `--root`. Under Claude Code, a subagent gets its own worktree by passing
 Clean up with `git worktree remove --force <path>` once the work has shipped
 or been abandoned. `just agent worktree prune --root <dir>` reports each
 linked worktree under `<dir>`. With `--yes`, it removes only clean worktrees
-whose commits have landed, or that have no commits ahead, were never pushed,
-and have sat untouched past `--min-age` (60 minutes by default). It never
+whose commits have landed, or that have no commits ahead and were never pushed.
+A worktree with no commits ahead counts as landed only through a merged PR
+whose head commit is its exact tip, and is kept, whichever the verdict, until
+it has sat untouched past `--min-age` (60 minutes by default). It never
 removes a dirty worktree or the main checkout.
 
 Check: `just agent where` (or `git status -sb`) inside the new directory shows
