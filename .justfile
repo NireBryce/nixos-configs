@@ -296,6 +296,8 @@ trailers-test:
 # runs `just preflight` itself, so this holds that in place instead:
 # check.yml must call preflight and may run no check of its own beyond
 # the CI-only ones, and preflight must keep its floor of anchor checks.
+# Also fails when a `{{...}}` would reach a shell unsubstituted through
+# preflight-brief.py or offline_checks.py, which CI cannot see.
 # CI runs `just preflight`, not a copy of it, or this fails; pure stdlib; in preflight
 preflight-mirror-test:
     python3 {{scripts}}/tests/test_preflight_mirror.py

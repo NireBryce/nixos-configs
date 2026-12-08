@@ -128,7 +128,9 @@ the recipe itself, never a copy of its steps. `just --show preflight` lists
 the current steps. A step added to the recipe gates PRs with no edit to
 `.github/workflows/check.yml`; `just preflight-mirror-test` fails if the
 workflow stops calling the recipe or adds checks of its own beyond the
-CI-only ones. On a pull request CI also runs `check_trailers.py` over the PR's
+CI-only ones. It also fails when a `{{...}}` in a preflight step would reach
+a shell as literal text through `preflight-brief.py` or the offline
+preflight, which skip just's substitution. On a pull request CI also runs `check_trailers.py` over the PR's
 own commits.
 
 `just agent preflight-brief` runs the same steps concurrently and prints one

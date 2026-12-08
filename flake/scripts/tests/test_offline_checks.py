@@ -119,6 +119,57 @@ class PreflightClassification(unittest.TestCase):
         self.assertGreater(sum(1 for argv, _, _ in self.steps if argv), 5)
 
 
+def load_mirror():
+    spec = importlib.util.spec_from_file_location(
+        "preflight_mirror", REPO / "flake/scripts/tests/test_preflight_mirror.py")
+    mirror = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mirror)
+    return mirror
+
+
+class Unsubstituted(unittest.TestCase):
+    """test_preflight_mirror.unsubstituted(): `{{...}}` that just would
+    substitute but preflight-brief.py or offline_checks.py would not."""
+
+    def problems(self, justfile):
+        return load_mirror().unsubstituted(justfile.splitlines())
+
+    def test_placeholder_in_preflights_own_step(self):
+        problems = self.problems(
+            "preflight:\n"
+            "    @python3 {{scripts}}/tests/test_x.py\n")
+        self.assertEqual([reader for reader, _ in problems],
+                         ["preflight-brief.py (verbatim)"])
+
+    def test_unknown_variable_in_a_called_recipe(self):
+        problems = self.problems(
+            "preflight:\n"
+            "    @just build-x\n"
+            "\n"
+            "build-x:\n"
+            "    python3 flake/scripts/x.py {{host}}\n")
+        self.assertEqual(problems, [("offline_checks.py (via expand)",
+                                     "python3 flake/scripts/x.py {{host}}")])
+
+    def test_known_subs_and_empty_variadics_pass(self):
+        self.assertEqual(self.problems(
+            "preflight:\n"
+            "    # a comment may say {{scripts}}\n"
+            "    @just names\n"
+            "    @just more\n"
+            "\n"
+            "names *args:\n"
+            "    python3 {{scripts}}/names.py {{args}}\n"
+            "\n"
+            "more +paths:\n"
+            "    python3 {{flake}}/more.py {{paths}}\n"), [])
+
+    def test_the_real_justfile_is_clean(self):
+        self.assertEqual(
+            load_mirror().unsubstituted(
+                (REPO / ".justfile").read_text().splitlines()), [])
+
+
 class StepEnvironment(unittest.TestCase):
     def test_steps_do_not_inherit_the_hooks_repository_variables(self):
         # Hooks export these; a step that ran `git init` or `git commit`
