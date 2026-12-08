@@ -435,9 +435,10 @@ the flake inputs, and has no `just` until its setup script installs it), the
 git hooks run `flake/scripts/offline_checks.py` instead of failing, and say
 what they left to CI. Run the same set by hand with `python3
 flake/scripts/offline_checks.py preflight` (what `just preflight-offline`
-runs). The pre-push hook still fails in a cloud container until the item for
-this repo in issue #617 is fixed; `wiki/llm-aided-dev/cloud-sessions.md` says
-when `--no-verify` is acceptable. Details in
+runs). That set skips `test_orphan_gate.py`, which needs to fetch the flake
+inputs; it has not yet been run in a cloud session (issue #617).
+`wiki/llm-aided-dev/cloud-sessions.md` says when `--no-verify` is
+acceptable. Details in
 `book/src/agent-checks-and-guards.md`.
 
 `host` derives from `hostname`, falling back to `nire-durandal` off-host.

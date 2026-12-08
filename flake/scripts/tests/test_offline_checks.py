@@ -115,6 +115,15 @@ class PreflightClassification(unittest.TestCase):
             for arg in argv or []:
                 self.assertNotIn("{{", arg, label)
 
+    def test_orphan_gate_is_skipped_offline_with_its_reason(self):
+        # nix is present in a cloud container but cannot fetch the inputs,
+        # so the test's own `which nix` guard lets it run and fail (#617).
+        gate = [(argv, reason) for argv, label, reason in self.steps
+                if label == "flake/scripts/tests/test_orphan_gate.py"]
+        self.assertEqual(len(gate), 1)
+        self.assertIsNone(gate[0][0])
+        self.assertIn("fetch the flake inputs", gate[0][1])
+
     def test_something_actually_runs(self):
         self.assertGreater(sum(1 for argv, _, _ in self.steps if argv), 5)
 
