@@ -16,8 +16,8 @@ Claude Code reads the hook list from `.agents/settings.json` (seen as
 `.zcode/config.json`, which is generated from `.agents/settings.json` by
 [polymorph](https://github.com/NireBryce/polymorph) (a flake input, experimental
 and unvetted) and kept in step by the `polymorph` flake check, which fails when
-the generated file differs from what `polymorph generate` would write (`nix run
-.#polymorph -- generate` rewrites it). The events used are `SessionStart`, `PreToolUse`
+the generated file differs from what `polymorph manage generate` would write (`nix run
+.#polymorph -- manage generate` rewrites it). The events used are `SessionStart`, `PreToolUse`
 (before a tool runs, matched by tool name: `Bash`, `Edit|Write|MultiEdit`,
 `Read|Grep|Glob`) and `PostToolUse` (after it runs).
 
@@ -231,7 +231,7 @@ The [offline checks](glossary.md#offline-checks) have two modes:
 | Harness | Hooks enforced | Evidence |
 |---|---|---|
 | Claude Code, including through the Claude Agent SDK (t3code) | Yes | Fires for every tool call; a hook added mid-session fires without a restart; `Monitor` fires hooks. Observed in a live t3code session with polymorph's discovery logger (its notes: polymorph's `docs/observed-t3code.md`). |
-| ZCode | Yes, with limits | Live-checked on ZCode 3.14.3 (#448): every hook fires; an `ask` is treated as allow, so the must-hold guards deny there. |
+| ZCode | Yes, with limits | Live-checked on ZCode 3.14.3 (#448): every hook fires; an `ask` is treated as allow, so the must-hold guards deny there. On ZCode 3.17.2 (polymorph's `docs/observed-zcode-session.md`) a JSON deny was ignored and only exit 2 blocked, so under ZCode each deny also exits 2 with its reason on stderr. |
 | Any other harness | No | Nothing runs the hooks. Use `guard-check` (below), an honor system. |
 
 Two behaviours of the post-call scan to know: a background `Bash` command or

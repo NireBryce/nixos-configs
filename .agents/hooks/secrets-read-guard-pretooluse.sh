@@ -31,6 +31,10 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 input=$(cat)
+# Running under ZCode? Read from the payload, as git-guard does: ZCode's
+# input carries camelCase copies (hookEventName, transcriptPath) that
+# Claude Code's snake_case input lacks.
+zcode=$(jq -r 'if has("hookEventName") or has("transcriptPath") then "1" else empty end' <<<"$input")
 tool=$(jq -r '.tool_name // empty' <<<"$input")
 cwd=$(jq -r '.cwd // empty' <<<"$input")
 [ -n "$cwd" ] || cwd="${CLAUDE_PROJECT_DIR:-$PWD}"
@@ -112,4 +116,11 @@ jq -n --arg reason "$reason" '{
         additionalContext: $reason
     }
 }'
+# ZCode 3.17.2 ignored a JSON deny and blocked only on exit 2, showing
+# stderr to the model (polymorph's docs/observed-zcode-session.md,
+# 2026-11-04); 3.14.3 enforced the JSON (#448). Under ZCode do both.
+if [ -n "$zcode" ]; then
+    printf '%s\n' "$reason" >&2
+    exit 2
+fi
 exit 0

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # PreToolUse hook (Bash matcher). Alarms while the guards' ZCode detection
-# is disarmed. git-guard's deny-under-ZCode and just-guard's skip-under-ZCode
-# both key on camelCase fields in the hook payload (hookEventName/
-# transcriptPath) -- a shape a ZCode upgrade can change, and changing it
-# fails OPEN: ZCode sessions would silently fall back to ask-as-allow, the
-# exact behaviour the deny split exists to prevent (#448/#458).
+# is disarmed. git-guard's deny-under-ZCode, just-guard's skip-under-ZCode,
+# and the exit-2 deny in git-guard and both secrets guards all key on
+# camelCase fields in the hook payload (hookEventName/transcriptPath) -- a
+# shape a ZCode upgrade can change, and changing it fails OPEN: ZCode
+# sessions would silently fall back to ask-as-allow and to JSON denies
+# ZCode 3.17.2 ignores, the behaviour the deny split exists to prevent
+# (#448/#458).
 #
 # The payload fields and the environment are independent signals, so they
 # cross-check: ZCode injects ZCODE_PROJECT_DIR into the hook environment,

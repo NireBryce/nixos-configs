@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "backchannel": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796759709,
+        "narHash": "sha256-4yYO1S2rIeXAGnmEjZx1PgHYhg6gy7/hRPI639z3DhI=",
+        "owner": "NireBryce",
+        "repo": "backchannel",
+        "rev": "8ea69fb92a5173426b9a4efd7742cefd11ceda0d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NireBryce",
+        "repo": "backchannel",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -447,22 +463,22 @@
     },
     "polymorph": {
       "inputs": {
+        "backchannel": "backchannel",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1793512955,
-        "narHash": "sha256-eEhFBuALXPCLSjB3IUopRoi1S1UpYqARyN/8oLFEo6o=",
+        "lastModified": 1796770194,
+        "narHash": "sha256-C5G/gvtfbjRU6gHA3T4TrN4oD0cRTPgJuWR9reQdm2Q=",
         "owner": "NireBryce",
         "repo": "polymorph",
-        "rev": "297dbcaeec27885aca3b4ebd917c78658cf481ac",
+        "rev": "f3c77cfe8137f56a68ecdd8fbd43fa63a149ac71",
         "type": "github"
       },
       "original": {
         "owner": "NireBryce",
         "repo": "polymorph",
-        "rev": "297dbcaeec27885aca3b4ebd917c78658cf481ac",
         "type": "github"
       }
     },

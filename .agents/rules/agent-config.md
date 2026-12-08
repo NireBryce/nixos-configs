@@ -42,14 +42,21 @@ paths:
 - ZCode reads hooks from `.zcode/config.json` (`hooks.events`, with
   `hooks.enabled: true`), not `.agents/settings.json`. That file is
   generated: edit `.agents/settings.json`, then `nix run .#polymorph --
-  generate`; the `polymorph` flake check (`.polymorph/basecamp/`) fails on
+  manage generate`; the `polymorph` flake check (`.polymorph/basecamp/`) fails on
   drift. ZCode rewrites the file on trust approval, adding `enabled` and
   `timeout`; the two `timeout: 60` entries live in `.agents/settings.json`
   so the generated file keeps matching. Live-checked on ZCode 3.14.3
   (2026-10-04, #448): every hook fires; an unattended `ask` resolves to
   allow (so a guard that must hold in ZCode denies); `systemMessage` is
-  dropped for PreToolUse. Re-check after a ZCode upgrade changes its hook
-  docs (bundled skills `zcode-configuration-guide`, `diagnosing-hooks`).
+  dropped for PreToolUse. On ZCode 3.17.2 (2026-11-04, polymorph's
+  `docs/observed-zcode-session.md`) a JSON `permissionDecision` deny was
+  ignored and only exit 2 blocked, with stderr shown to the model. So
+  every deny under ZCode (git-guard, secrets-guard-pretooluse,
+  secrets-read-guard) also writes its reason to stderr and exits 2; in
+  Claude Code the JSON answer alone stays. The `polymorph` check's
+  `direct-json-answers-ignored` warning names this. Re-check after a
+  ZCode upgrade changes its hook docs (bundled skills
+  `zcode-configuration-guide`, `diagnosing-hooks`).
 
 - ZCode has no permission rules, so what carries over from
   `.agents/settings.json` is hook-shaped (#458):
@@ -78,9 +85,9 @@ paths:
     one of two things and the hook cannot tell which: Claude Code
     inheriting the variable from a ZCode-spawned shell (harmless), or
     the shape having changed (then run the live hook check and update
-    the detection in git-guard and just-guard; `test_guards.py` keeps
-    the three copies of the detection expression identical). Advisory
-    only; it never decides.
+    the detection in git-guard, just-guard, and both secrets PreToolUse
+    guards; `test_guards.py` keeps every copy of the detection
+    expression identical). Advisory only; it never decides.
   - `permissions.deny`'s Read rules (`//run/secrets/**`,
     `//run/secrets.d/**`) have no ZCode equivalent;
     `secrets-read-guard-pretooluse.sh` (matcher `Read|Grep|Glob`) is the

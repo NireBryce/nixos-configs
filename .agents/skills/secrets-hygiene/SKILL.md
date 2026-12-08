@@ -87,8 +87,11 @@ Before that date ZCode ran none of them (fake `tskey-…` probe, 2026-09-09).
 Live-checked 2026-10-04 on ZCode 3.14.3 (#448): the SessionStart context, the
 git and secrets denies, the secrets output scan and the edit hooks all fire
 (ZCode's `Edit` passes `file_path`). ZCode treats an `ask` as allow, so only a
-deny is enforced there, and only `additionalContext` reaches its model. ZCode's
-docs describe no equivalent of the `permissions.deny` Read rules.
+deny is enforced there, and only `additionalContext` reaches its model. ZCode
+3.17.2 ignored a JSON deny and blocked only on exit 2 (polymorph's
+`docs/observed-zcode-session.md`, 2026-11-04), so both secrets guards, on a
+ZCode payload, also print the reason to stderr and exit 2. ZCode's docs
+describe no equivalent of the `permissions.deny` Read rules.
 
 ## Preventing it
 
