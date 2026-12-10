@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
-# Runs factcheck's own fixture tests, from the flake input's source tree.
-# Where the source is depends on the session, same ladder as
-# flake/scripts/factcheck.sh:
+# Runs factcheck's own fixture tests.
+#
+# `factcheck-test` is the command factcheck installs for this (the dev shell
+# puts the package on PATH): no arguments run the whole suite one process per
+# test file, arguments go to a serial `unittest discover`. It finds the
+# tests itself, so this script needs no path to them.
+#
+# The ladder below is the fallback for a factcheck pinned before that
+# command existed. Delete it, and the `exec nix develop` re-entry's reason,
+# once the pin has `factcheck-test`:
 #   1. $FACTCHECK_SRC -- exported by the dev shell
 #   2. beside the factcheck binary on PATH (the package copies tests)
 #   3. `nix develop` re-entry on a nix machine
 set -eu
+
+if command -v factcheck-test >/dev/null 2>&1; then
+    exec factcheck-test "$@"
+fi
 
 if [ -n "${FACTCHECK_SRC:-}" ] && [ -d "$FACTCHECK_SRC/tests" ]; then
     src=$FACTCHECK_SRC
@@ -16,11 +27,4 @@ else
     exec nix develop "$repo/flake" -c "$0" "$@"
 fi
 
-# With no arguments, use factcheck's parallel runner (one process per test
-# file; ~13s against ~40s serial on a 16-core host). Arguments name tests or
-# flags (-k, -v), and a factcheck pinned before the runner existed lacks it:
-# both take the serial discover run.
-if [ "$#" -eq 0 ] && [ -f "$src/tests/run_parallel.py" ]; then
-    exec python3 "$src/tests/run_parallel.py"
-fi
 exec python3 -m unittest discover -s "$src/tests" -t "$src" "$@"
