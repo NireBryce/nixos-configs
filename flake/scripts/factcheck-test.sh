@@ -16,4 +16,11 @@ else
     exec nix develop "$repo/flake" -c "$0" "$@"
 fi
 
+# With no arguments, use factcheck's parallel runner (one process per test
+# file; ~13s against ~40s serial on a 16-core host). Arguments name tests or
+# flags (-k, -v), and a factcheck pinned before the runner existed lacks it:
+# both take the serial discover run.
+if [ "$#" -eq 0 ] && [ -f "$src/tests/run_parallel.py" ]; then
+    exec python3 "$src/tests/run_parallel.py"
+fi
 exec python3 -m unittest discover -s "$src/tests" -t "$src" "$@"
