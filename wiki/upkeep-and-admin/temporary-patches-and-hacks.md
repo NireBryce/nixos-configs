@@ -1,6 +1,6 @@
 # Temporary patches and hacks
 
-_Last modified: 2026-12-07_
+_Last modified: 2026-12-10_
 
 This page lists every workaround in this config that exists only because a
 third-party project has a bug, with what each one works around and when it
@@ -31,6 +31,7 @@ that still needs the user to ask, report by report.
 | blacklist `tiny_power_button` | `flake/modules/general-config/boot/power-button/no-tiny-power-button.nix` | every host in the `boot` category (durandal, tenacity, cube) | Linux 6.18.57's partial backport of 6.19's ACPI button rework; no issue yet | any kernel bump: eval warns when the kernel is no longer 6.18.57; re-check, then drop |
 | null out avahi's deprecated `publish.{enable,userServices}` | `flake/modules/general-config/system/gaming/sunshine.nix` | every NixOS host | nixpkgs `sunshine.nix` still sets them; no issue yet | nixpkgs' `sunshine.nix` sets `services.avahi.settings.publish` itself |
 | replace a `read` in `_carapace_completer` | `flake/modules/general-config/shell-config/bash/carapace-completer-read-fix.bash`, sourced from `bash.nix` | all with bash + ble.sh | [#75](https://github.com/NireBryce/nixos-configs/issues/75) (ble.sh/carapace) | the repro no longer reproduces with the fix removed |
+| warm-up eval of every sops-enrolled host, and one retry of `nix flake check` | `.github/workflows/check.yml`, `flake/scripts/flake-check.sh` | CI (all hosts) | none identified; may be obsolete, [#701](https://github.com/NireBryce/nixos-configs/issues/701) | a CI run without both never shows `secrets.yaml' is not valid` |
 
 None of these is removed on the strength of a version bump alone: each
 section below says what to run first.
@@ -163,6 +164,30 @@ in-flight `read`, or carapace's completer stops using `read` there. Check
 by removing the fix and re-running the repro from `carapace-read-fix.md`
 (`terminal-puppeteer`, `git co` TAB CTRL-C a few times). Silence after a
 carapace bump is not evidence; the tripwire warning is the signal to look.
+
+### CI evaluates every sops host before the check, and retries once
+
+Added 2026-08-25 (warm-up) and 2026-09-29 (retry). Possibly obsolete.
+
+**What breaks without it.** On the GitHub runner, `nix flake check
+--all-systems --no-build` intermittently failed with `error: path
+'.../secrets.yaml' is not valid`. It never reproduced locally. The workflow
+header blamed a store-registration race, and also records that it is not a
+root-cause fix.
+
+**What it does.** A step in `check.yml` runs `nix eval` on each sops-enrolled
+host's toplevel `drvPath` before `just preflight` (about 63s of a 4m26s run on
+PR #700). `flake-check.sh` retries `nix flake check` once, only when the output
+contains `secrets.yaml' is not valid`.
+
+**Why it may be obsolete.** The same symptom has a root cause fixed 2026-09-26
+(see `wiki/config-structure/impermanence-and-secrets.md`), and that page says
+it clears once something realises the file, which the warm-up does. No CI run
+has tested without them since the fix: [#701](https://github.com/NireBryce/nixos-configs/issues/701),
+`_loose-ends/2026-12-10-ci-sops-warmup-redundant.md`.
+
+**Undo when** a branch that removes both passes CI several times without the
+error. Then correct the headers of `check.yml` and `flake-check.sh`.
 
 ## Threads with no workaround in the config
 
