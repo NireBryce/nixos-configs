@@ -3,7 +3,7 @@
 #
 # These used to be installed on every host through packages-config/nix-utils/
 # (#486). Only what a rebuild or an interactive shell needs stayed there --
-# nh (flake/scripts/rebuild.sh calls it), nvd, nix-output-monitor, nix-index.
+# nh (flake/scripts/rebuild.sh calls it), nvd, rom, nix-index.
 #
 # `just lint` and .githooks/pre-commit re-run themselves inside this shell when
 # statix/deadnix aren't on PATH, and CI runs `just preflight` inside it, so the
