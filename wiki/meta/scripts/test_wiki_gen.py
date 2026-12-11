@@ -10,6 +10,7 @@ reports and what a write run produces. Pure stdlib; runs via
 `just wiki-gen-test`, part of `just preflight` and so of CI.
 """
 import contextlib, datetime, io, os, pathlib, subprocess, sys, tempfile, unittest
+import unittest.mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import wiki_gen  # noqa: E402
@@ -60,11 +61,6 @@ Between the tables.
 COUNTS_MD = '''# Counts
 
 <!-- generated:module-counts -->
-<!-- /generated -->
-'''
-LAYOUT_MD = '''# Architecture
-
-<!-- generated:module-layout -->
 <!-- /generated -->
 '''
 SKILLS_MD = '''# Skills index
@@ -118,7 +114,6 @@ class Fixture(unittest.TestCase):
         self.write('wiki/fleet/hosts.md', HOSTS_MD)
         self.write('wiki/config-structure/categories/00-INDEX.md', INDEX_MD)
         self.write('wiki/config-structure/module-style-guide-for-agents.md', COUNTS_MD)
-        self.write('wiki/config-structure/architecture.md', LAYOUT_MD)
         self.write('wiki/meta/skills-index.md', SKILLS_MD)
         for name in ('beta-skill', 'alpha-skill'):
             self.write(f'.agents/skills/{name}/SKILL.md',
@@ -285,34 +280,87 @@ class Markers(Fixture):
         self.assertTrue(all(finding.startswith('EMPTY HAND CELL  wiki/hosts-for-agents.md') for finding in findings))
 
 
-class Layout(Fixture):
-    def test_draws_areas_and_top_categories_only(self):
-        self.gen()
-        text = self.read('wiki/config-structure/architecture.md')
-        self.assertIn('```mermaid\n%%{init:', text)
-        self.assertIn('\nflowchart LR\n', text)
-        self.assertRegex(text, r'subgraph g\d+\["general-config"\]')
-        self.assertRegex(text, r'subgraph g\d+\["homelab-config"\]')   # its own area
-        self.assertIn('general-config', text)
-        self.assertIn('boot/', text)
-        self.assertIn('homelab/', text)
-        self.assertNotIn('backup/', text)      # nested: one level deep only
-        self.assertNotIn('thing', text)        # modules are left out
+PAGE = 'wiki/config-structure/architecture.md'
+DIAGRAM_MD = '''# Architecture
 
-    def test_new_category_makes_the_region_stale(self):
+<!-- diagram:module-layout -- note -->
+
+old drawing
+
+<!-- /diagram -->
+
+after
+'''
+# Prints one node per category in the JSON document on stdin, standing in for
+# `nix run <flake>#module-graph`, and records that it ran.
+STUB_NIX = '''#!/usr/bin/env python3
+import json, os, sys
+with open(os.environ['STUB_LOG'], 'a') as log:
+    log.write('ran\\n')
+if os.environ.get('STUB_FAIL'):
+    sys.stderr.write('boom\\n')
+    sys.exit(1)
+for name in json.load(sys.stdin)['categories']:
+    print('node ' + name)
+'''
+
+
+class Diagram(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.write(PAGE, DIAGRAM_MD)
+        self.bin = self.root / 'stub-bin'
+        self.bin.mkdir()
+        stub = self.bin / 'nix'
+        stub.write_text(STUB_NIX)
+        stub.chmod(0o755)
+        self.log = self.root / 'stub.log'
+        env = {'PATH': f'{self.bin}{os.pathsep}{os.environ["PATH"]}',
+               'STUB_LOG': str(self.log)}
+        patcher = unittest.mock.patch.dict(os.environ, env)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def runs(self):
+        return self.log.read_text().count('ran') if self.log.exists() else 0
+
+    def test_default_run_and_check_never_invoke_nix(self):
         self.gen()
-        self.fill_hand_cells()
-        self.assertEqual(self.check(), [])
-        fresh_dir = 'flake/modules/general-config/fresh/'
-        self.write(fresh_dir + 'defaults.nix', CATEGORY)
-        self.write(fresh_dir + 'f.nix', MOD.replace('CLASS', 'nixos'))
-        findings = [finding for finding in self.check() if 'module-layout' in finding]
-        self.assertEqual(len(findings), 1)
-        self.assertTrue(findings[0].startswith(
-            "STALE GENERATED  wiki/config-structure/architecture.md: region 'module-layout'"))
-        self.gen()
-        self.assertIn('fresh/', self.read('wiki/config-structure/architecture.md'))
-        self.assertEqual(self.check(), [])
+        self.check()
+        self.assertEqual(self.runs(), 0)
+        self.assertIn('old drawing', self.read(PAGE))
+
+    def test_diagram_redraws_between_the_delimiters_only(self):
+        self.assertTrue(wiki_gen.write_diagram(self.root))
+        text = self.read(PAGE)
+        self.assertIn('```mermaid\nnode boot\n', text)
+        self.assertNotIn('old drawing', text)
+        self.assertTrue(text.startswith('# Architecture\n\n<!-- diagram:module-layout -- note -->\n\n```mermaid'))
+        self.assertTrue(text.endswith('<!-- /diagram -->\n\nafter\n'))
+
+    def test_second_draw_changes_nothing(self):
+        wiki_gen.write_diagram(self.root)
+        self.assertFalse(wiki_gen.write_diagram(self.root))
+
+    def test_failed_draw_leaves_the_page(self):
+        with unittest.mock.patch.dict(os.environ, {'STUB_FAIL': '1'}):
+            with self.assertRaises(wiki_gen.GenError):
+                wiki_gen.write_diagram(self.root)
+        self.assertEqual(self.read(PAGE), DIAGRAM_MD)
+
+    def test_missing_delimiter_is_an_error(self):
+        self.write(PAGE, '# Architecture\n')
+        with self.assertRaises(wiki_gen.GenError):
+            wiki_gen.write_diagram(self.root)
+        self.write(PAGE, DIAGRAM_MD.replace('<!-- /diagram -->', ''))
+        with self.assertRaises(wiki_gen.GenError):
+            wiki_gen.write_diagram(self.root)
+
+    def test_cli_flag_returns_status(self):
+        self.assertEqual(quiet(wiki_gen.main, ['wiki_gen.py', '--diagram', str(self.root)]), 0)
+        with unittest.mock.patch.dict(os.environ, {'STUB_FAIL': '1'}):
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(quiet(wiki_gen.main, ['wiki_gen.py', '--diagram', str(self.root)]), 1)
 
 
 class Skills(Fixture):

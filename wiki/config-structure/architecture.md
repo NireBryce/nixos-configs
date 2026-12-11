@@ -1,6 +1,6 @@
 # Architecture & module system
 
-_Last modified: 2026-10-28_
+_Last modified: 2026-12-11_
 
 `flake.nix` is a manifest: it reads every `.nix` file under `flake/modules/`
 and fills `flake.modules.<class>.<name>` from them. A folder holding modules
@@ -93,7 +93,7 @@ the shared categories they import below, wrapped into rows
 (`--wrap N` sets the width), each host's edges in its own colour (never blue or red). In
 Mermaid an edge up into the top row is a plain line, not an arrow.
 
-<!-- generated:module-layout -- from the categories under flake/modules/, drawn by the flake-module-graph input, by `just wiki-gen`; change the source, not this table -->
+<!-- diagram:module-layout -- the categories under flake/modules/, drawn by the flake-module-graph input; rebuild.sh and `just module-diagram` redraw it, no check reads it -->
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "fontSize": "14px", "lineColor": "#94a3b8"}, "flowchart": {"curve": "basis", "nodeSpacing": 24, "rankSpacing": 80, "padding": 14}}}%%
@@ -151,7 +151,7 @@ flowchart LR
     class n7 bymodule
 ```
 
-<!-- /generated -->
+<!-- /diagram -->
 
 ## Home Manager integration
 

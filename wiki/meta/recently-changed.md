@@ -19,6 +19,8 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
+| [Architecture & module system](../config-structure/architecture.md) | `wiki/config-structure/architecture.md` | 2026-12-11 |
+| [Wiki style guide](styleguide.md) | `wiki/meta/styleguide.md` | 2026-12-11 |
 | [Temporary patches and hacks](../upkeep-and-admin/temporary-patches-and-hacks.md) | `wiki/upkeep-and-admin/temporary-patches-and-hacks.md` | 2026-12-10 |
 | [Wiki](../00-INDEX.md) | `wiki/00-INDEX.md` | 2026-12-07 |
 | [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-07 |
@@ -27,13 +29,11 @@ recently: [recently-created.md](recently-created.md).
 | [Lessons learned](../agent-lessons-learned.md) | `wiki/agent-lessons-learned.md` | 2026-12-05 |
 | [55. A test that commits ignores the user's git config](../agent-lessons-learned/55-test-commits-ignore-user-git-config.md) | `wiki/agent-lessons-learned/55-test-commits-ignore-user-git-config.md` | 2026-12-05 |
 | [Concepts glossary](../concepts/glossary.md) | `wiki/concepts/glossary.md` | 2026-12-05 |
-| [Wiki style guide](styleguide.md) | `wiki/meta/styleguide.md` | 2026-12-05 |
 | [Auto-suspend hang on nire-durandal](../experiments/durandal-auto-suspend-hang.md) | `wiki/experiments/durandal-auto-suspend-hang.md` | 2026-12-03 |
 | [`desktop-env` — `general-config/desktop-env/`](../config-structure/categories/desktop-env.md) | `wiki/config-structure/categories/desktop-env.md` | 2026-11-28 |
 | [plasma-manager](../config-structure/plasma-manager.md) | `wiki/config-structure/plasma-manager.md` | 2026-11-28 |
 | [Durandal: gaming setup](../fleet/durandal-gaming.md) | `wiki/fleet/durandal-gaming.md` | 2026-11-28 |
 | [Durandal suspend instrumentation: what is running](../experiments/durandal-suspend-instrumentation-state.md) | `wiki/experiments/durandal-suspend-instrumentation-state.md` | 2026-11-21 |
-| [Third-party text in an agent's context](../llm-aided-dev/untrusted-text.md) | `wiki/llm-aided-dev/untrusted-text.md` | 2026-11-21 |
 
 <!-- /generated -->
 

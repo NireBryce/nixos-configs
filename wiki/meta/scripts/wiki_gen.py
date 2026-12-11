@@ -43,11 +43,20 @@ also keeps a region update from tripping the `siblings` check.
 Parsing is reused from nixtree.py (hosts.nix, category shims, host import
 lists, class declarations), never restated here.
 
-    wiki_gen.py [--check] [--recent] [repo-root]
+    wiki_gen.py [--check] [--recent | --diagram] [repo-root]
 
 `--recent` limits the run to the two recent-pages regions
 (recent_pages.py), for the pre-commit hook: they are the ones a wiki page
-edit makes stale, and the full run needs nix for the module-layout diagram.
+edit makes stale.
+
+The module-layout diagram on architecture.md is not a region. Drawing it
+runs `nix run` against this checkout's flake, which the checks and CI do
+not do, so `just wiki-gen`, `--check` and `just wiki-lint` neither write
+nor compare it. `--diagram` rewrites it, and nothing else; rebuild.sh does
+that on every build, boot and switch, and `just module-diagram` by hand.
+Its delimiters are `<!-- diagram:module-layout ... -->` and
+`<!-- /diagram -->`, a pair no check reads. A rewrite does not bump the
+page's `_Last modified:_`, like a region's.
 
 Pure stdlib; fixture tests in test_wiki_gen.py (`just wiki-gen-test`, part
 of `just preflight` and so of CI).
@@ -151,18 +160,6 @@ class Region:
         text = (self.marker() + '\n\n' + render_table(self.headers, out)
                 + '\n\n' + END)
         return text, empty, dropped
-
-
-class Block(Region):
-    """A generated region that is not a table: `body(root)` is the whole
-    text, rewritten as a unit. No hand-written cells, so no dropped rows."""
-
-    def __init__(self, name, page, source, body):
-        super().__init__(name, page, source, [], None, [], None)
-        self.body = body
-
-    def render(self, root, old_body):
-        return self.marker() + '\n\n' + self.body(root) + '\n\n' + END, [], []
 
 
 def host_rows(root):
@@ -272,7 +269,7 @@ def module_layout(root):
     file-only reading of `root` (static_document; `just modules` keeps it in
     step with the evaluated graph), drawn by the flake-module-graph input
     through this checkout's own flake -- not `root`'s, so a fixture tree
-    needs no flake. Never evaluates `root`: wiki-lint runs on fixture trees."""
+    needs no flake. Never evaluates `root`, so a fixture tree works."""
     modules = root / 'flake' / 'modules'
     if not modules.is_dir():
         raise GenError('no flake/modules/ directory')
@@ -290,6 +287,33 @@ def module_layout(root):
         lines = result.stderr.strip().splitlines()
         raise GenError(f'module-graph failed: {lines[-1] if lines else result.returncode}')
     return '```mermaid\n' + result.stdout.rstrip('\n') + '\n```'
+
+
+DIAGRAM_PAGE = 'wiki/config-structure/architecture.md'
+DIAGRAM_START = re.compile(r'^<!-- diagram:module-layout\b.*?-->[ \t]*$', re.M)
+DIAGRAM_END = '<!-- /diagram -->'
+
+
+def write_diagram(root):
+    """Redraws the module-layout diagram on DIAGRAM_PAGE between its
+    delimiters. Returns True when the page changed. Raises GenError when
+    the page or a delimiter is missing, or the diagram cannot be drawn;
+    the page is then left as it was."""
+    page = root / DIAGRAM_PAGE
+    if not page.is_file():
+        raise GenError(f'no {DIAGRAM_PAGE}')
+    text = page.read_text()
+    start = DIAGRAM_START.search(text)
+    if start is None:
+        raise GenError(f'{DIAGRAM_PAGE} has no `<!-- diagram:module-layout ... -->` line')
+    end = text.find(DIAGRAM_END, start.end())
+    if end < 0:
+        raise GenError(f'{DIAGRAM_PAGE}: no `{DIAGRAM_END}` after the diagram start line')
+    fresh = text[:start.end()] + '\n\n' + module_layout(root) + '\n\n' + text[end:]
+    if fresh == text:
+        return False
+    page.write_text(fresh)
+    return True
 
 
 SKILLS_DIR = '.agents/skills'
@@ -353,9 +377,6 @@ REGIONS = {region.name: region for region in [
     Region('module-counts', 'wiki/config-structure/module-style-guide-for-agents.md',
            'a count of the .nix files under flake/modules/',
            ['What', 'Files'], 'What', [], count_rows),
-    Block('module-layout', 'wiki/config-structure/architecture.md',
-          'the categories under flake/modules/, drawn by the flake-module-graph input',
-          module_layout),
     Region('recently-changed', recent_pages.CHANGED_PAGE,
            recent_pages.CHANGED_SOURCE, recent_pages.CHANGED_HEADERS,
            'Path', [], recent_rows(recent_pages.changed_rows)),
@@ -459,9 +480,18 @@ def main(argv):
     args = argv[1:]
     write = '--check' not in args
     only = set(RECENT_REGIONS) if '--recent' in args else None
-    args = [arg for arg in args if arg not in ('--check', '--recent')]
+    diagram = '--diagram' in args
+    args = [arg for arg in args if arg not in ('--check', '--recent', '--diagram')]
     root = (pathlib.Path(args[0]).resolve() if args
             else pathlib.Path(__file__).resolve().parents[3])
+    if diagram:
+        try:
+            changed = write_diagram(root)
+        except GenError as error:
+            print(f'wiki-gen --diagram: {error}', file=sys.stderr)
+            return 1
+        print(f'updated  {DIAGRAM_PAGE}' if changed else 'wiki-gen: module diagram current')
+        return 0
     findings, notes = run(root, write, only)
     for note in notes:
         print(note)

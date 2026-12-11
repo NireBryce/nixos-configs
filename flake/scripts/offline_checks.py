@@ -50,8 +50,6 @@ import preflight_steps  # noqa: E402
 
 # preflight steps that cannot run without nix, keyed by script path.
 NEEDS_NIX = {
-    "wiki/meta/scripts/test_wiki_gen.py":
-        "its fixtures evaluate a flake (7 of 15 fail without nix)",
     "flake/scripts/modules.py":
         "reads the module tree through nix eval",
 }

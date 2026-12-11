@@ -132,6 +132,11 @@ no-faces-test:
 module-graph cmd *args:
     cd {{flake}} && nix run .#module-graph -- {{cmd}} --flake 'path:.' --config module-graph.toml {{args}}
 
+# Redraw the committed module-layout diagram on wiki/config-structure/architecture.md.
+# No check draws it; rebuild.sh (just build/boot/switch) does this too, best-effort.
+module-diagram:
+    python3 wiki/meta/scripts/wiki_gen.py --diagram
+
 # Scaffold a new module: just add-module <class> <category>/<subdir>/<name> ["one-line description"]
 # Class is nixos/homeManager/darwin; the path is relative to flake/modules/
 # and must sit inside a category (see skill new-flake-module for why).
