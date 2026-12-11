@@ -1,6 +1,6 @@
 # Open threads
 
-_Last modified: 2026-10-31_
+_Last modified: 2026-12-11_
 
 The repo's loose ends (todos left in code, upstream bugs found here,
 undecided design questions) are GitHub issues on this repo, not entries on
@@ -37,6 +37,13 @@ greps `wiki/` and `_loose-ends/bugs-pending-submission/` in one pass
 (skill `investigate-bug`). This exists because a ble.sh/carapace bug was
 rediscovered from scratch once, at real cost, before it was tracked
 ([#72](https://github.com/NireBryce/nixos-configs/issues/72)).
+
+Some threads have a note in `_loose-ends/` that holds the state a fresh
+session needs: what exists, the decisions already made, and what is open.
+The preflight and CI time work
+([#703](https://github.com/NireBryce/nixos-configs/issues/703)) is one:
+[`../../_loose-ends/2026-12-11-preflight-time-handoff.md`](<../../_loose-ends/2026-12-11-preflight-time-handoff.md>).
+`ls _loose-ends/` lists the others; the issue stays the tracker.
 
 The `pending-setup` label is the fleet-side counterpart, explained on
 [../homelab/pending-setup.md](../homelab/pending-setup.md).

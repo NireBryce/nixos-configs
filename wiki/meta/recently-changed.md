@@ -20,6 +20,7 @@ recently: [recently-created.md](recently-created.md).
 | Page | Path | Last modified |
 |---|---|---|
 | [Architecture & module system](../config-structure/architecture.md) | `wiki/config-structure/architecture.md` | 2026-12-11 |
+| [Open threads](open-threads.md) | `wiki/meta/open-threads.md` | 2026-12-11 |
 | [Wiki style guide](styleguide.md) | `wiki/meta/styleguide.md` | 2026-12-11 |
 | [Temporary patches and hacks](../upkeep-and-admin/temporary-patches-and-hacks.md) | `wiki/upkeep-and-admin/temporary-patches-and-hacks.md` | 2026-12-10 |
 | [Wiki](../00-INDEX.md) | `wiki/00-INDEX.md` | 2026-12-07 |
@@ -33,7 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [`desktop-env` — `general-config/desktop-env/`](../config-structure/categories/desktop-env.md) | `wiki/config-structure/categories/desktop-env.md` | 2026-11-28 |
 | [plasma-manager](../config-structure/plasma-manager.md) | `wiki/config-structure/plasma-manager.md` | 2026-11-28 |
 | [Durandal: gaming setup](../fleet/durandal-gaming.md) | `wiki/fleet/durandal-gaming.md` | 2026-11-28 |
-| [Durandal suspend instrumentation: what is running](../experiments/durandal-suspend-instrumentation-state.md) | `wiki/experiments/durandal-suspend-instrumentation-state.md` | 2026-11-21 |
 
 <!-- /generated -->
 
