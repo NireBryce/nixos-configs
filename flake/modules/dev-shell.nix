@@ -49,9 +49,10 @@
             ]
             # factcheck (`just wiki-lint`, the edit hook's siblings check).
             # The input's package puts the CLI on PATH so the wrapper
-            # (flake/scripts/factcheck.sh) execs it directly; the input's
-            # source tree goes with it for the tool's own fixture tests
-            # (`just factcheck-test`, flake/scripts/factcheck-test.sh).
+            # (flake/scripts/factcheck.sh) execs it directly. The package
+            # also installs `factcheck-test`, which runs the tool's own
+            # fixture tests (`just factcheck-test`,
+            # flake/scripts/factcheck-test.sh).
             ++ [ inputs'.factcheck.packages.default ];
             env.FACTCHECK_SRC = inputs.factcheck.outPath;
         };

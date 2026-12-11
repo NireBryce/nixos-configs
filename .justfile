@@ -197,9 +197,9 @@ branches-test:
 wiki-lint:
     flake/scripts/factcheck.sh check
 
-# Runs factcheck's own fixture tests from the flake input's source tree
-# (FACTCHECK_SRC comes from the dev shell). The repo-side plugins in
-# tools/docchecks/ are covered by wiki-lint itself plus factcheck's parity
+# Runs factcheck's own fixture tests with the `factcheck-test` command the
+# factcheck input installs (one process per test file). The repo-side plugins
+# in tools/docchecks/ are covered by wiki-lint itself plus factcheck's parity
 # work; this is the tool's own suite.
 # factcheck's fixture tests from the flake input; in preflight and CI
 factcheck-test:
