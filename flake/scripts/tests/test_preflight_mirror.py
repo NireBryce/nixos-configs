@@ -37,68 +37,10 @@ import re
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "flake" / "scripts"))
+from preflight_steps import HEADER, SUBS, expand, recipe_body  # noqa: E402,F401
 JUSTFILE = REPO / ".justfile"
 WORKFLOW = REPO / ".github" / "workflows" / "check.yml"
-
-SUBS = {"{{scripts}}": "flake/scripts", "{{flake}}": "flake",
-        "{{user}}": "elly"}
-HEADER = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*)(?: [^:].*)?:\s*$")
-
-
-def recipe_body(name, lines):
-    """The indented body lines of a justfile recipe, as strings stripped of
-    their indentation. Comments and blanks included; the caller filters."""
-    body, in_recipe = [], False
-    header = re.compile(rf"^{re.escape(name)}(?: [^:].*)?:\s*$")
-    for line in lines:
-        if in_recipe:
-            if line.startswith((" ", "\t")):
-                body.append(line.strip())
-            elif line.strip() and not line.lstrip().startswith("#"):
-                break  # the next unindented construct ends the recipe
-        elif header.match(line):
-            in_recipe = True
-    return body
-
-
-def empty_variadics(name, lines):
-    """`{{param}}` for each `*param`/`+param` of recipe `name` that has no
-    default. A `just <recipe>` line in preflight passes no arguments, so
-    these expand to nothing; left in, `{{args}}` reached a script as a
-    literal argument and failed its usage check."""
-    header = re.compile(rf"^{re.escape(name)}((?: [^:]*)?):\s*$")
-    for line in lines:
-        match = header.match(line)
-        if match:
-            return [f"{{{{{param}}}}}" for param in
-                    re.findall(r"[*+]([A-Za-z_][A-Za-z0-9_-]*)(?=\s|$)",
-                               match.group(1))]
-    return []
-
-
-def expand(name, lines, depth=0):
-    """preflight's command lines with `just <recipe>` lines replaced by the
-    recipe's own command lines, recursively, and the {{...}} substitutions
-    applied. Comment and shebang lines are not commands."""
-    if depth > 10:
-        sys.exit(f"preflight-mirror: recipe recursion deeper than 10 at "
-                 f"'{name}' -- a cycle in the preflight recipe tree")
-    out = []
-    for raw in recipe_body(name, lines):
-        line = raw.lstrip("@").strip()
-        if not line or line.startswith("#") or line.startswith("#!"):
-            continue
-        for old, new in SUBS.items():
-            line = line.replace(old, new)
-        for param in empty_variadics(name, lines):
-            line = " ".join(line.replace(param, "").split())
-        match = re.match(r"^just\s+([A-Za-z0-9_-]+)\s*$", line)
-        if match:
-            out += expand(match.group(1), lines, depth + 1)
-            continue
-        out.append(line)
-    return out
-
 
 PLACEHOLDER = re.compile(r"\{\{.*?\}\}")
 
@@ -202,8 +144,8 @@ def main():
             print(f"  {reader}: {line}", file=sys.stderr)
         print("In preflight's own steps, write the literal path "
               "(`@flake/scripts/x.py`). In a recipe preflight calls, add "
-              "the variable to SUBS in flake/scripts/tests/"
-              "test_preflight_mirror.py, or give it a literal value.",
+              "the variable to SUBS in flake/scripts/preflight_steps.py, "
+              "or give it a literal value.",
               file=sys.stderr)
         sys.exit(1)
 

@@ -359,6 +359,7 @@ preflight:
     @python3 flake/scripts/tests/test_git_config_isolation.py
     @just guards-test
     @just preflight-mirror-test
+    @python3 flake/scripts/tests/test_preflight_steps.py
     @python3 flake/scripts/tests/test_offline_checks.py
     @just check
     @just polymorph-check

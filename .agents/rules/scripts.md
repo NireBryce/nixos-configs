@@ -40,7 +40,7 @@ paths:
 - A `preflight` recipe step must use literal paths, not `{{scripts}}`:
   `.agents/scripts/preflight-brief.py` runs each step verbatim as just's
   `--show` prints it, without substitutions. A recipe preflight calls may
-  use only the variables in `SUBS` in `test_preflight_mirror.py`, plus
+  use only the variables in `SUBS` in `flake/scripts/preflight_steps.py`, plus
   `*args`/`+args` parameters, which expand to nothing: the offline preflight
   substitutes nothing else. `just preflight-mirror-test` fails on either.
 - `preflight-brief.py` runs preflight's steps concurrently. A step that
