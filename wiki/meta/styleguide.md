@@ -1,6 +1,6 @@
 # Wiki style guide
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-11_
 
 A page lives in the directory that matches its reader: `config-structure/`
 for how the flake is built (with `config-structure/categories/` for one page per
@@ -412,8 +412,8 @@ September.
 Regions (`grep -rn 'generated:' wiki/` lists them): [../fleet/hosts.md](../fleet/hosts.md)'s host table, the Index tables
 on [../config-structure/categories/00-INDEX.md](../config-structure/categories/00-INDEX.md), the counts on
 [../config-structure/module-style-guide-for-agents.md](../config-structure/module-style-guide-for-agents.md#counts),
-and the module-layout diagram on [../config-structure/architecture.md](../config-structure/architecture.md) (a
-`Block` in `wiki_gen.py`: no hand-written columns).
+and, outside the checks, the module-layout diagram on [../config-structure/architecture.md](../config-structure/architecture.md).
+That diagram is not a region: `just module-diagram` and rebuild.sh redraw it, and no check or CI step reads it.
 
 **To change a generated fact, change its source** (the start marker names
 it) **and run `just wiki-gen`.** An edit inside a region is undone on the

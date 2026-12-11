@@ -1,6 +1,6 @@
 # Wiki style guide, for agents
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-11_
 
 Condensed from [styleguide.md](styleguide.md). Rules only here. The *repo's* style guide is
 [../config-structure/conventions.md](../config-structure/conventions.md); module formatting is
@@ -144,8 +144,8 @@ Whichever change makes a page stale corrects it in the same change (skill
 (`wiki/meta/scripts/wiki_gen.py`). Regions (`grep -rn 'generated:' wiki/` lists them): [../fleet/hosts.md](../fleet/hosts.md)'s host table,
 the Index tables on [../config-structure/categories/00-INDEX.md](../config-structure/categories/00-INDEX.md),
 [../config-structure/module-style-guide-for-agents.md](../config-structure/module-style-guide-for-agents.md#counts)'s
-counts, and [../config-structure/architecture.md](../config-structure/architecture.md)'s module-layout diagram (a
-`Block`, no hand-written columns).
+counts. [../config-structure/architecture.md](../config-structure/architecture.md)'s module-layout diagram is not a
+region: no check reads it; `just module-diagram` and rebuild.sh redraw it (`wiki_gen.py --diagram`).
 
 - Never edit inside a region: change the source the marker names, then
   `just wiki-gen`. A hand edit is reverted on the next run.

@@ -1,5 +1,5 @@
 """The wiki's generated regions: the host table, the categories index
-tables, the module-counts table, and the module-tree diagram.
+tables and the module-counts table.
 
 The row sources read the same tree.py the checks do (nixtree.py's one
 static reading), so a host added to hosts.nix appears in the table and in
@@ -9,9 +9,9 @@ rendered region, so these render byte-identically to what wiki_gen.py
 wrote. `just wiki-gen` stays the writer; the `generated` check is the
 lint over what it produces.
 
-The module-layout diagram needs `nix run` against this checkout's flake,
-declared as the region's capability: a machine without nix skips that one
-region with a stated REVIEW finding while everything else still checks.
+The module-layout diagram on architecture.md is not a region: drawing it
+needs `nix run`, which the checks do not do. wiki_gen.py --diagram
+rewrites it (rebuild.sh runs that), and no check reads its delimiters.
 
 Config (factcheck.toml `[regions]`, all defaults shown):
 
@@ -26,7 +26,7 @@ import re
 
 from factcheck import genregions
 from factcheck.config import Config
-from factcheck.genregions import Block, GenError, Region
+from factcheck.genregions import GenError, Region
 
 import tree
 
@@ -152,43 +152,6 @@ def count_rows(root):
         yield label, {'What': label, 'Files': str(file_count)}
 
 
-def module_layout(root):
-    """Mermaid of the top of the module tree -- areas and their direct
-    categories, no modules (per-category and per-host diagrams are
-    on-demand output of `just module-graph`, not committed). The tree is
-    the file-only reading (static_document; `just modules` keeps it in
-    step with the evaluated graph), drawn by the flake-module-graph input
-    through this checkout's own flake -- not the checked-out tree's, so a
-    fixture tree needs no flake. Never evaluates `root`."""
-    import json
-    import subprocess
-    modules = root / 'flake/modules'
-    if not modules.is_dir():
-        raise GenError('no flake/modules/ directory')
-    doc = tree.static_document(root)
-    if not doc['categories']:
-        raise GenError('no categories under flake/modules/')
-    flake = pathlib_path(__file__).resolve().parents[2] / 'flake'
-    try:
-        result = subprocess.run(
-            ['nix', 'run', f'{flake}#module-graph', '--',
-             'tree', '-', '--depth', '1', '--categories-only'],
-            input=json.dumps(doc), capture_output=True, text=True)
-    except FileNotFoundError:
-        raise GenError('nix is not installed; the diagram is drawn by the '
-                       'flake-module-graph input')
-    if result.returncode:
-        lines = result.stderr.strip().splitlines()
-        raise GenError(
-            f'module-graph failed: {lines[-1] if lines else result.returncode}')
-    return '```mermaid\n' + result.stdout.rstrip('\n') + '\n```'
-
-
-def pathlib_path(path_text):
-    from pathlib import Path
-    return Path(path_text)
-
-
 def register():
     """Registers the regions. Called at import. The `source` strings are
     verbatim from wiki_gen.py's REGIONS -- the marker line is part of the
@@ -216,11 +179,6 @@ def register():
         'wiki/config-structure/module-style-guide-for-agents.md',
         'a count of the .nix files under flake/modules/',
         ['What', 'Files'], 'What', [], count_rows, tool_name=WIKI_GEN))
-    genregions.register(Block(
-        'module-layout', 'wiki/config-structure/architecture.md',
-        'the categories under flake/modules/, drawn by the '
-        'flake-module-graph input',
-        module_layout, needs=('nix',), tool_name=WIKI_GEN))
 
 
 register()

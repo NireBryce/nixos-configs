@@ -66,6 +66,7 @@ steps = [
     { run = "python3 flake/scripts/tests/test_init_ssh_handle.py" },
     { run = "python3 flake/scripts/tests/test_retire_old_ssh_sign.py" },
     { run = "python3 flake/scripts/tests/test_rebuild_ssh_sign_note.py" },
+    { run = "python3 flake/scripts/tests/test_rebuild_diagram.py" },
     { run = "python3 flake/scripts/tests/test_tailscale_acl_token.py" },
     { run = "python3 flake/scripts/tests/test_git_config_isolation.py" },
     { run = "just guards-test" },
