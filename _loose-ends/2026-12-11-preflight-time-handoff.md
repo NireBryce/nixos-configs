@@ -5,7 +5,7 @@ _Last modified: 2026-12-11_
 Written 2026-12-11. Issue [#703](https://github.com/NireBryce/nixos-configs/issues/703)
 asked whether to rewrite the checks in Rust to cut preflight and CI time. The
 answer was no: profile and optimize the existing tests. Four rounds of that
-landed (PRs #704 to #707, factcheck #79 to #81). One factcheck PR is open.
+landed (PRs #704 to #707, factcheck #79 to #82).
 This note is held because the rest needs more CI runs or a decision, not
 because it is blocked. The numbers and their dates are in the #703 comments,
 not here.
@@ -41,10 +41,9 @@ not here.
 ## Open
 
 1. [NireBryce/factcheck#82](https://github.com/NireBryce/factcheck/pull/82)
-   splits `tests/test_hooks.py` into one file per git-guard class. The user
-   merges or reviews it. After it merges, bump the `factcheck` input here
-   (skill `new-flake-input`). It shortens the suite only on machines with more
-   cores than test files; on the 4-vCPU runner it changes nothing.
+   (split of `tests/test_hooks.py`, one file per git-guard class) is merged
+   and the pin here is bumped. It shortens the suite only on machines with
+   more cores than test files; on the 4-vCPU runner it changes nothing.
 2. `PREFLIGHT_NIX_JOBS` is 1 in CI. Raising it needs several CI runs at the
    higher value that show no `secrets.yaml is not valid` error and no memory
    failure. No run at a higher value exists yet.
@@ -59,8 +58,9 @@ not here.
 
 ## Next
 
-Read the #703 comments, then check `gh pr view 82 --repo NireBryce/factcheck`.
-If it merged, bump the factcheck input and post one line on #703.
+Read the #703 comments. The next CI run is the one to read: if it shows the
+`secrets.yaml` error or a memory failure, item 2 stays at 1; if not, ask the
+user whether to try `PREFLIGHT_NIX_JOBS: "2"` in `.github/workflows/check.yml`.
 
 ## Delete this file when
 
