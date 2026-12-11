@@ -24,8 +24,8 @@ the parts that need nix named and left out, never a second checklist.
 It replaces statix/deadnix, not equals them: a lint regression still has to
 be caught by CI.
 
-`preflight` expands the preflight recipe with preflight_steps.py (the
-reader test_preflight_mirror.py also uses) and runs every `python3 <script>`
+`preflight` expands the steps in flake/scripts/preflight-steps.toml with
+preflight_steps.py (the reader test_preflight_mirror.py also uses) and runs every `python3 <script>`
 step, concurrently. NEEDS_NIX lists the steps it must skip and why; a step in neither place is run, so a new
 python step is covered by default and a new nix-dependent one fails loudly
 the first time it runs here, rather than being silently absent. The
@@ -150,8 +150,8 @@ def cmd_staged():
 
 
 def preflight_lines():
-    return preflight_steps.expand(
-        "preflight", (REPO / ".justfile").read_text().splitlines())
+    return preflight_steps.expand_steps(
+        preflight_steps.load(), (REPO / ".justfile").read_text().splitlines())
 
 
 def classify(lines):

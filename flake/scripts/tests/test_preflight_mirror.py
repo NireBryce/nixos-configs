@@ -38,33 +38,42 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "flake" / "scripts"))
-from preflight_steps import HEADER, SUBS, expand, recipe_body  # noqa: E402,F401
+from preflight_steps import (  # noqa: E402,F401
+    HEADER, SUBS, expand, expand_steps, load, recipe_body)
 JUSTFILE = REPO / ".justfile"
 WORKFLOW = REPO / ".github" / "workflows" / "check.yml"
 
 PLACEHOLDER = re.compile(r"\{\{.*?\}\}")
 
 
-def unsubstituted(justfile):
-    """[(who runs it, line)] for every preflight command line that would
-    reach a shell with `{{...}}` still in it. `just preflight` substitutes
-    everything, so CI cannot see these; two readers of the justfile do
-    not:
+def runs_the_engine(justfile):
+    """True when the `preflight` recipe runs preflight-brief.py, the script
+    that reads flake/scripts/preflight-steps.toml. A recipe that does not
+    leaves the steps file unread, and CI would run whatever the recipe
+    lists instead."""
+    return any("preflight-brief.py" in line
+               for line in recipe_body("preflight", justfile))
 
-    - preflight-brief.py runs preflight's own step lines verbatim (`just
-      --show` applies no substitutions): any `{{...}}` there fails, as a
-      `{{scripts}}` step did on 2026-09-29.
+
+def unsubstituted(step_runs, justfile):
+    """[(who runs it, line)] for every preflight command line that would
+    reach a shell with `{{...}}` still in it. `step_runs` is the `run` of
+    each step in the steps file; `justfile` is .justfile's lines. Two
+    readers of the steps do not substitute:
+
+    - preflight-brief.py runs each step's `run` verbatim: any `{{...}}`
+      there fails, as a `{{scripts}}` step did on 2026-09-29.
     - offline_checks.py (the pre-push hook where nix cannot run) runs the
-      lines expand() produces, which substitutes only SUBS and empty
+      lines expand_steps() produces, which substitutes only SUBS and empty
       `*args`; any other variable reaches the script as literal text, as
       `{{args}}` did until 2026-12-07.
     """
     problems = []
-    for raw in recipe_body("preflight", justfile):
-        line = raw.lstrip("@").strip()
-        if not line.startswith("#") and PLACEHOLDER.search(line):
-            problems.append(("preflight-brief.py (verbatim)", line))
-    for line in expand("preflight", justfile):
+    for run in step_runs:
+        if PLACEHOLDER.search(run):
+            problems.append(("preflight-brief.py (verbatim)", run))
+    steps = [{"run": run} for run in step_runs]
+    for line in expand_steps(steps, justfile):
         if PLACEHOLDER.search(line):
             problems.append(("offline_checks.py (via expand)", line))
     return problems
@@ -126,16 +135,22 @@ def main():
     defined = {match.group(1) for line in justfile
                for match in [HEADER.match(line)] if match}
 
+    if not runs_the_engine(justfile):
+        sys.exit("preflight-mirror: the `preflight` recipe no longer runs "
+                 "preflight-brief.py, so flake/scripts/preflight-steps.toml "
+                 "would go unread and CI would check something else")
+    steps = load()
+    step_runs = [step["run"] for step in steps]
     referenced = [match.group(1)
-                  for raw in recipe_body("preflight", justfile)
-                  for match in [re.match(r"^@?just\s+([A-Za-z0-9_-]+)\s*$",
-                                     raw.strip())] if match]
+                  for run in step_runs
+                  for match in [re.match(r"^just\s+([A-Za-z0-9_-]+)\s*$",
+                                     run)] if match]
     unknown = sorted(set(referenced) - defined)
     if unknown:
         sys.exit(f"preflight-mirror: preflight calls recipe(s) {unknown} "
                  f"that .justfile does not define")
 
-    problems = unsubstituted(justfile)
+    problems = unsubstituted(step_runs, justfile)
     if problems:
         print("preflight-mirror: `{{...}}` would reach a shell as literal "
               "text (just preflight substitutes it, so CI passes):",
@@ -150,7 +165,7 @@ def main():
         sys.exit(1)
 
     preflight_keys = set().union(*(keys_of(command_line)
-                                    for command_line in expand("preflight", justfile)))
+                                    for command_line in expand_steps(steps, justfile)))
     if not preflight_keys:
         sys.exit("preflight-mirror: preflight expanded to no recognizable "
                  "checks -- the justfile parser in this script has rotted")
@@ -175,7 +190,8 @@ def main():
               file=sys.stderr)
         for stray in strays:
             print(f"  {stray}", file=sys.stderr)
-        print("Add them to the preflight recipe instead (CI runs it), or, "
+        print("Add them to flake/scripts/preflight-steps.toml instead (CI runs "
+              "it), or, "
               "if one genuinely cannot run locally, to CI_ONLY in "
               "flake/scripts/tests/test_preflight_mirror.py with the reason.",
               file=sys.stderr)

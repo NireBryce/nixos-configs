@@ -197,8 +197,9 @@ Source: `flake/modules/host-config/hosts.nix`.
 
 The `just preflight` recipe: the wiki lint, the test suites, `just check`,
 `just modules` and `just lint`. CI runs the recipe itself, so a step added to
-it gates every PR.
-Source: `.justfile`.
+the steps file gates every PR.
+Source: `.justfile` (the recipe) and `flake/scripts/preflight-steps.toml`
+(the steps).
 
 ## Skill
 

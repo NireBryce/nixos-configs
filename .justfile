@@ -302,69 +302,15 @@ trailers-test:
 preflight-mirror-test:
     python3 {{scripts}}/tests/test_preflight_mirror.py
 
-# wiki-lint and branches-test first: each fails in ~2s, where check spends
-# minutes. This recipe IS the CI check-set: check.yml runs `just preflight`
-# (since 2026-09-29), so a step added here gates PRs with no second edit.
-# `check` forces every host's toplevel and home, darwin included
-# (flake/modules/checks.nix).
+# Every step in flake/scripts/preflight-steps.toml, concurrently, one line per
+# step (.agents/scripts/preflight-brief.py). This recipe IS the CI check-set:
+# check.yml runs `just preflight`, so a step added to the steps file gates PRs
+# with no second edit. `check` forces every host's toplevel and home, darwin
+# included (flake/modules/checks.nix). Limits for a small machine:
+# PREFLIGHT_JOBS, PREFLIGHT_NIX_JOBS (the script's header lists them).
 # wiki-lint + tests + check + modules + lint in one shot -- the ship skill's step 0
 preflight:
-    # Warn-only, never fails (CI has no hooksPath); why it exists and why
-    # it is a script: flake/scripts/hooks-path-note.sh's own header.
-    # Literal path, not {{scripts}}: preflight-brief.py runs these steps
-    # verbatim from `just --show`, which does not apply substitutions.
-    @flake/scripts/hooks-path-note.sh
-    @just wiki-lint
-    @just wiki-gen-test
-    @just wiki-concepts-test
-    @just factcheck-test
-    @python3 wiki/meta/scripts/test_mdfence.py
-    @just branches-test
-    @just short-names-test
-    @just short-names
-    @just no-faces-test
-    @just no-faces
-    @just keybindings-test
-    @just cod-desc-test
-    @just trailers-test
-    @just modules-test
-    @just orphan-gate-test
-    @just ssh-key-check-test
-    @python3 .agents/scripts/test_recurring.py
-    @python3 .agents/scripts/test_ship.py
-    @python3 .agents/scripts/test_worktree.py
-    @python3 .agents/scripts/test_where.py
-    @python3 .agents/scripts/test_debug_suspend_hangs.py
-    @python3 flake/scripts/tests/test_debug_suspend_short_sleep.py
-    @python3 .agents/scripts/test_untrusted.py
-    @python3 .agents/scripts/test_journal.py
-    @python3 flake/scripts/tests/test_threads.py
-    @python3 .agents/scripts/test_guard_check.py
-    @python3 .agents/scripts/test_docs.py
-    @python3 .agents/scripts/test_move_refs.py
-    @python3 .agents/scripts/test_rename_names.py
-    @python3 .agents/scripts/test_book_lint.py
-    @python3 .agents/scripts/test_book_pages_links.py
-    @python3 .agents/scripts/book_lint.py check
-    @python3 flake/scripts/tests/test_glibc_guard.py
-    @python3 flake/scripts/tests/test_pm_test_core.py
-    @python3 flake/scripts/tests/test_parallel_unittest.py
-    @python3 flake/scripts/tests/test_extracted_scripts.py
-    @python3 flake/scripts/tests/test_comment_wrap.py
-    @python3 flake/scripts/comment_wrap.py
-    @python3 flake/scripts/tests/test_init_ssh_handle.py
-    @python3 flake/scripts/tests/test_retire_old_ssh_sign.py
-    @python3 flake/scripts/tests/test_rebuild_ssh_sign_note.py
-    @python3 flake/scripts/tests/test_tailscale_acl_token.py
-    @python3 flake/scripts/tests/test_git_config_isolation.py
-    @just guards-test
-    @just preflight-mirror-test
-    @python3 flake/scripts/tests/test_preflight_steps.py
-    @python3 flake/scripts/tests/test_offline_checks.py
-    @just check
-    @just polymorph-check
-    @just modules
-    @just lint
+    @python3 .agents/scripts/preflight-brief.py
 
 # The steps of preflight that need neither nix nor `just`, for a machine where
 # they cannot run (a cloud container); .githooks/pre-push runs this there

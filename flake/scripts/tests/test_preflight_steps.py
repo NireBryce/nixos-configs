@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""preflight_steps.expand on a synthetic justfile: nested recipes, the
-substitutions, variadic parameters, comments, and a recipe cycle.
+"""preflight_steps: expand on a synthetic justfile (nested recipes, the
+substitutions, variadic parameters, comments, a recipe cycle) and load on
+synthetic steps files (defaults, and each way a typo must be refused).
 
-The real .justfile is covered by test_preflight_mirror.py; these cases pin
-the reader's own rules, so a change to it fails here and not only as a
-puzzling mirror-test message.
+The real .justfile and steps file are covered by test_preflight_mirror.py;
+these cases pin the reader's own rules, so a change to it fails here and not
+only as a puzzling mirror-test message.
 """
 import pathlib
 import sys
+import tempfile
 import unittest
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
@@ -65,6 +67,61 @@ class Expand(unittest.TestCase):
         steps = preflight_steps.expand(
             "preflight", ["preflight:", "    @python3 x.py {{mystery}}"])
         self.assertEqual(steps, ["python3 x.py {{mystery}}"])
+
+
+class Load(unittest.TestCase):
+    def load(self, text):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "steps.toml"
+            path.write_text(text)
+            return preflight_steps.load(path)
+
+    def failure(self, text):
+        with self.assertRaises(SystemExit) as caught:
+            self.load(text)
+        return str(caught.exception)
+
+    def test_defaults_and_order(self):
+        steps = self.load('steps = [ { run = "b" }, { run = "a", group = "nix",'
+                          ' serial_last = true } ]\n')
+        self.assertEqual(steps, [
+            {"run": "b", "serial_last": False, "group": None},
+            {"run": "a", "serial_last": True, "group": "nix"}])
+
+    def test_an_unknown_key_is_named(self):
+        message = self.failure('steps = [ { run = "a", gruop = "nix" } ]\n')
+        self.assertIn("gruop", message)
+        self.assertIn("step 1", message)
+
+    def test_a_step_without_run_is_refused(self):
+        self.assertIn("run", self.failure('steps = [ { group = "nix" } ]\n'))
+        self.assertIn("run", self.failure('steps = [ { run = "  " } ]\n'))
+
+    def test_the_same_command_twice_is_refused(self):
+        message = self.failure('steps = [ { run = "a" }, { run = "a " } ]\n')
+        self.assertIn("more than once", message)
+
+    def test_a_bad_group_name_is_refused(self):
+        self.assertIn("group", self.failure('steps = [ { run = "a", group = "Nix-1" } ]\n'))
+
+    def test_serial_last_must_be_a_boolean(self):
+        self.assertIn("serial_last",
+                      self.failure('steps = [ { run = "a", serial_last = "yes" } ]\n'))
+
+    def test_no_steps_and_bad_toml_are_refused(self):
+        self.assertIn("no `steps`", self.failure("other = 1\n"))
+        self.assertIn("no `steps`", self.failure("steps = []\n"))
+        self.assertIn("cannot read", self.failure("steps = [ { run = \n"))
+
+    def test_a_missing_file_is_refused(self):
+        with self.assertRaises(SystemExit) as caught:
+            preflight_steps.load("/nonexistent/steps.toml")
+        self.assertIn("cannot read", str(caught.exception))
+
+    def test_the_real_steps_file_loads_and_lists_the_anchor_steps(self):
+        runs = [step["run"] for step in preflight_steps.load()]
+        for anchor in ("just wiki-lint", "just check", "just guards-test"):
+            self.assertIn(anchor, runs)
 
 
 if __name__ == "__main__":

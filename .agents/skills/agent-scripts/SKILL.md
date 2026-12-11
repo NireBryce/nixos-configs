@@ -62,8 +62,9 @@ Each section gets its own verdict:
 ## Worked examples (2026-09-29)
 
 - `show`: the BATCH READS habit as one reader over N specs.
-- `preflight-brief`: replaces `just preflight | grep | tail`. It reads its
-  steps from the preflight recipe so it cannot drift.
+- `preflight-brief`: replaces `just preflight | grep | tail`. Since
+  2026-12-11 it is also what `just preflight` runs, so the two cannot
+  drift: both read `flake/scripts/preflight-steps.toml`.
 - `commit`, `ship-ready`, `ship-land` (`ship.py`): skill `ship`'s commit
   conventions (pathspec, stdin message, trailer, no trunk commits), its step-2
   preview and gate, and the post-merge cleanup (31 sessions), including the
