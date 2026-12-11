@@ -126,17 +126,21 @@ regardless. What each hook does is in
 ## Preflight is the CI checklist
 
 [Preflight](glossary.md#preflight) is the `just preflight` recipe, and CI runs
-the recipe itself, never a copy of its steps. `just --show preflight` lists
-the current steps. A step added to the recipe gates PRs with no edit to
-`.github/workflows/check.yml`; `just preflight-mirror-test` fails if the
+the recipe itself, never a copy of its steps. The steps are listed in
+`flake/scripts/preflight-steps.toml`, and the recipe runs them with
+`.agents/scripts/preflight-brief.py`. A step added to that file gates PRs
+with no edit to `.github/workflows/check.yml`; `just preflight-mirror-test` fails if the
 workflow stops calling the recipe or adds checks of its own beyond the
 CI-only ones. It also fails when a `{{...}}` in a preflight step would reach
 a shell as literal text through `preflight-brief.py` or the offline
 preflight, which skip just's substitution. On a pull request CI also runs `check_trailers.py` over the PR's
 own commits.
 
-`just agent preflight-brief` runs the same steps concurrently and prints one
-line per step, with the tail of any failure. For a branch with several
+`just preflight` runs the steps concurrently and prints one line per step,
+with the tail of any failure (`just agent preflight-brief` is the same
+script). `PREFLIGHT_JOBS` limits how many steps run at once, and
+`PREFLIGHT_NIX_JOBS` how many of the steps that evaluate the flake; CI sets
+the second to 1. `PREFLIGHT_TAIL` sets how many lines of a failure print. For a branch with several
 commits, `just agent preflight-each [<range>]` runs it on each commit in a
 throwaway detached worktree, because each commit must be green on its own.
 
@@ -253,7 +257,7 @@ Some cloud sessions have nix but cannot fetch the flake inputs, and have no
   `nix-instantiate --parse`, and the wiki lint runs without its `generated`
   check.
 - `pre-push` runs `offline_checks.py preflight`: every `python3` step of the
-  preflight recipe, with the nix-dependent steps named and left to CI.
+  preflight steps, with the nix-dependent steps named and left to CI.
 
 `just preflight-offline` runs the same set by hand where `just` exists. The
 [offline checks](glossary.md#offline-checks) stand in for statix and deadnix

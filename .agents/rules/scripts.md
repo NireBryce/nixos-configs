@@ -37,16 +37,18 @@ paths:
   commit would wait on an approval prompt.
   `flake/scripts/tests/test_git_config_isolation.py` (in preflight) fails a
   test file that commits without either.
-- A `preflight` recipe step must use literal paths, not `{{scripts}}`:
-  `.agents/scripts/preflight-brief.py` runs each step verbatim as just's
-  `--show` prints it, without substitutions. A recipe preflight calls may
-  use only the variables in `SUBS` in `test_preflight_mirror.py`, plus
+- A step in `flake/scripts/preflight-steps.toml` must use literal paths, not
+  `{{scripts}}`: `.agents/scripts/preflight-brief.py` runs each step's `run`
+  verbatim, without substitutions. A recipe a step calls (`just <recipe>`) may
+  use only the variables in `SUBS` in `flake/scripts/preflight_steps.py`, plus
   `*args`/`+args` parameters, which expand to nothing: the offline preflight
   substitutes nothing else. `just preflight-mirror-test` fails on either.
-- `preflight-brief.py` runs preflight's steps concurrently. A step that
-  writes into the repo tree (as `just lint` rewrites its baseline while
-  `just check` hashes `flake/`) goes in its `SERIAL_LAST`, run after the
-  rest; its header says how the other steps were shown not to write.
+- `just preflight` (`preflight-brief.py`) runs the steps concurrently. A
+  step that writes into the repo tree (as `just lint` rewrites its baseline
+  while `just check` hashes `flake/`) gets `serial_last = true` in the steps
+  file, so it runs after the rest; the script's header says how the other
+  steps were shown not to write. A step that evaluates the flake gets
+  `group = "nix"`, which `PREFLIGHT_NIX_JOBS` limits.
 - **Name variables for what they hold, never one character.** `result`, `repo`,
   `match`, `path`, `line`; `_` for an ignored value is the only exception.
   This covers loop and comprehension variables, lambda parameters, `except ...

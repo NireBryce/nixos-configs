@@ -423,8 +423,9 @@ disclosure line.
 
 `just` recipes live in the root `.justfile` and work from anywhere. Bare `just`
 lists them with a one-line summary each; that list is the source of truth.
-`just preflight` is what CI runs; its steps are the `preflight` recipe in
-`.justfile`. Skill `ship` step 0 gives the faster forms and the docs-only
+`just preflight` is what CI runs; its steps are listed in
+`flake/scripts/preflight-steps.toml`, and it runs them concurrently, one
+line per step. Skill `ship` step 0 gives the faster forms and the docs-only
 exception. `just hm-collisions`, `just root-drift` and `just home-drift` are
 read-only and only meaningful when run on the host they check.
 `.agents/settings.json` pre-approves a few read-only recipes; what may join

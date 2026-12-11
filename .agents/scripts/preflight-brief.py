@@ -5,18 +5,18 @@ step instead of the sum of all of them. Replaces the
 `just preflight 2>&1 | grep -E "^OK|FAIL|all checks|..." | tail` agents
 kept hand-writing to skim it (skill ship, step 0).
 
-Same steps as `just preflight`, read from the recipe itself (`just --show
-preflight`), so a step added there is picked up here with no edit. That
-read is verbatim -- `--show` does not apply `{{...}}` substitutions, and
-each line runs as printed (`bash -c`) -- so a preflight step must use
-literal paths (`@flake/scripts/x.sh`, like the recurring-test step), or it
+The steps are the ones in flake/scripts/preflight-steps.toml, which is also
+what `just preflight` runs (this script is the recipe's body), so a step
+added there is picked up with no edit here. Each runs as written
+(`bash -c`, from the repository root) with none of just's `{{...}}`
+substitutions, so a step uses literal paths (`flake/scripts/x.sh`) or it
 dies with `{{: command not found`. Found live, 2026-09-29, on a
 `{{scripts}}` step.
 
 Concurrency (2026-10-03; serial before, ~130s, of which ~45s `just check`
 and ~40-60s `just guards-test`): every step starts at once, each in its
-own process group, except SERIAL_LAST, which runs alone after the rest
-have passed. Safe because the concurrent steps write nothing in the repo
+own process group, except a step marked `serial_last` in the steps file,
+which runs alone after the rest have passed. Safe because the concurrent steps write nothing in the repo
 tree: measured by running all of them against a marker file (only git's
 own index refresh under .git/ moved, which git serializes with
 index.lock; a concurrent reader skips the refresh, it does not fail). The
@@ -24,7 +24,7 @@ test steps build their fixtures in mkdtemp dirs, never the checkout.
 `just lint` is the exception: lint.py rewrites the tracked
 flake/scripts/lint-baseline.json when a count drops, and `just check`
 hashes the flake/ tree while it evaluates -- so it goes last, alone.
-A new step that writes into the tree belongs in SERIAL_LAST.
+A new step that writes into the tree gets `serial_last = true`.
 
 The suites using flake/scripts/parallel_unittest.py would each start a
 process per CPU; run side by side that oversubscribes the machine. So
@@ -32,17 +32,22 @@ every step gets TEST_JOBS = max(2, base // n), n being the concurrent
 steps whose command names a test (`test` in it), base the inherited
 TEST_JOBS (preflight-each sets it under --jobs) or the CPU count.
 
-`just preflight` itself (what CI runs) stays serial, deliberately: its
-body IS the step list this script and preflight-mirror-test both parse,
-and its full sequential output is what a red CI log is read from. CI got
-faster anyway, through the parallel test runner the slow suites now use.
+Limits on how many steps run at once, for a machine with little memory
+or where two steps must not overlap (all unset by default, so every step
+starts at once):
+  PREFLIGHT_JOBS=<n>        at most n steps at a time, whatever they are
+  PREFLIGHT_<GROUP>_JOBS=<n>  at most n steps of that `group` in the steps
+                            file at a time (PREFLIGHT_NIX_JOBS for `nix`)
+A step waiting for a slot has not started, and a failure elsewhere stops it
+from ever starting. PREFLIGHT_TAIL=<n> sets how many of a failed step's
+last lines are printed (default 30).
 
 Output, one line per step in the recipe's order, printed as soon as every
 step before it has finished:
     ok    <step>   <s>s  (<n> REVIEW notes)    -- plus its NOTE lines
     FAIL  <step>   <s>s                        -- then its last 30 lines
     stop  <step>   (stopped: <step> failed)    -- killed, see below
-    skip  <step>   (not run: <step> failed)    -- SERIAL_LAST, never started
+    skip  <step>   (not run: <step> failed)    -- serial_last, never started
 Fail-fast like the serial version, which stopped at the first failure: the
 first step to fail (in time, not order) stops every step still running.
 Every step that did fail is printed with its tail. wiki-lint's REVIEW
@@ -72,12 +77,33 @@ import tempfile
 import threading
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "flake", "scripts"))
+import preflight_steps  # noqa: E402
 import procgroup  # noqa: E402
 
-SERIAL_LAST = {"just lint"}
 CHECK_STEP = "just check"
-TAIL = 30
+STEPS_FILE = os.path.join("flake", "scripts", "preflight-steps.toml")
+
+
+def limit_from_env(name, environ=None):
+    """The positive integer in environment variable `name`, or None when it
+    is unset or empty. A value that is not a positive integer stops the run:
+    a typo must not silently remove a memory limit."""
+    raw = (os.environ if environ is None else environ).get(name, "").strip()
+    if not raw:
+        return None
+    try:
+        limit = int(raw)
+    except ValueError:
+        limit = 0
+    if limit < 1:
+        sys.exit(f"preflight-brief: {name}={raw!r} is not a positive integer")
+    return limit
+
+
+TAIL = limit_from_env("PREFLIGHT_TAIL") or 30
 SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
 
 procs = {}          # index -> Popen, while running
@@ -89,11 +115,24 @@ stopping = False
 
 
 def read_steps():
-    out = subprocess.run(["just", "--show", "preflight"], capture_output=True,
-                         text=True)
-    if out.returncode != 0:
-        sys.exit(f"just --show preflight failed:\n{out.stderr}")
-    return [line[5:] for line in out.stdout.splitlines() if line.startswith("    @")]
+    """The steps file of the repository being checked (the current
+    directory, after main() moved to the top level)."""
+    return preflight_steps.load(STEPS_FILE)
+
+
+def make_slots(steps):
+    """{name: Semaphore} for the limits set in the environment: "" is the
+    all-steps limit (PREFLIGHT_JOBS), any other name a step group's
+    (PREFLIGHT_<GROUP>_JOBS)."""
+    slots = {}
+    limit = limit_from_env("PREFLIGHT_JOBS")
+    if limit:
+        slots[""] = threading.Semaphore(limit)
+    for group in sorted({step["group"] for step in steps if step["group"]}):
+        limit = limit_from_env(f"PREFLIGHT_{group.upper()}_JOBS")
+        if limit:
+            slots[group] = threading.Semaphore(limit)
+    return slots
 
 
 def stop_all():
@@ -116,19 +155,45 @@ def on_signal(signum, _frame):
 
 
 class Step:
-    def __init__(self, index, cmd, logdir):
-        self.index, self.cmd = index, cmd
+    def __init__(self, index, step, logdir, slots=None):
+        self.index, self.cmd = index, step["run"]
+        self.serial_last, self.group = step["serial_last"], step["group"]
+        # The group's slot first, then the all-steps one: a step waiting for
+        # the group holds no all-steps slot, so it cannot starve other steps.
+        slots = slots or {}
+        self.slots = [slots[name] for name in (self.group, "") if name in slots]
         self.log = os.path.join(logdir, f"{index}.log")
         self.state = None        # ok | fail | stop | skip | cached
         self.secs = 0
         self.rc = None
         self.why = ""
 
+    def wait_for_slots(self):
+        """Take this step's slots; False if the run was stopped first. The
+        wait is in short timeouts so a stop is noticed."""
+        taken = []
+        for slot in self.slots:
+            while not slot.acquire(timeout=0.2):
+                if stopping:
+                    for held in taken:
+                        held.release()
+                    return False
+            taken.append(slot)
+        self.taken = taken
+        return True
+
     def run(self, env, done):
-        """Run in a thread: start, wait, record, and always post to `done`."""
+        """Run in a thread: wait for a slot, start, wait, record, and always
+        post to `done`."""
         start = time.time()
         rc = 1
+        self.taken = []
         try:
+            if not self.wait_for_slots():
+                with procs_lock:
+                    stopped.add(self.index)
+                raise StopIteration
+            start = time.time()
             with open(self.log, "wb") as log:
                 with procs_lock:
                     if stopping:
@@ -151,6 +216,9 @@ class Step:
                 if proc:
                     # The step is over: stop anything it left running.
                     procgroup.stop([proc], grace=0.5)
+        except StopIteration:
+            # Stopped while waiting for a slot: it never started.
+            rc = -signal.SIGTERM
         except Exception as error:  # noqa: BLE001 -- reported as this step's failure
             try:
                 with open(self.log, "ab") as log:
@@ -159,6 +227,8 @@ class Step:
                 pass
             rc = 1
         finally:
+            for held in self.taken:
+                held.release()
             with procs_lock:
                 procs.pop(self.index, None)
             self.secs = round(time.time() - start)
@@ -222,22 +292,26 @@ def main():
     if top.returncode != 0:
         sys.exit(2)
     os.chdir(top.stdout.strip())
-    cmds = read_steps()
-    if not cmds:
-        print("no steps found in the preflight recipe")
-        sys.exit(2)
+    step_list = read_steps()
+    slots = make_slots(step_list)
     for signal_number in SIGNALS:
         signal.signal(signal_number, on_signal)
 
     width = 44
     cached = os.environ.get("PREFLIGHT_CACHED_CHECK", "")
+    # What a step inherits: not the settings of this run. A step that starts
+    # a preflight of its own (the fixture tests do) must not be bound by
+    # this run's limits, cached check or status file.
     env = {name: value for name, value in os.environ.items()
-           if name not in ("PREFLIGHT_CACHED_CHECK", "PREFLIGHT_STATUS_FILE")}
+           if name not in ("PREFLIGHT_CACHED_CHECK", "PREFLIGHT_STATUS_FILE",
+                           "PREFLIGHT_JOBS", "PREFLIGHT_TAIL")
+           and not (name.startswith("PREFLIGHT_") and name.endswith("_JOBS"))}
     started = time.time()
     with tempfile.TemporaryDirectory(prefix="preflight-brief.") as logdir:
-        steps = [Step(index, command, logdir) for index, command in enumerate(cmds)]
-        concurrent = [one_step for one_step in steps if one_step.cmd not in SERIAL_LAST]
-        serial = [one_step for one_step in steps if one_step.cmd in SERIAL_LAST]
+        steps = [Step(index, step, logdir, slots)
+                 for index, step in enumerate(step_list)]
+        concurrent = [one_step for one_step in steps if not one_step.serial_last]
+        serial = [one_step for one_step in steps if one_step.serial_last]
         env["TEST_JOBS"] = test_jobs(env, concurrent)
         done = queue.Queue()
         first_fail = None

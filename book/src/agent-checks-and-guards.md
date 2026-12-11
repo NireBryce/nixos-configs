@@ -223,7 +223,7 @@ The [offline checks](glossary.md#offline-checks) have two modes:
 - `staged` compiles staged `.py` files, runs `bash -n` on shell scripts and
   hooks, parses `.json` and `.toml`, runs `nix-instantiate --parse` on
   `.nix`, and runs the wiki lint without its nix-dependent `generated` check.
-- `preflight` runs the preflight recipe's `python3` steps, except those the
+- `preflight` runs the preflight steps' `python3` commands, except those the
   script lists as needing nix, and names the steps left to CI.
 
 ## Where the hooks are enforced

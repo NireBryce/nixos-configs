@@ -36,7 +36,7 @@ Run `git fetch origin` first. Other sessions land PRs concurrently, and a branch
 Before opening a PR, run the preflight (CI, `.github/workflows/check.yml`, runs the same `just preflight` minutes later and is only a backstop):
 
 ```sh
-just agent preflight-brief   # all of preflight, steps concurrent, one line each; `just preflight` for full output
+just preflight   # all of preflight, steps concurrent, one line each (`just agent preflight-brief` runs the same script)
 ```
 
 Its `just check` forces every host's toplevel and home, darwin included (`flake/modules/checks.nix`, since 2026-09-29), so there is no host to pick. If a drvPath moved, find out what changed with `just diff HEAD`; a permuted `systemPackages` order is not a value change.

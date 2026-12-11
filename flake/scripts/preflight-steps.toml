@@ -1,0 +1,79 @@
+# The steps of `just preflight`, in the order they are listed and reported.
+#
+# `just preflight` runs this file through .agents/scripts/preflight-brief.py;
+# CI runs `just preflight`, so a line added here gates every PR. Each `run` is
+# a command line that bash runs from the repository root, as written: it gets
+# none of just's `{{...}}` substitutions, so write literal paths. A `just
+# <recipe>` line runs that recipe, and the other readers of this list
+# (flake/scripts/offline_checks.py and
+# flake/scripts/tests/test_preflight_mirror.py) expand it through .justfile
+# with flake/scripts/preflight_steps.py.
+#
+# Keys per step:
+#   run          the command line (required)
+#   serial_last  true: start only after every other step has passed. For a
+#                step that writes into the repository tree, as `just lint`
+#                rewrites its baseline file while `just check` hashes flake/.
+#   group        a name; at most PREFLIGHT_<NAME>_JOBS steps of one group run
+#                at the same time (unset: no limit). `nix` holds the steps
+#                that evaluate the flake: a CI runner has little memory for
+#                several evaluations at once, and two of them adding the same
+#                secrets.yaml to the store at once is the race that
+#                .github/workflows/check.yml's header describes.
+#
+# A step that needs nix and cannot run in the offline pre-push hook is listed
+# in NEEDS_NIX in flake/scripts/offline_checks.py.
+steps = [
+    { run = "flake/scripts/hooks-path-note.sh" },
+    { run = "just wiki-lint" },
+    { run = "just wiki-gen-test" },
+    { run = "just wiki-concepts-test" },
+    { run = "just factcheck-test" },
+    { run = "python3 wiki/meta/scripts/test_mdfence.py" },
+    { run = "just branches-test" },
+    { run = "just short-names-test" },
+    { run = "just short-names" },
+    { run = "just no-faces-test" },
+    { run = "just no-faces" },
+    { run = "just keybindings-test" },
+    { run = "just cod-desc-test" },
+    { run = "just trailers-test" },
+    { run = "just modules-test" },
+    { run = "just orphan-gate-test", group = "nix" },
+    { run = "just ssh-key-check-test" },
+    { run = "python3 .agents/scripts/test_recurring.py" },
+    { run = "python3 .agents/scripts/test_ship.py" },
+    { run = "python3 .agents/scripts/test_worktree.py" },
+    { run = "python3 .agents/scripts/test_where.py" },
+    { run = "python3 .agents/scripts/test_debug_suspend_hangs.py" },
+    { run = "python3 flake/scripts/tests/test_debug_suspend_short_sleep.py" },
+    { run = "python3 .agents/scripts/test_untrusted.py" },
+    { run = "python3 .agents/scripts/test_journal.py" },
+    { run = "python3 flake/scripts/tests/test_threads.py" },
+    { run = "python3 .agents/scripts/test_guard_check.py" },
+    { run = "python3 .agents/scripts/test_docs.py" },
+    { run = "python3 .agents/scripts/test_move_refs.py" },
+    { run = "python3 .agents/scripts/test_rename_names.py" },
+    { run = "python3 .agents/scripts/test_book_lint.py" },
+    { run = "python3 .agents/scripts/test_book_pages_links.py" },
+    { run = "python3 .agents/scripts/book_lint.py check" },
+    { run = "python3 flake/scripts/tests/test_glibc_guard.py" },
+    { run = "python3 flake/scripts/tests/test_pm_test_core.py" },
+    { run = "python3 flake/scripts/tests/test_parallel_unittest.py" },
+    { run = "python3 flake/scripts/tests/test_extracted_scripts.py" },
+    { run = "python3 flake/scripts/tests/test_comment_wrap.py" },
+    { run = "python3 flake/scripts/comment_wrap.py" },
+    { run = "python3 flake/scripts/tests/test_init_ssh_handle.py" },
+    { run = "python3 flake/scripts/tests/test_retire_old_ssh_sign.py" },
+    { run = "python3 flake/scripts/tests/test_rebuild_ssh_sign_note.py" },
+    { run = "python3 flake/scripts/tests/test_tailscale_acl_token.py" },
+    { run = "python3 flake/scripts/tests/test_git_config_isolation.py" },
+    { run = "just guards-test" },
+    { run = "just preflight-mirror-test" },
+    { run = "python3 flake/scripts/tests/test_preflight_steps.py" },
+    { run = "python3 flake/scripts/tests/test_offline_checks.py" },
+    { run = "just check", group = "nix" },
+    { run = "just polymorph-check", group = "nix" },
+    { run = "just modules", group = "nix" },
+    { run = "just lint", serial_last = true },
+]
