@@ -1,6 +1,6 @@
 # Open threads, for agents
 
-_Last modified: 2026-10-31_
+_Last modified: 2026-12-11_
 
 Condensed from [open-threads.md](open-threads.md).
 
@@ -14,6 +14,9 @@ Not a tracker since 2026-10-01; this repo's GitHub issues are.
   user's call), `pending-setup` (one-time step on a live service —
   [../homelab/pending-setup-for-agents.md](../homelab/pending-setup-for-agents.md)),
   plus `bug`/`enhancement`/`documentation`.
+- Held notes: `ls _loose-ends/`. Preflight and CI time (#703):
+  [`../../_loose-ends/2026-12-11-preflight-time-handoff.md`](<../../_loose-ends/2026-12-11-preflight-time-handoff.md>);
+  the issue stays the tracker.
 - **`upstream` issues and `_loose-ends/bugs-pending-submission/` write-ups
   are never filed upstream** without the user saying so explicitly, in
   those words, for that specific report. Tracking ≠ working.
