@@ -4,6 +4,7 @@ the lookalikes in code and prose it must leave alone.
 
 Run: python3 flake/scripts/tests/test_no_faces.py
 """
+import os
 import pathlib
 import subprocess
 import sys
@@ -81,6 +82,37 @@ class Message(unittest.TestCase):
     def test_passes_the_pr_disclosure_emoji(self):
         result = self.run_message("🤖 Co-written by an LLM agent\n\n## Summary\n")
         self.assertEqual(result.returncode, 0, result.stdout)
+
+
+class CommitMsgHook(unittest.TestCase):
+    """.githooks/commit-msg run in a repo that has no no_faces.py, as in a
+    worktree on a branch older than the script (core.hooksPath is shared
+    by every worktree). The hook must fall back to its own checkout's copy
+    rather than refuse every commit."""
+    HOOK = SCRIPTS.parent.parent / ".githooks" / "commit-msg"
+
+    def run_hook(self, text):
+        with tempfile.TemporaryDirectory() as tmp:
+            environment = {"PATH": os.environ["PATH"],
+                           "HOME": tmp,
+                           "GIT_CONFIG_GLOBAL": os.devnull,
+                           "GIT_CONFIG_NOSYSTEM": "1"}
+            subprocess.run(["git", "init", "-q", tmp], check=True,
+                           env=environment)
+            message = pathlib.Path(tmp) / "COMMIT_EDITMSG"
+            message.write_text(text, encoding="utf-8")
+            return subprocess.run(["bash", str(self.HOOK), str(message)],
+                                  cwd=tmp, env=environment,
+                                  capture_output=True, text=True)
+
+    def test_passes_a_clean_message_without_the_script_in_the_tree(self):
+        result = self.run_hook("fix: the thing\n\nbody\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_still_refuses_a_face_without_the_script_in_the_tree(self):
+        result = self.run_hook("fix: the thing (◕‿◕)\n")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("(◕‿◕)", result.stderr)
 
 
 class Check(unittest.TestCase):

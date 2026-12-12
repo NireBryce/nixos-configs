@@ -50,8 +50,18 @@ fi
 # Kaomoji and text faces belong in the chat transcript only (AGENTS.md,
 # Conventions). Refused rather than corrected: there is no safe rewrite of a
 # face. Plain python3, no nix, so this runs in a cloud container too.
+#
+# The checker comes from the tree being committed to when it has one, else
+# from the checkout this hook lives in. core.hooksPath is an absolute path
+# shared by every worktree, so a worktree on a branch cut before no_faces.py
+# existed runs this hook without the script; reading it from the worktree
+# alone refused every commit there.
 repo_root="$(git rev-parse --show-toplevel)"
-if ! python3 "${repo_root}/flake/scripts/no_faces.py" message "${msg_file}" >&2; then
+no_faces="${repo_root}/flake/scripts/no_faces.py"
+if [ ! -f "${no_faces}" ]; then
+    no_faces="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/flake/scripts/no_faces.py"
+fi
+if ! python3 "${no_faces}" message "${msg_file}" >&2; then
     echo "commit-msg: remove the face(s) above from the commit message" >&2
     exit 1
 fi

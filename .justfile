@@ -76,8 +76,8 @@ orphan-gate-test:
     # Every other test here uses canned graphs or a stub nix, so none could
     # tell "build" (passes under --no-build) from "eval" (fails). This runs
     # the real flake check on a copy of the tree with an orphan added (no
-    # control run: the test's header says why). ~5s; skips the nix half
-    # without nix; runs in preflight and CI.
+    # control run: the test's header says why). Skips the nix half without
+    # nix; runs in preflight and CI.
     python3 {{scripts}}/tests/test_orphan_gate.py
 
 # Generates a real unencrypted keypair and a passphrase-protected one in a
