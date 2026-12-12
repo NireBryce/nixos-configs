@@ -19,8 +19,8 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
+| [Open threads](open-threads.md) | `wiki/meta/open-threads.md` | 2026-12-12 |
 | [Architecture & module system](../config-structure/architecture.md) | `wiki/config-structure/architecture.md` | 2026-12-11 |
-| [Open threads](open-threads.md) | `wiki/meta/open-threads.md` | 2026-12-11 |
 | [Wiki style guide](styleguide.md) | `wiki/meta/styleguide.md` | 2026-12-11 |
 | [Temporary patches and hacks](../upkeep-and-admin/temporary-patches-and-hacks.md) | `wiki/upkeep-and-admin/temporary-patches-and-hacks.md` | 2026-12-10 |
 | [Wiki](../00-INDEX.md) | `wiki/00-INDEX.md` | 2026-12-07 |

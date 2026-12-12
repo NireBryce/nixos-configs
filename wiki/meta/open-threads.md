@@ -1,6 +1,6 @@
 # Open threads
 
-_Last modified: 2026-12-11_
+_Last modified: 2026-12-12_
 
 The repo's loose ends (todos left in code, upstream bugs found here,
 undecided design questions) are GitHub issues on this repo, not entries on
@@ -96,3 +96,5 @@ Notes that have no "done when", so an issue would only sit open:
   so a misbehaving program running as one of those users doesn't inherit
   all of `elly`'s authority. See
   [../config-structure/categories/elly.md](../config-structure/categories/elly.md#elly-as-the-experimental-user).
+  Its first step, renaming the account `elly` to `nire`, is tracked in #712;
+  the plan is `_loose-ends/nire-fleet/user-rename-elly-to-nire.md`.

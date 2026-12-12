@@ -1,6 +1,6 @@
 # Open threads, for agents
 
-_Last modified: 2026-12-11_
+_Last modified: 2026-12-12_
 
 Condensed from [open-threads.md](open-threads.md).
 
@@ -30,4 +30,5 @@ Not a tracker since 2026-10-01; this repo's GitHub issues are.
   [`../../flake/doc/notes-and-fixes.md`](<../../flake/doc/notes-and-fixes.md>)'s
   look-into list; self-hosted booking dropped 2026-08-24 (not in nixpkgs,
   no module, PHP); user split (`elly` -> `nire`, then per-purpose
-  accounts) planned, not started.
+  accounts) planned, not started. Its first step, the account rename, is
+  tracked: #712, plan `_loose-ends/nire-fleet/user-rename-elly-to-nire.md`.
