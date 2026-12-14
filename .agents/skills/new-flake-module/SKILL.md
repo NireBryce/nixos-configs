@@ -7,10 +7,11 @@ when_to_use: Adding, renaming or moving a .nix file under the flake modules tree
 # Writing a module in this repo
 
 **Needs:** bash-guards
+**Form:** heuristics
 
 ## Applies to
 
-Use this before adding, renaming or moving a `.nix` file under `flake/modules/`, changing which folders are categories, or debugging a module that does not seem to apply.
+Adding, renaming or moving a `.nix` file under `flake/modules/`, changing which folders are categories, or debugging a module that does not seem to apply. Read it before the change. The sections below are independent traps, not a sequence, so read the ones that match the task.
 
 `wiki/config-structure/module-files.md` explains why modules look the way they do. The dirs-as-categories input's `doc/convention.md` lists every rule and error. Every trap below has happened here.
 
