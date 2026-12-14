@@ -254,6 +254,10 @@ wiki-concepts *args:
 wiki-concepts-test:
     python3 wiki/meta/scripts/test_concepts.py
 
+# Fixture tests for the skill-form wiki-lint check (the `**Form:**` line in each SKILL.md); pure stdlib; in preflight and CI
+skill-form-test:
+    python3 flake/scripts/tests/test_skill_form.py
+
 # Spots a page turning into hand-maintained toil (a stale-prone claim nearby
 # things keep forcing edits to) before it becomes another categories/
 # 00-INDEX.md-Members-column situation (removed 2026-08-29). Pass args through,

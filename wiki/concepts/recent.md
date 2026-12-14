@@ -1,6 +1,6 @@
 # Recently introduced concepts
 
-_Last modified: 2026-12-07_
+_Last modified: 2026-12-14_
 
 Terms, conventions and mechanisms this repo introduced recently, newest
 first, so a reader who meets one without a definition can look it up. The
@@ -12,6 +12,19 @@ relevance pass: skill `wiki-concepts`.
 _Last swept for new concepts: 2026-12-05_
 
 ## Entries
+
+### Form line
+_Introduced: 2026-12-14 · Checked: 2026-12-14_
+
+A `**Form:** procedure` or `**Form:** heuristics` line under a skill's title,
+beside the Needs tag. `procedure` means the steps come in the same order every
+time, so a person can follow the skill by hand when an agent breaks;
+`heuristics` means the next step depends on what the last one found. The
+`skill-form` check fails a bad value and lists skills with no line as REVIEW
+findings; skill `boyscouting-skills` works through them.
+
+Where: `tools/docchecks/skill_form.py`, `.agents/skills/new-skill/SKILL.md`
+Anchor: `FORM_LINE`
 
 ### Text face
 _Introduced: 2026-12-07 · Checked: 2026-12-07_

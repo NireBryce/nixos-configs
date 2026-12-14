@@ -6,11 +6,14 @@ when_to_use: Creating a SKILL.md, or editing any skill's description or when_to_
 
 # Writing a new skill
 
+**Form:** procedure
+
 ## Applies to
 
-Use this skill when creating a new `.agents/skills/<name>/SKILL.md`, or when
-editing an existing skill's frontmatter `description` or `when_to_use`. Do not
-use it for body-only edits.
+Use this skill when creating a new `.agents/skills/<name>/SKILL.md`, when
+editing an existing skill's frontmatter `description` or `when_to_use`, or when
+choosing or changing a skill's `**Form:**` line. Do not use it for other
+body-only edits.
 
 ## The rule
 
@@ -82,6 +85,65 @@ also fails a skill that mentions one of the guarded commands without the tag
 paragraph avoids naming them so it does not trip the cue). To add a new tag,
 edit `needs-tags` in factcheck.toml and add a line here.
 
+## The `**Form:**` line
+
+Every skill carries one line under the H1 (beside `**Needs:**`) that says how
+to read it:
+
+```md
+# Landing work on experimental in nixos-configs
+
+**Needs:** bash-guards
+**Form:** procedure
+```
+
+- `procedure`: follow it top to bottom. The steps come in the same order every
+  time. A step may be fuzzy ("read the diff and decide whether the description
+  still matches"); what is fixed is which step comes next. A person doing the
+  skill by hand, because the agent broke, can follow it without deciding
+  anything about the order.
+- `heuristics`: the next step depends on what the previous one found, all the
+  way through (`investigate-bug`, `review`). The reader decides what to do
+  next. Write the reasons, not a sequence.
+
+Choose per skill, not per step: if the whole skill can be written as a
+procedure, write it as one. The agent writing the skill makes the choice. The
+user decided this on 2026-12-14.
+
+**Branches.** A skill that branches once, at the start, is still a procedure.
+Keep it in one file:
+
+1. A router table first. Each row tests something observable (a command's
+   output, whether a file exists, what `hostname` prints) and names the branch.
+   The agent picks the row itself; do not hand classification to a subagent,
+   since the lookup costs less than the handoff.
+2. Each branch is its own numbered runbook under its own heading.
+3. Preconditions and the final checks that every branch shares go in one place
+   outside the branches.
+
+If branches have different triggers, they are different skills. Do not add
+sidecar files next to `SKILL.md`. A skill that branches throughout the work,
+not once at the start, is `heuristics`.
+
+**Shape of a procedure skill**, after `## Applies to`:
+
+- a short "Why this exists" block (dated where there is a date): what broke and
+  what skipping each step costs;
+- "Before you start": the worktree, and anything the steps assume;
+- numbered steps. Give the command where there is one and plain words where
+  there is not. Add "expect ..." or "if it differs ..." where a step is likely
+  to go wrong; it is not required on every step;
+- a verification step that says which rung you reached (see AGENTS.md);
+- "If something fails": symptom, then the step to go back to.
+
+Convert an existing skill only when it is touched anyway, or through
+`boyscouting-skills`. A skill without the line still works.
+
+The `skill-form` check (`just wiki-lint`; `just skill-form-test` runs its
+tests) fails a value other than `procedure` or `heuristics`, a line after the
+first `## `, and a second line. A missing line is a REVIEW finding only, so
+skills not yet converted do not fail the run.
+
 ## Frontmatter this repo doesn't use
 
 Only `name`, `description`, and `when_to_use` are allowed (the skill-files
@@ -107,10 +169,12 @@ backtick.
    above it, when the skill needs one): triggers, explicit non-triggers
    (`ship`'s table is the pattern), example files, exceptions. Then decide on
    `when_to_use` (above): if the triggers include phrases the description does
-   not carry, lift the short ones into it.
-4. **Write the rest of the body** in whatever shape the task needs: `Why this
-   exists` (dated, where there is one), `Steps`/`Procedure`, task-specific
-   gotchas, `See also`. Cite real files and commands.
+   not carry, lift the short ones into it. Choose the `**Form:**` (above) and
+   put its line under the H1.
+4. **Write the rest of the body** in the shape the `**Form:**` calls for: for
+   `procedure`, the shape listed above; for `heuristics`, whatever the task
+   needs (`Why this exists`, the reasons for each judgment, task-specific
+   gotchas, `See also`). Cite real files and commands.
 5. **Re-read the description against the finished body.** Bodies grow while
    you write; correct the description so it neither undersells nor overclaims.
 6. **Compare it with sibling skills.** If it is noticeably longer or more
