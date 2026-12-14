@@ -4,7 +4,7 @@
 # https://github.com/NireBryce/dirs-as-categories/wiki
 {
     homeManager = { pkgs, ... }: {
-            # package summary: t3code: minimal web GUI for coding agents
+            # package summary: t3code -- minimal web GUI for coding agents
             home.packages = with pkgs; [
                 t3code
             ];

@@ -112,6 +112,19 @@ short-names *args:
 short-names-test:
     python3 {{scripts}}/tests/test_short_names.py
 
+# Every package in packages-config/ with its one-line description, name first:
+# just package-summaries [words...] [--tsv] [--check]. Words keep matching rows;
+# --tsv tab-separates; --check fails on a summary that breaks the standard
+# (wiki/config-structure/module-style-guide.md "# summary:"). --check is in preflight and CI
+package-summaries *args:
+    python3 {{scripts}}/package_summaries.py {{args}}
+
+# Fixture test for package_summaries.py: each way a summary can break the
+# standard, the output shapes, and the real tree. Pure stdlib; runs in
+# preflight and CI
+package-summaries-test:
+    python3 {{scripts}}/tests/test_package_summaries.py
+
 # Fails when a tracked file has a kaomoji or text face; `message <file>` checks
 # a commit message or PR body instead. Faces go in the chat transcript only
 # (AGENTS.md, Conventions). In preflight and CI, and in .githooks/commit-msg

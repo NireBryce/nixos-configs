@@ -4,7 +4,7 @@
 # https://github.com/NireBryce/dirs-as-categories/wiki
 {
     homeManager = { pkgs, ... }: {
-        # package summary: uv - python version-, venv-, and packaging-management tool
+        # package summary: uv -- Python version, virtualenv and package manager
         home.packages = with pkgs; [
           uv
         ];
