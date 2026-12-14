@@ -55,11 +55,11 @@ writing a skill (`new-skill`).
   `-for-agents.md`) adds blocks that should not exist (2026-09-11, about 20
   pages; see `wiki-history-sweep` traps).
 - A category page usually earns its sibling by its second real incident, not
-  at creation (`new-homelab-service` step 9). An empty "for later" sibling
+  at creation (`new-homelab-service` step 9 "docs"). An empty "for later" sibling
   makes the `siblings` check watch a page with no content.
 
 ## See also
 
 `wiki/meta/styleguide.md` (Content shape, Directory hierarchy, Two audiences
 per page) and `wiki/meta/styleguide-for-agents.md`; `wiki-sync`; `trim-docs`;
-`new-homelab-service` step 9.
+`new-homelab-service` step 9 "docs".

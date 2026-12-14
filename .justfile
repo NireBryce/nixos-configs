@@ -258,6 +258,10 @@ wiki-concepts-test:
 skill-form-test:
     python3 flake/scripts/tests/test_skill_form.py
 
+# Fixture tests for the skill-refs wiki-lint check (a "`skill` step N" citation must resolve to a numbered step); pure stdlib; in preflight and CI
+skill-refs-test:
+    python3 flake/scripts/tests/test_skill_refs.py
+
 # Spots a page turning into hand-maintained toil (a stale-prone claim nearby
 # things keep forcing edits to) before it becomes another categories/
 # 00-INDEX.md-Members-column situation (removed 2026-08-29). Pass args through,
