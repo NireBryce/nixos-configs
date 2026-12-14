@@ -1,6 +1,6 @@
 # `_loose-ends/`
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-14_
 
 `_loose-ends/` holds material that waits on a later action outside the normal
 build-and-ship flow: a filing only the user may make, a pattern to extract, a
@@ -43,6 +43,8 @@ and sibling rules, which do not apply to this folder.
 | `reports/` | A working document that asks the user for a review | `<topic>.md` | A `_Status:_` line with the date written, who wrote it and what is left | The user reviews | The review is done: trim it to the record worth keeping, or delete it |
 | `shelved/` | A module file removed from the config with intent to restore | A folder `shelved/<module-name>/` holding the files as they were at removal | `README.md` with the shelved date in the title, what it did, why it was removed, the rung it last reached, and numbered restore steps; a comment in each module that referenced it pointing here | The user decides | It is restored with `git mv`, or the user drops it |
 | `nire-fleet/` | Follow-ups that concern only the user's own fleet (its hosts, tailnet, accounts or checkouts), usually spanning PRs or hosts | `<short-name>.md` | `_Last modified: YYYY-MM-DD_`; an opening line saying when to delete it; "What it is"; "State as of YYYY-MM-DD"; a numbered "To do" whose last step is deleting the file; "Related" paths | Agents keep it current; the user runs steps an agent cannot | The last step runs and the file is deleted |
+
+| `hellen/` | Plans and follow-ups for moving this repo's generic skills into `NireBryce/hellen` | `<short-name>.md` | `_Last modified: YYYY-MM-DD_`; an opening line saying when to delete it; decisions already made; a numbered "To do" | Agents keep it current; the user confirms the plugin split | The last plugin has moved and the note is deleted |
 
 Files outside `flake/modules/` are not read by dirs-as-categories, so a `.nix`
 file in `shelved/` stays inert until moved back.

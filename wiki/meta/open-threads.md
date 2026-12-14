@@ -1,6 +1,6 @@
 # Open threads
 
-_Last modified: 2026-12-11_
+_Last modified: 2026-12-14_
 
 The repo's loose ends (todos left in code, upstream bugs found here,
 undecided design questions) are GitHub issues on this repo, not entries on
@@ -20,6 +20,7 @@ third-party write-ups.
 - [Where the threads are](#where-the-threads-are)
 - [Upstream write-ups are not filed upstream](#upstream-write-ups-are-not-filed-upstream)
 - [Polymorph](#polymorph)
+- [Hellen](#hellen)
 - [Not tracked, on purpose](#not-tracked-on-purpose)
 
 ## Where the threads are
@@ -76,6 +77,16 @@ ever been run against stubs. A live run spends the user's coding-plan usage,
 so it is the user's to start, after the cost prompt it prints. Until it has
 run once, treat the capture driver, and its OpenCode plugin template, as
 unverified. The Claude driver is blocked in the tool, with its reason.
+
+## Hellen
+
+[hellen](https://github.com/NireBryce/hellen) is to hold the generic skills
+developed here, as a Claude Code plugin marketplace, so they stop being
+copied by hand into other repos. As of 2026-12-14 it holds only a `LICENSE`.
+The plan, the decisions already made and the open design questions are in
+[`../../_loose-ends/hellen/shared-skills-plan.md`](<../../_loose-ends/hellen/shared-skills-plan.md>).
+Trackers: [nixos-configs#722](https://github.com/NireBryce/nixos-configs/issues/722)
+and [hellen#1](https://github.com/NireBryce/hellen/issues/1).
 
 ## Not tracked, on purpose
 
