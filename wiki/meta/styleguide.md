@@ -1,6 +1,6 @@
 # Wiki style guide
 
-_Last modified: 2026-12-11_
+_Last modified: 2026-12-14_
 
 A page lives in the directory that matches its reader: `config-structure/`
 for how the flake is built (with `config-structure/categories/` for one page per
@@ -266,6 +266,12 @@ Pages go in one of these places:
 - **Voice is plain and direct**: the instruction or fact first, then a
   one-sentence reason; no emphasis words, metaphors or narration of your own
   process. The full rule is `AGENTS.md` "Write plainly".
+- **A heading is for navigation, so the text under it must stand alone.**
+  Readers skim past the heading, so the first sentence under it states the
+  fact or instruction in full. A fragment that only finishes the heading
+  ("Planned, not final:" under "Plugins") fails; a bullet is fine. The user
+  raised this in the review of PR #717 as "load-bearing section headings",
+  and `AGENTS.md` "Write plainly" holds the rule.
 - **See-also sections point two ways**: sideways to sibling pages, and
   outward to the general form of a trap where one exists — a skill, most
   often (e.g. `shell-config` → the `home-manager-dotfiles` skill). The wiki
