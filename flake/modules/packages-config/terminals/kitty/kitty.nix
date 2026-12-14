@@ -19,7 +19,7 @@
 # the other split pair in this tree, did exactly that to .blerc.
 {
     homeManager = { pkgs, lib, ... }: {
-        # package summary: kitty -- GPU-based terminal emulator, installation only
+        # package summary: kitty -- GPU terminal, installation only. Adds kitty-img
         # kitty terminal emulator
         home.packages = with pkgs; [
             kitty-img
