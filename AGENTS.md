@@ -386,6 +386,13 @@ need to act on the text.
 - Say literally what you mean: no metaphors ("bitten", "footgun", "paper
   over"), no rhetorical questions, no "not X, but Y" framing where a direct
   statement works, and no triplets chosen for rhythm.
+- A heading is for navigation and the text under it is for clarity. Readers
+  skim and don't re-read the heading, so the text has to make sense without
+  its words: the heading is not the first half of a sentence. A bullet is
+  fine. Under "Before you start", write "do all work in a worktree", not "a
+  worktree". Under "Applies to", state the case itself ("a sweep of
+  `.agents/skills/` that is the whole task"), not "use this when asked to
+  sweep".
 - Don't narrate your own process ("I found", "we discovered"). State the
   result; for an incident, one dated line of facts.
 - Keep chat replies short and put long detail where it isn't re-read: the PR

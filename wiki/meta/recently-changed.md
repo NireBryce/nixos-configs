@@ -20,13 +20,13 @@ recently: [recently-created.md](recently-created.md).
 | Page | Path | Last modified |
 |---|---|---|
 | [56. Link a PR or issue as a markdown link with its full URL](../agent-lessons-learned/56-link-prs-as-full-urls.md) | `wiki/agent-lessons-learned/56-link-prs-as-full-urls.md` | 2026-12-14 |
+| [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-14 |
 | [blesh (bash line editor)](../config-structure/categories/shell-config/blesh.md) | `wiki/config-structure/categories/shell-config/blesh.md` | 2026-12-14 |
 | [Architecture & module system](../config-structure/architecture.md) | `wiki/config-structure/architecture.md` | 2026-12-11 |
 | [Open threads](open-threads.md) | `wiki/meta/open-threads.md` | 2026-12-11 |
 | [Wiki style guide](styleguide.md) | `wiki/meta/styleguide.md` | 2026-12-11 |
 | [Temporary patches and hacks](../upkeep-and-admin/temporary-patches-and-hacks.md) | `wiki/upkeep-and-admin/temporary-patches-and-hacks.md` | 2026-12-10 |
 | [Wiki](../00-INDEX.md) | `wiki/00-INDEX.md` | 2026-12-07 |
-| [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-07 |
 | [Module style guide](../config-structure/module-style-guide.md) | `wiki/config-structure/module-style-guide.md` | 2026-12-07 |
 | [Tenacity: SD card reader gets stuck, and the lock screen's YubiKey prompt](../experiments/tenacity-sd-reader-enumeration.md) | `wiki/experiments/tenacity-sd-reader-enumeration.md` | 2026-12-07 |
 | [Lessons learned](../agent-lessons-learned.md) | `wiki/agent-lessons-learned.md` | 2026-12-05 |
