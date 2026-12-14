@@ -93,7 +93,10 @@ One per module, never two. Module with a leading comment (between the header
 and `{`): that comment's first line is `# summary:`. Without one: a one-line
 `# summary:` first in the class body. Several classes: the leading comment.
 `package summary:` in `packages-config/` (what the package *is*), always in
-the body. `just add-module` writes the body form. Every summary stays one
+the body, in the shape `<name> -- <description>`: one-token name, at most two
+sentences, no final period, no URL (it goes on the next comment line).
+`just package-summaries` lists them, `--check` enforces the shape (preflight).
+`just add-module` writes the body form. Every summary stays one
 line and inside the comment width — a too-long one is tightened, not
 wrapped. Replaced `# # description = "..."`, 2026-10-26; 21 modules had
 both forms until then.
