@@ -129,12 +129,20 @@ not once at the start, is `heuristics`.
 
 - a short "Why this exists" block (dated where there is a date): what broke and
   what skipping each step costs;
-- "Before you start": the worktree, and anything the steps assume;
+- "Before you start": do the work in a worktree, and name anything else the
+  steps assume;
 - numbered steps. Give the command where there is one and plain words where
   there is not. Add "expect ..." or "if it differs ..." where a step is likely
   to go wrong; it is not required on every step;
 - a verification step that says which rung you reached (see AGENTS.md);
-- "If something fails": symptom, then the step to go back to.
+- "If something fails": each item gives the symptom and the step to go back
+  to.
+
+A heading is for navigation and the text under it is for clarity
+(`AGENTS.md`, "Write plainly"). Readers skim without re-reading the heading, so
+the text has to make sense without its words. A bullet is fine. "Before you
+start" over "do all work in a worktree" reads on its own; "Before you start"
+over "a worktree" does not.
 
 Convert an existing skill only when it is touched anyway, or through
 `boyscouting-skills`. A skill without the line still works.
