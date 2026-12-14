@@ -7,18 +7,25 @@ when_to_use: Adding a service that listens on a port and is reached from another
 # Adding a homelab service in this repo
 
 **Needs:** bash-guards
+**Form:** procedure
 
 ## Applies to
 
-Use when adding a service that listens on a port and is reached from another machine (Grafana, Forgejo, golink, Caddy; all on `nire-cube`). Use it before creating the category, because some decisions are hard to undo once a service has state.
+- A service that listens on a port and is reached from another machine (Grafana, Forgejo, golink, Caddy; all on `nire-cube`). Run this before creating the category, because some decisions are hard to undo once a service has state.
+- A service is a flake module, so `new-flake-module` still applies. This skill is the layer above it: category, port, reach, and what "working" means.
+- Neighboring tasks: `package-platform-support` (packages), `new-host-config` (hosts; VMs have no skill, see `wiki/config-structure/categories/virtualization.md`).
 
-A service is a flake module, so `new-flake-module` still applies. This skill is the layer above it: category, port, reach, and what "working" means. See also `package-platform-support` (packages) and `new-host-config` (hosts; VMs have no skill, see `wiki/config-structure/categories/virtualization.md`).
+## Why this exists
 
-Three of the five services broke on first switch for reasons that eval, build, and reading the artifact could not show: secret file owner (Grafana), missing `AF_NETLINK` (golink), unwanted proxy prefix (Forgejo). See §§36, 37, 40, 41. The checklist below records what those failures cost.
+Three of the five services broke on first switch for reasons that eval, build, and reading the artifact could not show: secret file owner (Grafana), missing `AF_NETLINK` (golink), unwanted proxy prefix (Forgejo). See §§36, 37, 40, 41. Each step records a decision that cost a switch when it was skipped.
 
-## The shape
+## Before you start
 
-One commit contains:
+- Do all work in a worktree (`use-a-worktree`).
+- Know the tool's name, whether it speaks HTTP, and whether it holds state.
+- Be able to ssh to `nire-cube.local`: the build in step 8 runs there.
+
+The commit will contain:
 
 - the category dir `flake/modules/homelab-config/homelab/<category>/` (a category because `<tool>/` holds the module);
 - the module `<category>/<tool>/<tool>.nix`;
@@ -26,18 +33,20 @@ One commit contains:
 - a Caddy route, if the service speaks HTTP;
 - docs (`wiki/config-structure/categories/<category>.md` and the indexes).
 
-## 1. Check nixpkgs for a module before writing a unit
+## Steps
+
+### 1. Check nixpkgs for an upstream module
 
 ```sh
 NP=$(nix eval --raw --impure --expr '(builtins.getFlake (toString ./flake)).inputs.nixpkgs.outPath')
 ls $NP/nixos/modules/services/*/ | grep -i <tool>
 ```
 
-Four of the five services set options on an upstream module. `golink` has none (`golink.nix` hand-writes its unit) and failed on a hardening option. A hand-written unit is likely to fail its first switch, so plan the runtime check.
+- Found one: set options on it. Four of the five services do.
+- Found none: you are hand-writing a unit. `golink` did (`golink.nix` hand-writes its unit) and failed on a hardening option, so plan the runtime check in step 8 as the real test.
+- A `systemd.user.services` unit declared from NixOS lands in `/etc/systemd/user` and starts in every user's manager, sddm's included, and the managers race for the port. Gate it with `unitConfig.ConditionUser` (§45).
 
-A `systemd.user.services` unit declared from NixOS lands in `/etc/systemd/user` and starts in **every** user's manager, sddm's included, and the managers race for the port. Gate it with `unitConfig.ConditionUser` (§45).
-
-## 2. Name the category after the function, never the tool
+### 2. Name the category after the function, never the tool
 
 A category and a module with the same name share one name. A repeated name now stops evaluation (dirs-as-categories refuses it), but it once merged silently, which is how `containers`/`podman.nix` happened.
 
@@ -50,7 +59,7 @@ A category and a module with the same name share one name. A repeated name now s
 
 Run `just modules` right after creating the directory; only it catches this.
 
-## 3. Pick a port from the actual registry
+### 3. Pick a port from the actual registry
 
 A port collision is a bind failure at start, not an eval error.
 
@@ -65,79 +74,81 @@ A port collision is a bind failure at start, not an eval error.
 | 9633 | smartctl-exporter | loopback |
 | 80, 443 | Caddy | all interfaces |
 
-Use the next free `300x` for user-facing services. Grep before trusting the table:
+- Take the next free `300x` for a user-facing service.
+- Grep before trusting the table:
 
-```sh
-grep -rnE '\b(30[0-9]{2}|80[0-9]{2}|9[0-9]{3})\b' flake/modules/general-config/ | grep -iE 'port'
-```
+  ```sh
+  grep -rnE '\b(30[0-9]{2}|80[0-9]{2}|9[0-9]{3})\b' flake/modules/general-config/ | grep -iE 'port'
+  ```
 
-Check a tool's default port before accepting it: glance defaulted to 8080 (cadvisor's) and homepage-dashboard to 8082 (both since removed).
+- Check the tool's default port before accepting it: glance defaulted to 8080 (cadvisor's) and homepage-dashboard to 8082 (both since removed).
 
-## 4. Bind loopback, add nothing to the firewall
+### 4. Bind loopback, add nothing to the firewall
 
-Bind `127.0.0.1` and reach the service through Caddy. Do not bind `0.0.0.0` and rely on `trustedInterfaces`, which is a firewall property, not a listener property (Grafana and Forgejo were first written that way). Add no `networking.firewall.allowedTCPPorts`: cube's only tailnet-facing ports are Caddy's 80/443.
+- Bind `127.0.0.1` and reach the service through Caddy. Do not bind `0.0.0.0` and rely on `trustedInterfaces`, which is a firewall property, not a listener property (Grafana and Forgejo were first written that way).
+- Add no `networking.firewall.allowedTCPPorts`: cube's only tailnet-facing ports are Caddy's 80/443.
+- Exception: golink embeds tsnet and joins the tailnet as its own device (`go`). It needs no port, firewall rule, Caddy route, or host `tailscaled`. A service like that skips steps 3 and 5.
 
-Exception: golink embeds tsnet and joins the tailnet as its own device (`go`). It needs no port, firewall rule, Caddy route, or host `tailscaled`.
+### 5. The prefix question: settle it before the first switch
 
-## 5. The prefix question — settle before the first switch
-
-MagicDNS gives one name per device, so HTTP services mount under a path prefix on `ts-cube.moose-micro.ts.net`. Apps differ on who strips the prefix (§41; getting it wrong cost a switch):
-
-- The app serves under a subpath (Grafana `serve_from_sub_path`): use Caddy `handle`, which keeps the prefix.
-- The app always serves at `/` (Forgejo, regardless of `ROOT_URL`): use Caddy `handle_path`, which strips the prefix. The base-URL setting only affects generated links.
-
-Test against the running service, not the docs:
+MagicDNS gives one name per device, so HTTP services mount under a path prefix on `ts-cube.moose-micro.ts.net`. Apps differ on who strips the prefix (§41; getting it wrong cost a switch). Test against the running service, not the docs:
 
 ```sh
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<port>/
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:<port>/<prefix>/
 ```
 
-Root 200 and prefix 404 means use `handle_path`. Caddyfile traps:
+- Both 200: the app serves under a subpath (Grafana `serve_from_sub_path`). Use Caddy `handle`, which keeps the prefix.
+- Root 200, prefix 404: the app always serves at `/` (Forgejo, regardless of `ROOT_URL`). Use Caddy `handle_path`, which strips the prefix. The base-URL setting only affects generated links.
 
-- `handle` takes **one** matcher token. `handle /a /a/*` is a parse error; use the named matcher `@a path /a /a/*`.
+Caddyfile traps:
+
+- `handle` takes one matcher token. `handle /a /a/*` is a parse error; use the named matcher `@a path /a /a/*`.
 - `handle_path` takes an inline path matcher only, so a bare `/a` needs its own `redir` to `/a/`.
 
 A service mounted at `/` avoids all of this. To give a service its own `svc:` hostname instead of a prefix, see `new-tailscale-service`.
 
-## 6. Does the upstream module handle its own secrets?
+### 6. Check whether the upstream module handles its own secrets
 
-`services.forgejo` generates its own on first activation. `services.grafana` does not (nixpkgs removed `secretKeyFile`), and the hand-created file was unreadable twice. If a secret must exist on disk, use a oneshot unit ordered before the service. It creates the file only when missing and reasserts owner and mode on every activation; `grafana-secret-key-setup.service` in `grafana.nix` is the example.
+- `services.forgejo` generates its own on first activation. Nothing to do.
+- `services.grafana` does not (nixpkgs removed `secretKeyFile`), and the hand-created file was unreadable twice. If a secret must exist on disk, use a oneshot unit ordered before the service. It creates the file only when missing and reasserts owner and mode on every activation; `grafana-secret-key-setup.service` in `grafana.nix` is the example.
+- Never regenerate an existing secret: overwriting Grafana's `secret_key` breaks decryption of its whole database.
+- A `warnings` entry naming a manual command is not a fix (it regressed before).
 
-Never regenerate an existing secret: overwriting Grafana's `secret_key` breaks decryption of its whole database. A `warnings` entry naming a manual command is not a fix (it regressed before).
+### 7. Decide persistence
 
-## 7. Persistence
+- `nire-cube` has a plain persistent root, so `/var/lib/<service>` survives and no module has a `*-persist.nix`.
+- If a `/root`-wiping host (durandal, tenacity) imports a service module, add a persistence entry first, modeled on `tailscale-persist.nix` and filed next to the module (not under `general-config/impermanence/`; see `WARN-impermanence.nix`).
+- State in the module header which case applies.
 
-`nire-cube` has a plain persistent root, so `/var/lib/<service>` survives and no module has a `*-persist.nix`. If a `/root`-wiping host (durandal, tenacity) imports a service module, add a persistence entry **first**, modeled on `tailscale-persist.nix` and filed next to the module (not under `general-config/impermanence/`; see `WARN-impermanence.nix`). Each module header states which case applies; keep that.
+### 8. Verify, in the order that finds things
 
-## 8. Verify, in the order that finds things
-
-Skipping rungs is fine; claiming one you did not run is not.
+Skipping a rung is fine; claiming one you did not run is not.
 
 1. `git add` first. Flakes ignore untracked modules.
-2. `just modules` (orphans, meaning a module nothing reaches; untracked files; drift) and `just check`. A repeated name fails evaluation itself.
-3. `nix eval` the toplevel drvPath of the target host *and the others*. A cube-only change must leave durandal, tenacity and lysithea byte-identical.
+2. Run `just modules` (orphans, meaning a module nothing reaches; untracked files; drift) and `just check`. A repeated name fails evaluation itself.
+3. `nix eval` the toplevel drvPath of the target host and of the others. Expect durandal, tenacity and lysithea byte-identical after a cube-only change.
 4. Caddy: run `caddy adapt` on the generated Caddyfile. On darwin, build the file from the evaluated config. This caught the `handle` parse error once.
-5. **Build on the target host.** Darwin cannot build `x86_64-linux` and there is no remote builder:
+5. Build on the target host. Darwin cannot build `x86_64-linux` and there is no remote builder:
+
    ```sh
    rsync -a --exclude .git ./ nire-cube.local:~/nixos-test/
    ssh -n nire-cube.local 'cd ~/nixos-test && just build'
    ```
-   Use `nire-cube.local`, not `ts-cube` (not in `known_hosts`), and `-n` so nothing eats ssh's stdin.
 
-   Eval, build and reading the artifact all miss state a daemon holds: a secret file's owner set outside Nix, libvirt's defined-vs-started network. Only the switch shows it, through `systemctl status` and `journalctl -u` right after (§37).
-6. **Read the built artifact.** Check drop-ins at `$toplevel/etc/systemd/system/<unit>.service.d/overrides.conf`. nixpkgs ships some units via `systemd.packages`, so grepping the `.service` file alone finds nothing and looks as if the setting did not land.
-7. **Hand the switch to the user.** Sudo on cube needs a password. After the build, give them `just switch`.
-8. **Check from another tailnet host:**
+   Use `nire-cube.local`, not `ts-cube` (not in `known_hosts`), and `-n` so nothing eats ssh's stdin. Eval, build and reading the artifact all miss state a daemon holds: a secret file's owner set outside Nix, libvirt's defined-vs-started network. Only the switch shows it, through `systemctl status` and `journalctl -u` right after (§37).
+6. Read the built artifact. Check drop-ins at `$toplevel/etc/systemd/system/<unit>.service.d/overrides.conf`. nixpkgs ships some units via `systemd.packages`, so grepping the `.service` file alone finds nothing and looks as if the setting did not land.
+7. Hand the switch to the user: sudo on cube needs a password. After the build, give them `just switch`.
+8. Check from another tailnet host:
    - `curl` the real URL (`%{ssl_verify_result}` is 0 behind TLS).
    - `systemctl show <unit> -p ActiveState,NRestarts` should show `NRestarts=0`; a crash-looping unit reports `active` between restarts.
-   - `systemctl list-units --state=failed`.
+   - `systemctl list-units --state=failed` should list nothing new.
    - `ss -ltn` for the binding. When two components can claim one port, `ss -ltnp` names the holder; "enabled" does not (§46).
-9. **Check what the service renders, not the status code.** glance served widgets from `/api/pages/<page>/content/`, so a 200 on `/` proved nothing. homepage is client-side, so check the rendered page and widgets in a browser. Forgejo can proxy correctly and still emit 404 links. See §40: a failed unit does not mean the managed thing is down, and the reverse.
+9. Check what the service renders, not the status code. glance served widgets from `/api/pages/<page>/content/`, so a 200 on `/` proved nothing. homepage is client-side, so check the rendered page and widgets in a browser. Forgejo can proxy correctly and still emit 404 links. See §40: a failed unit does not mean the managed thing is down, and the reverse.
 
-The best end state, worth stating in the commit: the shipped tree evaluates to a **byte-identical `outPath`** to what is running.
+The best end state, worth stating in the commit: the shipped tree evaluates to a byte-identical `outPath` to what is running.
 
-## 9. Docs, in the same change
+### 9. Update the docs in the same change
 
 Run `wiki-sync`. For a new service:
 
@@ -147,13 +158,19 @@ Run `wiki-sync`. For a new service:
 - add the URL in `wiki/homelab/00-INDEX.md`;
 - leave `AGENTS.md` alone unless the homelab umbrella note changes; it has no per-category list.
 
-A changed reach makes the service's page and module header stale too.
+A changed reach makes the service's page and module header stale too. Long pages touched here have a `-for-agents.md` sibling, the half an agent loads (`wiki/meta/styleguide.md` "Two audiences per page"). `wiki-sync` step 5 covers it, and `just wiki-lint` fails a date bump without it. A new category page needs a sibling only past 1,000 words.
 
-Long pages touched here have a `-for-agents.md` sibling, the half an agent loads (`wiki/meta/styleguide.md` "Two audiences per page"). `wiki-sync` step 5 covers it, and `just wiki-lint` fails a date bump without it. A new category page needs a sibling only past 1,000 words.
+### 10. Ship
 
-## 10. Ship
+Run the `ship` skill.
 
-Use the `ship` skill.
+## If something fails
+
+- The service fails to bind at start: a port collision, step 3.
+- A prefix path returns 404 through Caddy: `handle` versus `handle_path` is wrong, step 5.
+- The unit starts, then exits on a permission error for a secret: step 6.
+- Service data is gone after a reboot on durandal or tenacity: step 7.
+- The unit shows `active` but keeps restarting: read `NRestarts`, step 8.
 
 ## See also
 
