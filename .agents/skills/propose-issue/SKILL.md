@@ -83,7 +83,7 @@ costs nothing.
 
    End the body with `🤖 Co-written by an LLM agent`,
    not the PR flow's Claude Code badge (an agent cannot verify its model; same
-   reason as the agent-name-only commit trailer). Report the issue URL.
+   reason as the agent-name-only commit trailer). Report the issue as a markdown link with its full `https://github.com/<owner>/<repo>/issues/<n>` URL, not `#<n>` (§56).
 5. **On no:** do not file, say so, and still leave whatever comment or
    `agent-lessons-learned.md` entry the bug warrants.
 

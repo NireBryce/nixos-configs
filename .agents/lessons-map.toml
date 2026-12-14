@@ -174,6 +174,13 @@ lessons = [50]
 remind  = "ble.sh/carapace/cod completion code: a check with ble.sh's functions stubbed passed three bugs here that a real Tab press found -- run `just completion-live-test` (or terminal-puppeteer) before saying it works."
 
 [[topic]]
+id      = "link-prs"
+paths   = [".agents/skills/ship/**", ".agents/skills/propose-issue/**"]
+skill   = "ship"
+lessons = [56]
+remind  = "Report a PR or issue as a markdown link with its full https URL, [PR 714](https://github.com/<owner>/<repo>/pull/714): `#714`, owner/repo#714 and a guessed vscode:// URI did not open in the user's editor (§56)."
+
+[[topic]]
 id      = "delete-by-name"
 paths   = [".agents/scripts/ship.py", ".agents/scripts/worktree.py", ".agents/skills/ship/**"]
 skill   = "ship"

@@ -87,6 +87,8 @@ just agent pr <body-file> [--title T]   # --edit <n> replaces an open PR's body
 
 The script pushes with `-u` when the branch has no `origin/<branch>` upstream (a branch cut from `origin/experimental` tracks the trunk, so a bare push fails), then runs `gh pr create --base experimental --body-file`. The title defaults to the only commit's subject; several commits need `--title`. It refuses on `experimental`/`main`, and refuses a body missing the disclosure line at the top (below) or containing a kaomoji or text face (`AGENTS.md`, Conventions). The body goes in a file because backticks in an inline `--body` are executed, as in a commit message.
 
+When you report the PR, write it as a markdown link with the full URL the script printed, `[PR 714](https://github.com/<owner>/<repo>/pull/714)`. A bare `#714`, `<owner>/<repo>#714` and a hand-built `vscode://` URI do not open in the user's editor; the `https` link does (§56).
+
 The PR body covers what changed, why, what was verified, and what was left alone, under `.github/PULL_REQUEST_TEMPLATE.md`'s headings. At the end of the body, below the "Choices I made that the user didn't ask for" list if there is one (that is the heading in a PR body; a chat report says "you"; AGENTS.md, "Before calling it done"), add a "Related documents, concepts and research" section for anything relevant you already ran into; don't search for it or summarize it (AGENTS.md, "Before calling it done"). For a security-relevant change, the PR body and commit messages state what is now enforced, never what got past the old version or what it could reach; that goes to `elly/infra-notes` (AGENTS.md, Working in this repo).
 
 End the body with `## Risk and impact`: a risk and an impact out of 10, one line of reason each, on the scale in `wiki/llm-aided-dev/risk-and-impact.md`. A promotion PR to `main` rates the promotion as a whole: the riskiest promoted change sets the risk, and the blurb names it.
@@ -137,7 +139,7 @@ Any failure stops it and prints what is left; a failed merge deletes nothing. Ra
 
 **Merged outside this flow** (web UI, another session): the branch stays. `just branches` classifies local branches by patch-id, which catches rebased merges; `git branch --merged` does not, because rebasing gives new SHAs (11 stale branches accumulated by 2026-09-11, hiding 3 unmerged). `just branches prune` deletes only landed branches and asks first. Agent sessions have no terminal for the prompt, so pass `--yes`; without it, prune prints the verdict, deletes nothing and exits 2. Check it at session start, like `git worktree list`.
 
-Report the merge commit and the branch's fate, including anything `ship-land` left for you. Never report a commit range as if pushed to `experimental`. After a land that ran outside `ship-land`, still run `just close-fixed <n>`: it re-checks every issue the PR claims to fix and closes the ones still OPEN, with a comment saying it was a hand close.
+Link the PR as in step 1 (§56) when you report it. Report the merge commit and the branch's fate, including anything `ship-land` left for you. Never report a commit range as if pushed to `experimental`. After a land that ran outside `ship-land`, still run `just close-fixed <n>`: it re-checks every issue the PR claims to fix and closes the ones still OPEN, with a comment saying it was a hand close.
 
 ## Other flows
 
