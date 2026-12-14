@@ -20,6 +20,7 @@ recently: [recently-created.md](recently-created.md).
 | Page | Path | Last modified |
 |---|---|---|
 | [56. Link a PR or issue as a markdown link with its full URL](../agent-lessons-learned/56-link-prs-as-full-urls.md) | `wiki/agent-lessons-learned/56-link-prs-as-full-urls.md` | 2026-12-14 |
+| [blesh (bash line editor)](../config-structure/categories/shell-config/blesh.md) | `wiki/config-structure/categories/shell-config/blesh.md` | 2026-12-14 |
 | [Architecture & module system](../config-structure/architecture.md) | `wiki/config-structure/architecture.md` | 2026-12-11 |
 | [Open threads](open-threads.md) | `wiki/meta/open-threads.md` | 2026-12-11 |
 | [Wiki style guide](styleguide.md) | `wiki/meta/styleguide.md` | 2026-12-11 |
@@ -33,7 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [Concepts glossary](../concepts/glossary.md) | `wiki/concepts/glossary.md` | 2026-12-05 |
 | [Auto-suspend hang on nire-durandal](../experiments/durandal-auto-suspend-hang.md) | `wiki/experiments/durandal-auto-suspend-hang.md` | 2026-12-03 |
 | [`desktop-env` — `general-config/desktop-env/`](../config-structure/categories/desktop-env.md) | `wiki/config-structure/categories/desktop-env.md` | 2026-11-28 |
-| [plasma-manager](../config-structure/plasma-manager.md) | `wiki/config-structure/plasma-manager.md` | 2026-11-28 |
 
 <!-- /generated -->
 
