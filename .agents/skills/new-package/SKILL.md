@@ -40,13 +40,13 @@ Write the module by hand and follow a sibling file:
 
 `just add-module homeManager <path> "<description>"` writes the file with a `# summary:` line; in `packages-config/`, rename it to `# package summary:`. The `package summary:` line is required (`just wiki-lint`'s `summaries` check fails without it). Say what the package *is*, not just its name or a URL, so a reader browsing the module does not need to open nixpkgs.
 
-Put the file at `packages-config/<category>/<tool>/<tool>.nix`. Some categories are flatter (`nix-utils/nvd/nvd.nix`, `terminals/kitty/kitty.nix`, `development/tools/ai-tools/herdr.nix`), so skim the target category first.
+Put the file at `packages-config/<category>/<tool>/<tool>.nix`. Some categories are flatter (`nix-utils/nvd/nvd.nix`, `terminals/kitty/kitty.nix`, `development/tools/ai-tools/zcode.nix`), so skim the target category first.
 
 Wiring is automatic **once the category is already included**. The file is a member of the category above its folder (`wiki/config-structure/module-files.md`), and `users-config/elly-home-manager.nix` imports the coarse categories (`development`, `editors`, `gui-other`, `linux-utils`, `nix-utils`, `shell-apps`, `terminals`, plus non-package ones). A new category not listed there contributes nothing, so check that file.
 
 ## Category: by function, not tool family
 
-The category is how the module is found later. `cmux` is a terminal whose description leans on "first-class support for AI coding agents"; it went in `development/tools/ai-tools/` beside `herdr.nix`, not in `terminals/` beside `kitty.nix`. If the category is not obvious, say why in the module comment, as `kitty.nix` and `obsidian.nix` do.
+The category is how the module is found later. `cmux` is a terminal whose description leans on "first-class support for AI coding agents"; it went in `development/tools/ai-tools/` beside `zcode.nix`, not in `terminals/` beside `kitty.nix`. If the category is not obvious, say why in the module comment, as `kitty.nix` and `obsidian.nix` do.
 
 ## The two platform questions
 
