@@ -223,8 +223,9 @@ Ruled out: impermanence deleting ble.sh's cache. `/home` is its own btrfs
 subvolume, and `~/.cache/blesh/0.4` still holds files from 2024.
 
 Hypotheses, none confirmed: a cold disk cache on the first shell after a boot;
-ble.sh building a fresh `~/.cache/blesh/<version>+<commit>/` after a version
-bump; the deferred `ble-import -d` loads landing while typing; konsole
+ble.sh building a fresh cache directory after a version bump (the directory
+is named after `_ble_init_version` in the installed `ble.sh`, which includes
+the commit, so each bump gets its own); the deferred `ble-import -d` loads landing while typing; konsole
 answering ble.sh's startup width probes slowly. What to capture next time it
 happens is in the issue. The pty timing needed a throwaway script because
 [terminal-puppeteer](https://github.com/NireBryce/terminal-puppeteer) reports
