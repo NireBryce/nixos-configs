@@ -1,6 +1,6 @@
 # Open threads, for agents
 
-_Last modified: 2026-12-11_
+_Last modified: 2026-12-14_
 
 Condensed from [open-threads.md](open-threads.md).
 
@@ -25,6 +25,10 @@ Not a tracker since 2026-10-01; this repo's GitHub issues are.
   `gh issue list --repo NireBryce/polymorph`. `polymorph capture --harness
   opencode` has only run against stubs; a live run spends the user's plan
   usage, so the user starts it. Its Claude driver is blocked in the tool.
+- Hellen (`NireBryce/hellen`, public) is to hold the generic skills as a
+  plugin marketplace; only a `LICENSE` as of 2026-12-14. Plan:
+  [`../../_loose-ends/hellen/shared-skills-plan.md`](<../../_loose-ends/hellen/shared-skills-plan.md>);
+  trackers nixos-configs#722, hellen#1.
 - Not tracked on purpose (no done-condition):
   [`../../flake/scripts/script-wishlist.md`](<../../flake/scripts/script-wishlist.md>),
   [`../../flake/doc/notes-and-fixes.md`](<../../flake/doc/notes-and-fixes.md>)'s
