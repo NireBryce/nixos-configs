@@ -405,6 +405,11 @@ need to act on the text.
   alone leave ambiguous: tone, and anything else of that kind, such as how
   sure you are, whether something is a joke, or whether a finding worries
   you. These are examples; the list is open.
+- Never put a backtick character in a kaomoji: an unpaired one opens an
+  inline code span and breaks the markdown of the rest of the reply. Pick a
+  different face that has none, or swap the backtick for `'`. Don't use `´`
+  as the swap: it changes what the face means. Backslash-escaping is not a
+  fix: the terminal renderer may print the backslash.
 - Use emoji anywhere else you like, as long as the sentence still reads with
   them deleted. A check mark before "builds" is fine; a check mark as the
   whole answer is not.
