@@ -139,7 +139,7 @@ Any failure stops it and prints what is left; a failed merge deletes nothing. Ra
 
 **Merged outside this flow** (web UI, another session): the branch stays. `just branches` classifies local branches by patch-id, which catches rebased merges; `git branch --merged` does not, because rebasing gives new SHAs (11 stale branches accumulated by 2026-09-11, hiding 3 unmerged). `just branches prune` deletes only landed branches and asks first. Agent sessions have no terminal for the prompt, so pass `--yes`; without it, prune prints the verdict, deletes nothing and exits 2. Check it at session start, like `git worktree list`.
 
-Link the PR as in step 1 (§56) when you report it. Report the merge commit and the branch's fate, including anything `ship-land` left for you. Never report a commit range as if pushed to `experimental`. After a land that ran outside `ship-land`, still run `just close-fixed <n>`: it re-checks every issue the PR claims to fix and closes the ones still OPEN, with a comment saying it was a hand close.
+Link the PR as in step 1 (§56) when you report it. Report the merge commit and the branch's fate, including anything `ship-land` left for you. Never report a commit range as if pushed to `experimental`. After a land that ran outside `ship-land`, still run `just close-fixed <n>`: it re-checks every issue the PR claims to fix and closes the ones still OPEN, with a comment saying it was a hand close. If the PR added a file under `_loose-ends/reports/` and the task is done, delete the file in your next change (skill `task-report`).
 
 ## Other flows
 
@@ -147,4 +147,4 @@ Promotion to `main`, branch rulesets, one-tree-two-PRs traps, named-branch excep
 
 A merge conflict in `.claude/settings.local.json` is the user's local allowlist, not shipped config. Take the simplest resolution and move on (§42).
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_

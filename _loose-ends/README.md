@@ -1,6 +1,6 @@
 # `_loose-ends/`
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_
 
 `_loose-ends/` holds material that waits on a later action outside the normal
 build-and-ship flow: a filing only the user may make, a pattern to extract, a
@@ -40,7 +40,7 @@ and sibling rules, which do not apply to this folder.
 | --- | --- | --- | --- | --- | --- |
 | `bugs-pending-submission/` | A paste-ready bug report against another project | `YYYY-MM-DD-bugreport-<slug>.md` | Title naming the project; a "Written YYYY-MM-DD against `<rev>`" line; the target tracker URL; the "Not filed" banner; the report under "Describe the bug"; a closing "Local notes — remove before filing" section; a tracking `upstream` issue here | Agents write it; only the user files it, report by report | The user files it or upstream fixes it. Delete the file and fix the backticked paths that cite it in `wiki/` in the same change |
 | `extraction-candidates/agent-orchestration/`, `extraction-candidates/nix/` | A mechanism here that would work in another repo | `<short-name>.md`, named for the mechanism | The fields in skill `extract-agent-tooling`, "File shape", including **Recorded:** | Skills `extract-agent-tooling`, `extract-nix-tooling` and their `-all` sweeps; nothing is copied out unless the user asks | The candidate is extracted or fails the generality test |
-| `reports/` | A working document that asks the user for a review | `<topic>.md` | A `_Status:_` line with the date written, who wrote it and what is left | The user reviews | The review is done: trim it to the record worth keeping, or delete it |
+| `reports/` | A working document for a task in flight: the evidence behind a PR, or a review the user is asked to do (skill `task-report`) | `YYYY-MM-DD-<topic>.md` | A `_Status:_` line with the date written, who wrote it, what is left and when to delete it | The agent that wrote it; the user reviews | The task is done, meaning its last PR has merged: delete the file in the next change, since git history keeps it. A review the user was asked for ends it earlier |
 | `shelved/` | A module file removed from the config with intent to restore | A folder `shelved/<module-name>/` holding the files as they were at removal | `README.md` with the shelved date in the title, what it did, why it was removed, the rung it last reached, and numbered restore steps; a comment in each module that referenced it pointing here | The user decides | It is restored with `git mv`, or the user drops it |
 | `nire-fleet/` | Follow-ups that concern only the user's own fleet (its hosts, tailnet, accounts or checkouts), usually spanning PRs or hosts | `<short-name>.md` | `_Last modified: YYYY-MM-DD_`; an opening line saying when to delete it; "What it is"; "State as of YYYY-MM-DD"; a numbered "To do" whose last step is deleting the file; "Related" paths | Agents keep it current; the user runs steps an agent cannot | The last step runs and the file is deleted |
 
