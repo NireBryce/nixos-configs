@@ -6,6 +6,8 @@ when_to_use: A comment block runs past the column, a comment insert broke an exi
 
 # Re-flowing comment blocks
 
+**Form:** procedure
+
 ## Applies to
 
 - A comment line or block runs past the wrap the surrounding block uses, in
@@ -25,7 +27,12 @@ four-space-indented comment wraps at 84. The full statement, the exempt
 shapes and the reasons are in wiki/config-structure/module-style-guide.md,
 "Comment width".
 
-## Procedure
+## Before you start
+
+- Do all the work in a worktree (`use-a-worktree`).
+- Read "The rule" above for the width.
+
+## Steps
 
 1. `just comment-wrap` reports every over-limit block with a class tag and
    exits 1 if there are any. No output means done.
@@ -43,7 +50,16 @@ shapes and the reasons are in wiki/config-structure/module-style-guide.md,
    - `[bullet]`: wrap by hand with a hanging indent under the `- `.
 5. Re-run `just comment-wrap` (exit 0 = done). Then check that the change is
    comment-only: comment-only edits do not change evaluation, and a `git
-   diff` scan confirms every changed line starts with `#`.
+   diff` scan confirms every changed line starts with `#`. Report the rung as
+   "report clean, diff comment-only".
+
+## If something fails
+
+- The report still lists a block after `--fix`: it falls in a class from step
+  4. Fix it by hand and rerun step 5.
+- The diff shows a line that does not start with `#`: the fixer or a hand edit
+  touched code or a string. Revert that hunk; the tool never wraps those (see
+  the exemptions below).
 
 ## Why the exemptions are what they are
 
@@ -56,4 +72,4 @@ shapes and the reasons are in wiki/config-structure/module-style-guide.md,
 The tool never wraps these. If one is too wide, tighten or restructure it by
 hand, or leave it.
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-15_
