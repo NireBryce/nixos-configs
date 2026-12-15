@@ -30,6 +30,11 @@ paths:
   user when you propose the script.
 - A new checker is tested against a case it should catch, in the same
   commit (§1 in `wiki/agent-lessons-learned.md`).
+- **A new checker is also run on the real repo before it is wired into lint,
+  and what it flags is counted** (§57). A handful of real findings: fix them
+  and make the check a hard failure. A few dozen: a REVIEW finding or a ranked
+  report. Most of the tree: its model is wrong (§23), so change what it
+  counts. Put the count in the PR body.
 - **A test that commits in a temp repo ignores the user's git config**:
   point `GIT_CONFIG_GLOBAL` at `os.devnull` with `GIT_CONFIG_NOSYSTEM=1`
   in the env its git calls get, or pass `-c commit.gpgsign=false`. The

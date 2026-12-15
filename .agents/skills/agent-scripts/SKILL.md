@@ -61,6 +61,10 @@ Each section gets its own verdict:
   while its SEQUENCES row keeps growing, is not being found. Name it where
   agents look (the SessionStart hook lists the helper names).
 
+Read these sections before proposing a helper (§58). A sequence that already
+has a recipe but no JUST count means the docs teach the raw command: fix the
+doc that teaches it and build nothing. A step nobody repeats gets no script.
+
 ## Worked examples (2026-09-29)
 
 - `show`: the BATCH READS habit as one reader over N specs.
@@ -162,4 +166,4 @@ vocabulary. Commands whose quoting shlex cannot follow (escaped or nested
 quotes) are dropped whole, about 4% at 2026-09-29; before that, prose in
 `gh ... --body "..."` leaked as commands.
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_
