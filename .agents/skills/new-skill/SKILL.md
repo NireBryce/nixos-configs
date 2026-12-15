@@ -271,9 +271,13 @@ says changes how the summary is written.
 
 1. **Pick a name**: kebab-case, matching the directory exactly
    (`.agents/skills/<name>/SKILL.md`). Use one `SKILL.md` per directory.
-   Discovery is automatic (`wiki-sync` appeared in the live listing the turn
-   after its directory was created). The one table that follows the skills is
-   generated: step 8 regenerates it.
+   Discovery is automatic but not immediate. `wiki-sync` appeared in the live
+   listing the turn after its directory was created. `boyscouting-skills`,
+   merged from another branch, was `Unknown skill` to the `Skill` tool in the
+   session that merged it, and appeared in the listing only after a later
+   update (2026-12-15). A checkout that has not pulled the file has no such
+   skill. The one table that follows the skills is generated: step 8
+   regenerates it.
 2. **Draft the description first, alone.** Write one sentence. Test it:
    cover the body and ask whether a session deciding to load this skill would
    understand what it is for. A second clause belongs in `## Applies to`.
