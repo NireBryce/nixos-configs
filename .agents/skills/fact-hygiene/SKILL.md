@@ -6,7 +6,7 @@ when_to_use: Writing a claim about live state or an external system, a status as
 
 # Writing facts, dated status, and cross-references without them rotting silently
 
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

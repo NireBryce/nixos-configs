@@ -6,7 +6,7 @@ when_to_use: Editing zsh, bash or starship rc content, home.file or home.session
 
 # Editing Home Manager shell/dotfile modules
 
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

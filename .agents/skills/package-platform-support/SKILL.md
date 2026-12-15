@@ -6,7 +6,7 @@ when_to_use: Before adding a package module, adding an isDarwin or platform guar
 
 # Adding or platform-gating a package
 
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

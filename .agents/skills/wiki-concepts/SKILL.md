@@ -7,7 +7,7 @@ when_to_use: A change introduces a new term, convention or mechanism, wiki-lint 
 # Keeping the wiki's concept pages current
 
 **Needs:** bash-guards
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

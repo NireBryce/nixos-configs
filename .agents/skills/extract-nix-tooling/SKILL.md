@@ -7,7 +7,7 @@ when_to_use: Writing or changing a module, flake script, or Nix-related skill or
 # Recording general Nix candidates, as you go
 
 **Needs:** bash-guards
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

@@ -6,7 +6,7 @@ when_to_use: Asked what Nix patterns here are reusable, or to refresh the Nix ex
 
 # Sweeping for general Nix candidates
 
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

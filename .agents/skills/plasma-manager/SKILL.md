@@ -7,7 +7,7 @@ when_to_use: Editing plasma-tenacity.nix, undoing a Plasma setting declared in N
 # Changing plasma-manager declarations
 
 **Needs:** bash-guards
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

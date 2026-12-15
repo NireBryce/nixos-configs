@@ -6,7 +6,7 @@ when_to_use: Asked to explain code like a talk, make comments clearer for newcom
 
 # Explaining tricky code so a user or contributor can follow it
 
-**Form:** heuristics
+**Form:** reference
 
 Technique: write the comments like a conference talk to a mixed-skill
 audience. Start from the problem, build up, add diagrams, and explain what the
