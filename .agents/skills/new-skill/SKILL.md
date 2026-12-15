@@ -117,10 +117,18 @@ to read it:
 - `heuristics`: the next step depends on what the previous one found, all the
   way through (`investigate-bug`, `review`). The reader decides what to do
   next. Write the reasons, not a sequence.
+- `reference`: independent sections, looked up by trigger (`use-a-worktree`,
+  `fact-hygiene`). There is no order and no chain of decisions: the reader
+  finds the section for their case and ignores the rest. Rules, tables, traps
+  and commands belong here. A numbered sequence that runs in a fixed order
+  makes the skill a `procedure`, and sections that each depend on the last
+  one's finding make it `heuristics`.
 
 Choose per skill, not per step: if the whole skill can be written as a
 procedure, write it as one. The agent writing the skill makes the choice. The
-user decided this on 2026-12-14.
+user decided on `procedure` and `heuristics` on 2026-12-14 and added
+`reference` on 2026-12-15, because lookup skills were being tagged
+`heuristics` although no judgment chain runs through them.
 
 **Branches.** A skill that branches once, at the start, is still a procedure.
 Keep it in one file:
@@ -184,7 +192,7 @@ Convert an existing skill only when it is touched anyway, or through
 `boyscouting-skills`. A skill without the line still works.
 
 The `skill-form` check (`just wiki-lint`; `just skill-form-test` runs its
-tests) fails a value other than `procedure` or `heuristics`, a line after the
+tests) fails a value other than `procedure`, `heuristics` or `reference`, a line after the
 first `## `, and a second line. A missing line is a REVIEW finding only, so
 skills not yet converted do not fail the run.
 
@@ -305,7 +313,8 @@ says changes how the summary is written.
 4. **Write the rest of the body** in the shape the `**Form:**` calls for: for
    `procedure`, the shape listed above; for `heuristics`, whatever the task
    needs (`Why this exists`, the reasons for each judgment, task-specific
-   gotchas, `See also`). Cite real files and commands.
+   gotchas, `See also`); for `reference`, one section per trigger, each
+   readable without the others. Cite real files and commands.
 5. **Re-read the description against the finished body.** Bodies grow while
    you write; correct the description so it neither undersells nor overclaims.
 6. **Compare it with sibling skills.** If it is noticeably longer or more

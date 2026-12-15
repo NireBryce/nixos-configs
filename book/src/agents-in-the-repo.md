@@ -117,14 +117,16 @@ deployed-secrets path without the tag, and the check has a test that it does.
 
 ### The Form line
 
-A skill also carries `**Form:** procedure` or `**Form:** heuristics` under its
-title, beside the Needs tag. `procedure` means the steps come in the same order
+A skill also carries `**Form:** procedure`, `**Form:** heuristics` or
+`**Form:** reference` under its title, beside the Needs tag. `procedure` means the steps come in the same order
 every time, so a person can follow the skill top to bottom by hand when an
 agent breaks; the steps themselves may be fuzzy. `heuristics` means the next
-step depends on what the previous one found. A skill that branches once, at
+step depends on what the previous one found. `reference` means independent
+sections looked up by trigger, with no order and no chain of decisions. A
+skill that branches once, at
 the start, stays one `procedure` file with a router table first and one
 numbered runbook per branch. The `skill-form` check fails a value other than
-those two, a misplaced line and a duplicate; a missing line is only a REVIEW
+those three, a misplaced line and a duplicate; a missing line is only a REVIEW
 finding, so skills not yet converted do not fail the run. Skill
 `boyscouting-skills` works through the missing ones.
 

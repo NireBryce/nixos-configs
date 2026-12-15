@@ -2,13 +2,15 @@
 
 The line says how the skill is meant to be read: `procedure` (follow it
 top to bottom; any branching happens once, in a router at the start, and
-each branch is its own numbered runbook) or `heuristics` (the next step
-depends on what the previous one found, so the reader decides). A person
-doing a skill by hand, because the agent broke, needs this before they
-start. Rules and the choice test: skill `new-skill`.
+each branch is its own numbered runbook), `heuristics` (the next step
+depends on what the previous one found, so the reader decides) or
+`reference` (independent sections looked up by trigger, with no order and
+no chain of decisions). A person doing a skill by hand, because the agent
+broke, needs this before they start. Rules and the choice test: skill
+`new-skill`.
 
 Hard findings (a run fails):
-- FORM VALUE: the value is not `procedure` or `heuristics`.
+- FORM VALUE: the value is not `procedure`, `heuristics` or `reference`.
 - FORM PLACEMENT: the line sits after the first `## ` heading. It belongs
   between the H1 and that heading, next to `**Needs:**`.
 - FORM DUPLICATE: more than one `**Form:**` line.
@@ -27,7 +29,7 @@ from factcheck.findings import Finding
 from factcheck.registry import check
 
 FORM_LINE = re.compile(r'^\*\*Form:\*\*[ \t]*(.*)$')
-FORMS = ('procedure', 'heuristics')
+FORMS = ('procedure', 'heuristics', 'reference')
 SEE = 'skill `new-skill`'
 
 
@@ -68,8 +70,8 @@ def check_skill_form(root, cfg):
         if not forms:
             findings.append(Finding(
                 'FORM MISSING', rel,
-                "no **Form:** line -- add `**Form:** procedure` or "
-                "`**Form:** heuristics` under the H1",
+                "no **Form:** line -- add `**Form:** procedure`, "
+                "`**Form:** heuristics` or `**Form:** reference` under the H1",
                 review=True, see=SEE))
             continue
         if len(forms) > 1:
