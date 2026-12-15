@@ -6,6 +6,8 @@ when_to_use: Editing zsh, bash or starship rc content, home.file or home.session
 
 # Editing Home Manager shell/dotfile modules
 
+**Form:** heuristics
+
 ## Applies to
 
 Use this before editing Home Manager (HM) shell or dotfile modules (zsh, bash, starship, prompt config, anything under `home.file` or shell `initContent`), `home.sessionPath`, or when a generated dotfile looks wrong or empty.
@@ -36,4 +38,4 @@ just dotfiles        # every generated dotfile's attribute name
 just dotfile ./.zshrc
 ```
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_

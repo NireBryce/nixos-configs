@@ -6,6 +6,8 @@ when_to_use: Asked what here is worth extracting, what would work in other repos
 
 # Sweeping for general agent-tooling candidates
 
+**Form:** procedure
+
 ## Applies to
 
 Use when asked to "find what's worth extracting", "what here would work in
@@ -46,27 +48,44 @@ If an item needs Nix to make sense, note it for the Nix folder
 (`extract-nix-tooling-all`) and move on. Do both sweeps at once only when
 asked.
 
+## Why this exists
+
+A dead candidate file is a false claim about the repo, and a shortlist that
+grows by topic stops being a shortlist. The steps reconcile the existing files
+first, then survey, then rank by evidence.
+
+## Before you start
+
+- Do all the work in a worktree (`use-a-worktree`).
+- Read `extract-agent-tooling` first (see above).
+
 ## Steps
 
-1. **Use a worktree** (`use-a-worktree`).
-2. **Scope with the user** if the ask is vague: all surfaces, or one (skills
+1. **Scope with the user** if the ask is vague: all surfaces, or one (skills
    only, wiki conventions only). Ask one question instead of guessing.
-3. **Reconcile existing candidates first.** For each file in the folder, check
+2. **Reconcile existing candidates first.** For each file in the folder, check
    that the source still exists (`git-archaeology` if it was renamed) and that
    "General kernel" and "Strip/replace" are still right. Fix or delete the
    file; a dead candidate is a false claim (`fact-hygiene`).
-4. **Survey** the surfaces above. To find what "Strip/replace" must cover,
+3. **Survey** the surfaces above. To find what "Strip/replace" must cover,
    grep each candidate for repo nouns:
    `grep -nE 'nire-|elly|NireBryce|experimental|sops|just |\.nix' <file>`.
    A file with dozens of hits can still be general in mechanism; the count
    only shows how much stripping the extracted form needs.
-5. **Rank the new candidates in your report.** Order by evidence (enforced by
+4. **Rank the new candidates in your report.** Order by evidence (enforced by
    a check > has an agent-lessons-learned § > has an incident > none) and by
    coupling (a skill and its lint travel as one candidate).
-6. **Report** a short table of candidate, kernel, evidence and coupling, plus
+5. **Report** a short table of candidate, kernel, evidence and coupling, plus
    the files you deleted or rewrote and why.
-7. **Ship** (`ship`) with one commit for the folder update; it touches no
+6. **Ship** (`ship`) with one commit for the folder update; it touches no
    source files.
+
+## If something fails
+
+- A candidate's source no longer exists at its path: look for the rename
+  (`git-archaeology`), then fix or delete the file (step 2).
+- Most of the repo seems to qualify: the test was applied to topics. See
+  "Calibrate" and redo step 3.
 
 ## Calibrate
 
@@ -82,4 +101,4 @@ Re-apply it at the mechanism level and keep only those.
 - `boyscouting-all` — the same "deliberate version of an as-you-go skill"
   split.
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-15_
