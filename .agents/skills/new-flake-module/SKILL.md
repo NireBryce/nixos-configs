@@ -7,7 +7,7 @@ when_to_use: Adding, renaming or moving a .nix file under the flake modules tree
 # Writing a module in this repo
 
 **Needs:** bash-guards
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 
@@ -85,4 +85,4 @@ When you add, remove or rename a module in a category with an article under `wik
 
 Further reading: `wiki/config-structure/module-files.md`, `wiki/config-structure/module-style-guide.md` (aligned `=` columns are deliberate; `nix fmt` is deliberately not wired up).
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_
