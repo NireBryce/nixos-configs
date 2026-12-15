@@ -88,10 +88,17 @@ anything. The PR body reuses it.
 - Follow the shape in `new-skill`.
 - Keep every fact and every reference (§ numbers, dates, file names). A
   conversion that drops a fact is a regression.
+- Keep the step numbers. Other skills cite them (`new-wiki-page` cites
+  `new-homelab-service` step 9), so renumber nothing; add a step at the end or
+  fold it into an existing one. `skill-refs` fails a citation of a step that no
+  longer exists, and `skill-lessons` fails a skill that is a lesson's Home and
+  has dropped that lesson's `§N`.
 - Count words before and after (`wc -w` on the file) and put both numbers in the
   PR body. If the skill grew by much more than the shape's additions (a "Why
   this exists" block, "Before you start", "If something fails"), the rewrite
-  is restating itself; cut it.
+  is restating itself; cut it. The first batch (2026-12-14) grew `new-package`
+  from 725 to 865 words (+19%) and `new-homelab-service` from 1474 to 1635
+  (+11%); expect about that.
 - Convert a handful per PR. List the rest as unconverted in the PR body, or file
   one issue for them (`propose-issue`).
 
@@ -128,9 +135,32 @@ that remain are the skills you did not convert.
   `heuristics`. An unconverted skill loses nothing; a wrong procedure misleads
   someone following it by hand.
 
+## Optional: check a conversion against the original
+
+Run this only when the user asks for it, for a skill whose conversion changed
+the order of steps or that other work depends on. It spends agent sessions, so
+it is not one of the steps.
+
+- Write the rubric first: the end-state checks and how each is scored. A rubric
+  written after the results bends to fit them.
+- Pick a fixture task that does not exist in the repo yet and can be judged
+  with `just modules` and `just check`. The first batch used adding `hyperfine`
+  for `new-package` and adding `radicale` for `new-homelab-service`.
+- Save the original text (`git show <commit before the conversion>:<path>`) and
+  the converted text to the scratchpad under neutral names. Keep the mapping
+  from name to version in a file the agents never see.
+- Start one subagent per version with `isolation: "worktree"`. Each follows only
+  its own file, and does not commit, push, run `sudo`, switch, or ssh.
+- Judge the files in each worktree against the rubric, not the agent's report,
+  and list the steps each agent skipped or reordered.
+- Remove the worktrees and their `worktree-agent-*` branches afterwards.
+- One run per version can show a regression but not an improvement. Fix text
+  defects that both versions share in a separate PR. The first batch found a
+  stale routing step and an `add-module` example without `.nix` this way.
+
 ## See also
 
 `new-skill`, `boyscouting`, `boyscouting-all`, `trim-docs`, `use-a-worktree`,
 `ship`, `propose-issue`.
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_
