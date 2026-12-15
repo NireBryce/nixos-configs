@@ -126,6 +126,10 @@ First-boot history: "Confirmed-on-hardware facts" in `wiki/meta/history.md`.
   hook), `.agents/hooks/session-start.sh` injects hostname, branch, worktree,
   dirty count, `core.hooksPath` and the `just agent` helper names. Elsewhere,
   run `just agent where`.
+- **A session-start line that says a hook, guard or sync is off is a finding**
+  (§60). Say it in your first reply. When `core.hooksPath` names a directory
+  that does not exist, no git hook runs: run `just install-hooks`. When it
+  names one that exists, tell the user and leave it.
 - **ssh to another host over the tailnet as `ts-<x>`, never `nire-<x>`.**
   `nire-<x>` is the hostname (`nire-<x>.local` on the LAN only), and
   tenacity's sshd is tailnet-only. `just reach <x>` tries every name. Rule
