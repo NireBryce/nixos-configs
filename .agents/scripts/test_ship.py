@@ -9,6 +9,7 @@ branch. Stdlib only.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,16 @@ with open(os.environ["FAKE_LOG"], "a") as f:
     f.write("gh " + " ".join(sys.argv[1:]) + "\n")
 a = sys.argv[1:]
 pr = st["pr"]
+if a[0] == "api":
+    if st.get("api_rc"):
+        print("api failed", file=sys.stderr); sys.exit(st["api_rc"])
+    if "/reviews" in a[1]:
+        print(json.dumps(st.get("reviews", [])))
+    elif "issues/" in a[1]:
+        print(json.dumps(st.get("issue_comments", [])))
+    else:
+        print(json.dumps(st.get("inline_comments", [])))
+    sys.exit(0)
 if a[:2] == ["pr", "checks"]:
     sys.exit(st.get("checks_rc", 0))
 if a[:2] == ["pr", "view"]:
@@ -235,6 +246,121 @@ class Ready(Base):
         result = self.ship("ready", "7")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(sum("pr view" in call for call in self.calls()), 3)
+
+
+def person(login="reviewer", kind="User"):
+    return {"login": login, "type": kind}
+
+
+def review(entry_id=11, state="COMMENTED", body="the text is yucky", **over):
+    entry = {"id": entry_id, "state": state, "body": body, "user": person(),
+             "submitted_at": "2026-12-14T22:20:21Z"}
+    entry.update(over)
+    return entry
+
+
+def comment(entry_id=21, body="please rename it", **over):
+    entry = {"id": entry_id, "body": body, "user": person(),
+             "created_at": "2026-12-15T01:00:00Z"}
+    entry.update(over)
+    return entry
+
+
+class Feedback(Base):
+    """`ready` lists what people wrote on the PR and refuses until the key it
+    printed is passed back; `land` refuses when that set has changed."""
+
+    def setUp(self):
+        super().setUp()
+        self.oid = self.feature(self.repo)
+
+    def ready(self, *args, **state):
+        self.set_state(self.pr("feat/x", self.oid), **state)
+        return self.ship("ready", "7", *args)
+
+    def key(self, result):
+        match = re.search(r"--feedback ([0-9a-f]{8})", result.stdout)
+        self.assertIsNotNone(match, result.stdout)
+        return match.group(1)
+
+    def test_a_review_blocks_ready_until_acknowledged(self):
+        result = self.ready(reviews=[review()])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("the text is yucky", result.stdout)
+        self.assertIn('<untrusted source="pr-feedback">', result.stdout)
+        self.assertIn("review COMMENTED by reviewer", result.stdout)
+        self.assertIn("NOT READY", result.stdout)
+        key = self.key(result)
+        again = self.ship("ready", "7", "--feedback", key)
+        self.assertEqual(again.returncode, 0, again.stdout)
+        self.assertIn(f"--head {self.oid} --feedback {key}", again.stdout)
+
+    def test_a_key_for_other_feedback_does_not_acknowledge(self):
+        result = self.ready("--feedback", "deadbeef", reviews=[review()])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("NOT READY", result.stdout)
+
+    def test_no_feedback_needs_no_flag_and_the_land_command_has_none(self):
+        result = self.ready()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn("--feedback", result.stdout)
+
+    def test_issue_comment_counts(self):
+        result = self.ready(issue_comments=[comment()])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("comment by reviewer", result.stdout)
+        self.assertIn("please rename it", result.stdout)
+
+    def test_inline_comment_shows_its_location(self):
+        result = self.ready(inline_comments=[comment(
+            path="a.py", line=12, body="off by one")])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("inline by reviewer", result.stdout)
+        self.assertIn("a.py:12", result.stdout)
+
+    def test_changes_requested_is_shown_with_its_state(self):
+        result = self.ready(reviews=[review(state="CHANGES_REQUESTED")])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("review CHANGES_REQUESTED", result.stdout)
+
+    def test_bot_comments_are_ignored(self):
+        bot = comment(user=person("github-actions[bot]", "Bot"))
+        result = self.ready(issue_comments=[bot])
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_empty_commented_review_is_ignored(self):
+        result = self.ready(reviews=[review(body="")])
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_pending_and_dismissed_reviews_are_ignored(self):
+        result = self.ready(reviews=[review(11, "PENDING"),
+                                     review(12, "DISMISSED")])
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_an_empty_approval_is_shown(self):
+        result = self.ready(reviews=[review(state="APPROVED", body="")])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("review APPROVED", result.stdout)
+
+    def test_unreadable_feedback_fails_closed(self):
+        result = self.ready(api_rc=1)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("could not read the PR's comment feedback", result.stdout)
+        self.assertNotIn("READY: ask", result.stdout)
+
+    def test_land_refuses_feedback_that_appeared_after_ready(self):
+        self.set_state(self.pr("feat/x", self.oid), reviews=[review()])
+        result = self.ship("land", "7")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("the feedback on the PR is now", result.stdout)
+        self.assertEqual([call for call in self.calls() if "pr merge" in call], [])
+
+    def test_land_merges_with_the_acknowledged_key(self):
+        result = self.ready(reviews=[review()])
+        key = self.key(result)
+        landed = self.ship("land", "7", "--feedback", key)
+        self.assertEqual(landed.returncode, 0, landed.stdout + landed.stderr)
+        self.assertTrue([call for call in self.calls() if "pr merge" in call])
 
 
 class Land(Base):
