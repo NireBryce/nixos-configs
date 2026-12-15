@@ -33,3 +33,5 @@ Compare subvolids too. A `/root` far above its neighbours shows the rollback run
 ## History
 
 **The scripted stage 1 `@name@` templating trap no longer applies.** The config migrated to systemd stage 1 on 2026-08-10 (nixpkgs deprecated scripted initrd that week; removal is scheduled for 26.11). For old `boot.initrd.postResumeCommands`-shaped code: hook strings were pasted into `stage-1-init.sh` by a fixed sequence of `substituteInPlace --replace-fail` passes. Naming a later placeholder (for example `@preLVMCommands@`) inside an earlier one's string, even in a comment, pasted a whole other script in and executed most of it. This paragraph is the only full account; `WARN-impermanence.nix`'s history comments list what else the old mechanism did. `wiki/agent-lessons-learned.md` §28 covers the hibernation-resume side of the same migration, not this trap.
+
+_Last modified: 2026-12-14_

@@ -84,3 +84,5 @@ Raw `nixos-generate-config` output dropped into `modules/` is not a module file.
 When you add, remove or rename a module in a category with an article under `wiki/config-structure/categories/`, or change which folders are categories, update that article and run `just wiki-gen` in the same change. `just wiki-gen` regenerates `wiki/config-structure/categories/00-INDEX.md`'s tables, the module counts and `wiki/config-structure/architecture.md`'s diagram. `just check` fails on an orphan (a module nothing reaches; `checkOrphans = "eval"`, so `--no-build` fails too). `just modules` checks untracked files and that wiki-lint's file-only reading still matches the evaluated graph.
 
 Further reading: `wiki/config-structure/module-files.md`, `wiki/config-structure/module-style-guide.md` (aligned `=` columns are deliberate; `nix fmt` is deliberately not wired up).
+
+_Last modified: 2026-12-14_

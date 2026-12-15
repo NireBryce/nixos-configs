@@ -84,3 +84,5 @@ Fix what the evidence shows and no more: no restyling, no scope growth. Where th
 ## See also
 
 `book-fact-check`, `docs-audit-all`, `wiki-sync`, `fact-hygiene`, `propose-issue`, `boyscouting-all`, `use-a-worktree`.
+
+_Last modified: 2026-11-03_

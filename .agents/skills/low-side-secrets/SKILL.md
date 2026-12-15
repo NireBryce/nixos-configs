@@ -32,3 +32,5 @@ Built 2026-09-17 for a Forgejo API token that an agent session fetches without a
 - `secrets/sops-interactive-key.nix`: root/host-key version of step 3's mismatch.
 - Skill `secrets-hygiene`.
 - `wiki/config-structure/impermanence-and-secrets.md` Secrets section: human overview.
+
+_Last modified: 2026-11-08_

@@ -71,3 +71,5 @@ Trim a page with a `-for-agents.md` sibling from opposite directions:
 2. Read the whole file before editing; much prose is load-bearing as listed above.
 3. Fix factual drift you notice in passing in the same change and call it out in the commit message (wiki-sync's rule).
 4. After a big trim, run `just wiki-restatement`. It shows where the same prose now lives in two layers, which is the next session's stale-claim risk.
+
+_Last modified: 2026-12-05_

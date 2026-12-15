@@ -65,3 +65,5 @@ the hooks either (see Limits).
 `.agents/scripts/guard_check.py` (its header lists the exit codes); the
 book's [checks, guards and hooks](../../../book/src/agent-checks-and-guards.md)
 chapter for what each hook enforces.
+
+_Last modified: 2026-11-03_

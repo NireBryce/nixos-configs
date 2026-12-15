@@ -150,3 +150,5 @@ describe no equivalent of the `permissions.deny` Read rules.
   `.agents/rules/secrets.md` — which hosts are enrolled.
 - `flake/modules/general-config/system/secrets/sops.nix` — how secrets are
   declared and wired to services.
+
+_Last modified: 2026-12-08_

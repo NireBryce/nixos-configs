@@ -142,3 +142,5 @@ the full run, because a `${...}` in a `''` string comment interpolates.
 - `git show 5808bfe2:flake/modules/_lib/category-collector.nix` — worked example.
 - `wiki/config-structure/module-style-guide.md` — the dense default this departs from.
 - Skill `fact-hygiene`; `just ruled-heading`.
+
+_Last modified: 2026-11-03_

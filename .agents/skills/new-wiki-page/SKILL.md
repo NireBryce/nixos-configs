@@ -63,3 +63,5 @@ writing a skill (`new-skill`).
 `wiki/meta/styleguide.md` (Content shape, Directory hierarchy, Two audiences
 per page) and `wiki/meta/styleguide-for-agents.md`; `wiki-sync`; `trim-docs`;
 `new-homelab-service` step 9 "docs".
+
+_Last modified: 2026-12-14_

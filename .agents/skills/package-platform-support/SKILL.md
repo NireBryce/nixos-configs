@@ -43,3 +43,5 @@ lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
 This is the one legitimate restatement of `meta.platforms`: for darwin-only packages the filter provably does nothing on the hosts that need protection. Full workflow: skill `new-package`.
 
 This skill was `nirepackages-platform-support` until 2026-09-29 (the `nirePackages/` area is now `packages-config/`).
+
+_Last modified: 2026-11-03_

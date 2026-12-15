@@ -52,3 +52,5 @@ Agents report errors that are not there. A fix with no cited source line is a gu
 ## See also
 
 `use-a-worktree`, `wiki-sync`, `trim-docs`, `boyscouting-all`, `ship`.
+
+_Last modified: 2026-12-05_

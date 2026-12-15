@@ -82,3 +82,5 @@ Known traps:
 
 - skill `home-manager-dotfiles`: editing what this sheet reads
 - `wiki/config-structure/categories/shell-config/blesh.md`: why the ble-bind lines are shaped the way they are
+
+_Last modified: 2026-11-03_

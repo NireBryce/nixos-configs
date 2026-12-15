@@ -73,3 +73,5 @@ just modules      # category-membership check; catches name collisions
 Then run `just host=nire-<name> fingerprint`. It forces the real toplevel; cheap attributes can resolve while something else is broken. If `just check` fails, confirm with `git stash` that the failure is not pre-existing before blaming the new host.
 
 This does not prove the host boots. Write "evaluates", not "verified": the first real boot found four defects that a green eval and build missed.
+
+_Last modified: 2026-12-14_

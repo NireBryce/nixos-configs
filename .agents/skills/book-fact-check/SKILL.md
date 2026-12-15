@@ -103,3 +103,5 @@ when one closes, update the chapter that cites it in the same change.
 
 `wiki-fact-check`, `docs-audit-all`, `trim-docs`, `fact-hygiene`,
 `propose-issue`, `ship`.
+
+_Last modified: 2026-11-03_

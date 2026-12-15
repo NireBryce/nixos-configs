@@ -97,3 +97,5 @@ falls back silently by design.
   keybindings, including the regex-coupling rationale for the wiring tests.
 - Skill `home-manager-dotfiles`: why `.blerc` lines go through `blesh.nix` and
   nothing else.
+
+_Last modified: 2026-11-03_

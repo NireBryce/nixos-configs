@@ -47,3 +47,5 @@ This repo has one reviewer and runs at homelab scale (`AGENTS.md`: "Homelab, not
 ## See also
 
 `propose-issue` (noticed, not fixed), `wiki-sync` (docs your change staled), `trim-docs` (deliberate conciseness pass).
+
+_Last modified: 2026-11-03_

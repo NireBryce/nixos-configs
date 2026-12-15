@@ -129,3 +129,5 @@ works" from an eval alone overclaims.
   `impermanence-initrd`, `package-platform-support`, `secrets-hygiene`.
 - `ship`: the pre-PR gate; its step 0 is "Run first" from the author's side.
 - `wiki/agent-lessons-learned.md`: every § records a past mistake.
+
+_Last modified: 2026-11-09_
