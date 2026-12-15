@@ -139,7 +139,7 @@ just agent ship-land <n> --head <oid> [--feedback <key>]   # the command ship-re
 4. deletes the local branch, and `refs/heads/<branch>` on origin if still there (by full ref name, so a tag of the same name is never the target; a failed `ls-remote` is reported, not read as "gone")
 5. runs `just close-fixed <n>` (#177: closing keywords silently not closing)
 
-Any failure stops it and prints what is left; a failed merge deletes nothing. Raise the failure instead of retrying silently. A remote-branch delete that errors with "remote ref does not exist" or "cannot lock ref" is already done (the repo deletes merged branches itself); the script prints `failed, but its goal already holds; going on`.
+Any failure stops it and prints what is left; a failed merge deletes nothing. Raise the failure instead of retrying silently. A remote-branch delete that errors with "remote ref does not exist" or "cannot lock ref" is already done (the repo deletes merged branches itself); the script prints `note: already done by something else ... going on` and hides git's error lines.
 
 **Entered the worktree with `EnterWorktree`** (skill `use-a-worktree`)? After `ship-land` the session is still in the detached worktree. Run `ExitWorktree` with `action: "keep"` (it refuses `remove` for a worktree entered by `path`), then `git -C <shared checkout> worktree remove <path>`.
 
