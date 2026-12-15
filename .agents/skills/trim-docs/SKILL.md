@@ -10,7 +10,7 @@ when_to_use: Asked to lint, tighten, trim or make more concise the wiki, a skill
 
 ## Applies to
 
-Use when asked to "lint", "tighten", "trim", or "make more concise" the wiki, `.agents/skills/*/SKILL.md`, or `AGENTS.md`. Do not use it to fix a stale fact (`wiki-sync`), write a new page (`new-wiki-page`), or edit module code comments (`wiki/config-structure/module-style-guide.md`).
+Use when asked to "lint", "tighten", "trim", or "make more concise" the wiki, `.agents/skills/*/SKILL.md`, `AGENTS.md`, or notes under `_loose-ends/`. Do not use it to fix a stale fact (`wiki-sync`), write a new page (`new-wiki-page`), or edit module code comments (`wiki/config-structure/module-style-guide.md`).
 
 ## Before you start
 
