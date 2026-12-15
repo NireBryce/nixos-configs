@@ -382,6 +382,14 @@ def worktrees():
     return wt
 
 
+def show_captured(completed):
+    """Print the output of a command that ran with capture_output."""
+    if completed.stdout:
+        print(completed.stdout, end="", flush=True)
+    if completed.stderr:
+        print(completed.stderr, end="", file=sys.stderr, flush=True)
+
+
 class Steps:
     """Run commands in order; on the first failure, print it and the rest.
     `check` false skips a step; `settled` true after a failure means the
@@ -399,14 +407,24 @@ class Steps:
             if check and not check():
                 continue
             say(f"$ {shlex.join(cmd)}")
-            if run(cmd).returncode != 0:
+            # A settled step's output is held back: if the goal holds anyway,
+            # git's "error:" and "remote rejected" lines would read as a
+            # failure to anyone rereading the transcript.
+            completed = run(cmd, capture_output=bool(settled))
+            if completed.returncode != 0:
                 if settled and settled():
-                    say("note: failed, but its goal already holds; going on")
+                    say("note: already done by something else (for the remote"
+                        " branch, GitHub's delete-on-merge); nothing left to"
+                        " do, going on")
                     continue
+                if settled:
+                    show_captured(completed)
                 say(f"\nFAILED: {shlex.join(cmd)}\nstopped; left to do:")
                 for rest, *_ in self.todo:
                     say(f"  {shlex.join(rest)}")
                 return False
+            if settled:
+                show_captured(completed)
             if note:
                 say(note)
         return True

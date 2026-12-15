@@ -561,7 +561,9 @@ class Land(Base):
         self.racing_delete(really_delete=True)
         result = self.ship("land", "7")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("goal already holds", result.stdout)
+        self.assertIn("already done by something else", result.stdout)
+        self.assertNotIn("error:", result.stdout + result.stderr)
+        self.assertNotIn("rejected", result.stdout + result.stderr)
         self.assertFalse(self.remote_has("feat/x"))
         self.assertIn("just close-fixed 7", self.calls())
 
