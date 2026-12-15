@@ -118,6 +118,22 @@ A lock move is the change most likely to pass CI and still be wrong. Check:
   so explicitly. Even filings here can ping upstream through `owner/repo#123`
   autolinking, so grep the draft.
 
+## Ending with a verdict
+
+When another flow depends on the result (skill `ship`, "ship and land with
+review", [side-flows.md](../ship/side-flows.md)), end the review with one
+line, so the caller can act on it without interpreting prose:
+
+- `REVIEW: clean` when every mechanical check passed and no trap or
+  convention above applied. Name the rung reached (see below).
+- `REVIEW: findings` followed by the list, each with the file and what is
+  wrong. Any failed mechanical check is a finding. A trap you could not check
+  (a host you cannot reach, an upstream changelog you could not read) is a
+  finding too, worded as "unchecked: <what>".
+
+A review run for a person who asked for one needs no change: report the same
+way as before, and add the line at the end.
+
 ## Saying the outcome
 
 An undated "verified" means *evaluates*. State which rung you reached: in the
