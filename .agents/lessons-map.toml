@@ -187,3 +187,11 @@ paths   = [".agents/scripts/ship.py", ".agents/scripts/worktree.py", ".agents/sk
 skill   = "ship"
 lessons = [52]
 remind  = "Landing deletes the PR's head branch by name: read isCrossRepository/headRefName/headRefOid from the PR, refuse protected and base-equal heads before merging, `-d` unless the tip is the verified head (§52)."
+
+[[topic]]
+id      = "new-checker"
+paths   = ["tools/docchecks/**"]
+lessons = [1, 57, 59]
+see     = ".agents/rules/scripts.md"
+remind_on = "create"
+remind  = "A new checker: test it against a case it should catch (§1), run it on the real repo and count what it flags before wiring it into lint (§57), and run it on the page that documents the rule, which it may flag too (§59)."

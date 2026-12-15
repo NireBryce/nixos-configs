@@ -1,6 +1,6 @@
 # Lessons learned
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_
 
 > **Written by Claude Code, for Claude Code**, and largely a record of its own
 > mistakes, so the "I" in the articles is a machine with no memory of having
@@ -62,6 +62,9 @@ Home for most of this group: [AGENTS.md "Before calling it done"](../AGENTS.md#b
 - **§22** [Name matching fails silently](agent-lessons-learned/22-name-matching-fails-silently.md) — before believing a zero, show the query can return non-zero (spelling differs, already present, `\w` misses `-`). Home: AGENTS.md "Before calling it done"; skill `home-manager-dotfiles`. Enforced: `just dotfiles` (for dotfile names; reminded by the lesson-reminder hook on Home Manager edits).
 - **§31** [Count the thing you mean](agent-lessons-learned/31-count-the-thing-you-mean.md) — know what a count counts, look for the existing cleaner before writing one, and don't set a limit below the observed worst case. Home: AGENTS.md "Before calling it done"; [coredump-limit.nix](../flake/modules/hardware-config/hardware/storage/coredump-limit.nix). Enforced: none.
 - **§23** [When a check fires on new work, fix its model](agent-lessons-learned/23-fix-the-checks-model.md) — "this check is wrong" and "this check is incomplete" look the same; widen the checker before reaching for the escape flag. Home: AGENTS.md "Before calling it done". Enforced: none (`just modules`' orphan findings cited it until 2026-10-16; orphans are now `nix flake check`'s `module-orphans`).
+- **§57** [Run a new check on the real repo before wiring it in](agent-lessons-learned/57-run-a-new-check-on-the-real-repo.md) — a check that passes its fixtures can still flag most pages or fire on its own documentation; run it on the real tree, count the findings, and let the count decide between a hard failure, a REVIEW finding or a ranked report, or a change to what it counts. Home: `.agents/rules/scripts.md`. Enforced: none (reminded by the lesson-reminder hook on a new checker).
+- **§58** [Look at usage before building a helper](agent-lessons-learned/58-look-at-usage-before-building-a-helper.md) — a helper proposed from intuition had no recorded use, and an existing helper went unused because the docs taught the raw command; read `just agent recurring` first and fix the doc that teaches the command before building a script. Home: skill `agent-scripts`. Enforced: none.
+- **§59** [A rule's documentation can trip its own check](agent-lessons-learned/59-a-rules-documentation-can-trip-its-own-check.md) — a lint that flags a pattern flags the page that explains the pattern; describe the trigger in words or give an example the lint passes, and run the lint on the documentation when adding it. Home: skill `new-skill`. Enforced: none (the lint fails at once, which is how it was found).
 
 ## Investigating on the machine
 

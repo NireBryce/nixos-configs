@@ -62,7 +62,9 @@ Only the columns the marker calls hand-written are yours to edit.
 page, makes the recent-pages tables stale** (`wiki/meta/recently-changed.md`,
 `wiki/meta/recently-created.md`). The pre-commit hook regenerates them when a
 commit stages a wiki page. Without the hook, run `just wiki-gen --recent`
-before committing; `just wiki-lint` fails until you do.
+before committing and `just wiki-lint` after it; `just wiki-lint` fails until
+the table matches the committed history (observed 2026-12-15 after a commit
+that added three pages).
 
 ## Procedure
 
@@ -134,4 +136,4 @@ before committing; `just wiki-lint` fails until you do.
 - Skills `new-flake-module`, `new-host-config`, `new-wiki-page` (creating a
   page; this skill starts from an existing one).
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-15_

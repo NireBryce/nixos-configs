@@ -92,7 +92,10 @@ unknown frontmatter keys, and the body is what loads with the skill. The check
 also fails a skill that mentions one of the guarded commands without the tag
 (the guard-command cue in factcheck.toml's `[skill-files]` lists them; this
 paragraph avoids naming them so it does not trip the cue). To add a new tag,
-edit `needs-tags` in factcheck.toml and add a line here.
+edit `needs-tags` in factcheck.toml and add a line here. The same holds for
+every lint that flags a pattern: it also flags the page that explains the
+pattern (§59), so describe the trigger in words or give an example the lint
+passes, and run the lint on the documentation when you add it.
 
 ## The `**Form:**` line
 

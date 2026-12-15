@@ -56,7 +56,11 @@ The steps produce those in the order the checks need them.
 6. **Run `just wiki-gen --recent`**: the new page joins the top of
    `wiki/meta/recently-created.md` (and of `recently-changed.md`, by its
    date line). The pre-commit hook does this at commit time; running it now
-   keeps `just wiki-lint` clean before then.
+   keeps `just wiki-lint` clean before then. The table is rendered from git
+   history, so run `just wiki-lint` again after the commit: on 2026-12-15 a
+   commit that added three pages left `recently-created.md` stale in CI
+   (the hook was not active in that checkout), and `just wiki-gen --recent`
+   plus a follow-up commit fixed it.
 7. **Run `just wiki-lint`.** It checks imports, counts, links, anchors,
    recipes, dates, pair rules and generated tables. Expect no finding for the
    new page. A clean run means the page *evaluates* against the lint, not that
