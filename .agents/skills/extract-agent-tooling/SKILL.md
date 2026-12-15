@@ -60,6 +60,7 @@ _Last modified: YYYY-MM-DD_
 3. Run `grep -rln '<source path>' _loose-ends/extraction-candidates/` and update an existing file rather than adding a duplicate.
 4. Write the file, and update its `_Last modified:` line whenever you change it later. Keep the "General kernel" line free of secrets, tailnet/host names, and the user's email. The folder is committed, and the secrets guard hooks flag the obvious cases.
 5. Mention it as a trailing clause in your report and in the commit message ("also recorded X as an extraction candidate").
+6. Put the decision in the PR body when the branch adds a skill, hook, checker or script: `Extraction: recorded in <path>`, or `Extraction: none: <reason>` when the generality test failed. `just agent pr` refuses the body without one.
 
 ## See also
 
@@ -69,4 +70,4 @@ _Last modified: YYYY-MM-DD_
 - `boyscouting`: the same ride-along discipline for code fixes.
 - `fact-hygiene`: dated facts in the file follow its rules.
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-15_

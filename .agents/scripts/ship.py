@@ -104,6 +104,15 @@ happens to start with one does not count) -- and warns when that one
 carries an email or model, which AGENTS.md's trailer rule forbids. Refuses to
 commit on experimental or main: work lands there only through a PR.
 
+Extraction. A PR that adds a skill, hook, checker or script (the paths in
+`WATCHED`; tests excluded) needs an `Extraction:` line in the body, outside
+comments: `Extraction: recorded in <path>` naming a file that exists, or
+`Extraction: none: <reason of at least three words>`. It makes the decision
+that skill `extract-agent-tooling` asks for at the moment the PR is
+opened, instead of leaving it to be remembered (2026-12-15: a session added
+several such mechanisms and recorded none). `pr --edit` checks it only when
+the checkout is on the PR's head branch.
+
 `pr`: `gh pr create --base experimental --head <branch> --body-file F`
 for the current branch, after `git push -u origin <branch>` when its
 upstream isn't origin/<branch> (a branch cut from origin/experimental
@@ -637,6 +646,63 @@ def disclosure_problems(body):
     return probs
 
 
+# New files that make an agent-facing mechanism; a test file is not one.
+WATCHED = tuple(re.compile(pattern) for pattern in (
+    r"^\.agents/skills/[^/]+/SKILL\.md$",
+    r"^\.agents/hooks/[^/]+$",
+    r"^\.githooks/[^/]+$",
+    r"^\.agents/scripts/(?!test_)[^/]+\.py$",
+    r"^tools/docchecks/[^/]+\.py$",
+    r"^flake/scripts/(?!test_)[^/]+\.py$",
+))
+EXTRACTION = re.compile(r"^Extraction:[ \t]+(recorded in[ \t]+(\S+)|none:[ \t]+(\S.*))$",
+                        re.M)
+MIN_REASON_WORDS = 3
+CANDIDATES = "_loose-ends/extraction-candidates/"
+
+
+def added_mechanisms():
+    """Files this branch adds that WATCHED names, or None when git cannot
+    say."""
+    names = out(["git", "diff", "--name-only", "--diff-filter=A",
+                 f"origin/{BASE}...HEAD"])
+    if names is None:
+        return None
+    return [name for name in names.splitlines()
+            if any(pattern.match(name) for pattern in WATCHED)]
+
+
+def extraction_problems(body, added):
+    """What the body lacks when the branch adds `added` mechanisms: an
+    Extraction line naming a candidate file that exists, or a reason."""
+    if not added:
+        return []
+    text = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+    lines = EXTRACTION.findall(text)
+    top = Path(out(["git", "rev-parse", "--show-toplevel"]) or ".")
+    for _, recorded, reason in lines:
+        if (recorded and recorded.startswith(CANDIDATES)
+                and (top / recorded).exists()):
+            return []
+        if reason and len(reason.split()) >= MIN_REASON_WORDS:
+            return []
+    listed = ", ".join(added[:4]) + (f" and {len(added) - 4} more" if len(added) > 4 else "")
+    probs = [f"the branch adds {listed}, so the body needs an `Extraction:` line"
+             " (skill `extract-agent-tooling`): `Extraction: recorded in <path>`"
+             f" naming a file under {CANDIDATES}, or `Extraction: none: <reason"
+             f" of at least {MIN_REASON_WORDS} words>`"]
+    if lines:
+        probs.append(f"the `Extraction:` line present does not name an existing"
+                     f" file under {CANDIDATES} or give a reason of enough words")
+    return probs
+
+
+def edit_is_on_head_branch(pr):
+    """True when this checkout is on the branch the PR was opened from."""
+    head = out(["gh", "pr", "view", pr, "--json", "headRefName", "-q", ".headRefName"])
+    return head is not None and head == out(["git", "branch", "--show-current"])
+
+
 def cmd_pr(args):
     try:
         body = open(args.body_file, encoding="utf-8").read()
@@ -656,6 +722,18 @@ def cmd_pr(args):
         for number, face in faces:
             say(f"  - line {number}: {face}")
         return 1
+    if not args.edit or edit_is_on_head_branch(args.edit):
+        run(["git", "fetch", "-q", "origin"])
+        added = added_mechanisms()
+        if added is None:
+            say("note: could not tell whether this branch adds a skill, hook,"
+                " checker or script; the Extraction line was not checked")
+        probs = extraction_problems(body, added or [])
+        if probs:
+            say(f"refusing: {args.body_file}:")
+            for problem in probs:
+                say(f"  - {problem}")
+            return 1
     if args.edit:
         cmd = ["gh", "pr", "edit", args.edit, "--body-file", args.body_file]
         if args.title:

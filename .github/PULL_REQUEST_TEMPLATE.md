@@ -27,6 +27,11 @@ running service, etc. -->
 
 <!-- Anything that looked related but wasn't touched on purpose, and why. -->
 
+<!-- If this PR adds a skill, hook, checker or script, add a line here:
+`Extraction: recorded in _loose-ends/extraction-candidates/<folder>/<name>.md`
+or `Extraction: none: <reason of at least three words>`. `just agent pr`
+refuses the body without it. -->
+
 ## Risk and impact
 
 <!-- Scale and examples: wiki/llm-aided-dev/risk-and-impact.md. One line of
