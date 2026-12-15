@@ -78,9 +78,10 @@ A port collision is a bind failure at start, not an eval error.
 - Grep before trusting the table:
 
   ```sh
-  grep -rnE '\b(30[0-9]{2}|80[0-9]{2}|9[0-9]{3})\b' flake/modules/general-config/ | grep -iE 'port'
+  grep -rnE '\b(30[0-9]{2}|80[0-9]{2}|9[0-9]{3})\b' flake/modules/homelab-config/ | grep -iE 'port'
   ```
 
+- A port left at an upstream default appears only in a comment (node-exporter's 9100), so the grep misses it; the table is the record for those.
 - Check the tool's default port before accepting it: glance defaulted to 8080 (cadvisor's) and homepage-dashboard to 8082 (both since removed).
 
 ### 4. Bind loopback, add nothing to the firewall
@@ -127,7 +128,7 @@ Skipping a rung is fine; claiming one you did not run is not.
 
 1. `git add` first. Flakes ignore untracked modules.
 2. Run `just modules` (orphans, meaning a module nothing reaches; untracked files; drift) and `just check`. A repeated name fails evaluation itself.
-3. `nix eval` the toplevel drvPath of the target host and of the others. Expect durandal, tenacity and lysithea byte-identical after a cube-only change.
+3. Run `just host=<name> fingerprint` for the target host and for the other NixOS hosts, before and after the change. Expect durandal and tenacity byte-identical after a cube-only change. `fingerprint` covers NixOS hosts only; `just check` (item 2) forces lysithea's toplevel but does not compare it.
 4. Caddy: run `caddy adapt` on the generated Caddyfile. On darwin, build the file from the evaluated config. This caught the `handle` parse error once.
 5. Build on the target host. Darwin cannot build `x86_64-linux` and there is no remote builder:
 

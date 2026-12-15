@@ -68,9 +68,8 @@ Run `git add` first (flakes ignore untracked files):
 ```sh
 git add -A flake/modules/host-config/<name> flake/modules/host-config/<name>-configuration.nix flake/modules/host-config/hosts.nix
 just modules      # category-membership check; catches name collisions
-cd flake && nix eval --raw .#nixosConfigurations.nire-<name>.config.system.build.toplevel.drvPath
 ```
 
-Force the real toplevel; cheap attributes can resolve while something else is broken. If `just check` fails, confirm with `git stash` that the failure is not pre-existing before blaming the new host.
+Then run `just host=nire-<name> fingerprint`. It forces the real toplevel; cheap attributes can resolve while something else is broken. If `just check` fails, confirm with `git stash` that the failure is not pre-existing before blaming the new host.
 
 This does not prove the host boots. Write "evaluates", not "verified": the first real boot found four defects that a green eval and build missed.
