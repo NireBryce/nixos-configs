@@ -60,7 +60,7 @@ Follow a sibling file. Some categories are flatter than `packages-config/<catego
 }
 ```
 
-- `just add-module homeManager <path> "<description>"` writes the file with a `# summary:` line. In `packages-config/`, rename it to `# package summary:`.
+- `just add-module homeManager packages-config/<category>/<tool>/<tool>.nix "<description>"` writes the file with a `# summary:` line. The target is a path ending in `.nix`, relative to `flake/modules/`; without the `.nix` it errors with "target must name a .nix file inside a category". In `packages-config/`, rename it to `# package summary:`.
 - The `package summary:` line is required: `just wiki-lint`'s `summaries` check fails without it. Say what the package is, not just its name or a URL, so a reader browsing the module does not need to open nixpkgs.
 - Wiring is automatic once the category is already included. The file is a member of the category above its folder (`wiki/config-structure/module-files.md`), and `users-config/elly-home-manager.nix` imports the coarse categories (`development`, `editors`, `gui-other`, `linux-utils`, `nix-utils`, `shell-apps`, `terminals`, plus non-package ones). A new category not listed there contributes nothing, so check that file.
 
