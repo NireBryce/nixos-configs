@@ -123,6 +123,26 @@
             "command": "\"$CLAUDE_PROJECT_DIR/.agents/hooks/edit-check-posttooluse.sh\""
           }
         ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/hooks/lesson-reminder-posttooluse.py\""
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/hooks/lesson-reminder-posttooluse.py\""
+          }
+        ]
       }
     ]
   }

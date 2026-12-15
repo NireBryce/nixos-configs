@@ -4,7 +4,8 @@
 # Read by .agents/hooks/lessons_map.py for three consumers:
 #   - lesson-reminder-pretooluse.py: before an Edit/Write (path topics) or a
 #     Bash command (command topics), adds `remind` to the model's context --
-#     once per topic per session, model-only (no systemMessage)
+#     once per topic per session and again after compaction,
+#     model-only (no systemMessage)
 #   - `just agent lessons [<path>...]`: every topic a path matches, with the
 #     index lines of its lessons; no argument = this branch's changed files
 #   - `factcheck lessons` (tools/docchecks/lessons.py): validates this file

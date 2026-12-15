@@ -99,8 +99,8 @@ _Introduced: 2026-10-05 · Checked: 2026-12-05_
 
 `.agents/lessons-map.toml` maps paths and commands to skills, rule files and
 lessons. The lesson-reminder hook adds the matching one-line reminder to an
-agent's context once per topic per session, when it first touches that
-area; `just agent lessons` prints the same lookup.
+agent's context once per topic per session (and again after compaction), when it first
+touches that area; `just agent lessons` prints the same lookup.
 
 Where: `.agents/lessons-map.toml`, `.agents/hooks/lesson-reminder-pretooluse.py`
 Anchor: `lesson-reminder-pretooluse.py`
