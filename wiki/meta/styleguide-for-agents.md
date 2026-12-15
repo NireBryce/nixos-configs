@@ -1,6 +1,6 @@
 # Wiki style guide, for agents
 
-_Last modified: 2026-12-11_
+_Last modified: 2026-12-14_
 
 Condensed from [styleguide.md](styleguide.md). Rules only here. The *repo's* style guide is
 [../config-structure/conventions.md](../config-structure/conventions.md); module formatting is
@@ -126,6 +126,7 @@ belongs in the linked file's own header.
   the page is about the whole service (`forgejo.md`).
 - **Dates absolute**, never "today" or "last week".
 - **Voice**: plain, direct, instruction first then one-sentence reason; no emphasis words, metaphors or process narration. Rule: `AGENTS.md` "Write plainly".
+- **Headings navigate**: the text under a heading makes sense without it; the first sentence states the fact in full, and a bullet is fine. Rule: `AGENTS.md` "Write plainly".
 - Relative paths, recomputed for actual depth. Moving a page means walking
   every link in it.
 - Link both directions: index down, page back up.

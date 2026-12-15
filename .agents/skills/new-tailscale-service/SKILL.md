@@ -55,7 +55,7 @@ Three resources, two of them outside this repo's Nix:
 
 7. **Choose a guard** for the service in `caddy.nix`'s `guards`: `vmDeny`, unless guests need something specific. `mkTsService` then emits the `<name>.<tailnet-domain>` TLS vhost (`reverse_proxy 127.0.0.1:<port>`, no path matcher) and both bare-name redirects; read it as the reference. A table entry with no `guards` line fails evaluation by design. The cert mechanism is the same `isTailscaleDomain` one as the host vhost: Caddy asks tailscaled for a cert by **site address**, not by the connecting socket, so a loopback arrival is fine.
 
-8. **Point the app at its table entry**: `port = <name>.port` and `root_url`/`ROOT_URL = <name>.url`, as `grafana.nix` and `forgejo.nix` do (`(import ../../_lib/cube-services.nix).services.<name>`). Drop path-prefix settings (`serve_from_sub_path`-style). A leftover prefix causes the generated-link mismatch that `new-homelab-service` step 5 warns about, in reverse.
+8. **Point the app at its table entry**: `port = <name>.port` and `root_url`/`ROOT_URL = <name>.url`, as `grafana.nix` and `forgejo.nix` do (`(import ../../_lib/cube-services.nix).services.<name>`). Drop path-prefix settings (`serve_from_sub_path`-style). A leftover prefix causes the generated-link mismatch that `new-homelab-service` step 5 "prefix question" warns about, in reverse.
 
 ## Verify
 
