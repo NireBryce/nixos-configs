@@ -6,6 +6,8 @@ when_to_use: A homelab web service needs its own tailnet hostname, or is being m
 
 # Giving a homelab service its own Tailscale Services hostname
 
+**Form:** procedure
+
 ## Applies to
 
 Use when a web service on `nire-cube` (or another homelab host) is bound to a loopback port and needs its own tailnet hostname, `https://<name>.<tailnet-domain>/`. `new-homelab-service` step 5 sends every new web service here: steps 6 to 8 are the repo half (table entry, guard, app wiring) and steps 2 to 5 the control-plane half. Writing the service module is `new-homelab-service`; a service migrating off an old path prefix also uses this skill.
@@ -25,6 +27,14 @@ Three resources, two of them outside this repo's Nix:
 | tailnet ACL/policy (tag, grant, `autoApprovers.services`) | Tailscale control plane | `just tailscale-acl diff/apply` on a local HuJSON file |
 | `svc:` Service object (name/tags/ports) | control plane, separate API resource | `just tailscale-acl vip-put <name> <file>` |
 | `services.tailscale.serve` (raw TCP forward) + Caddy vhost | this repo | normal Nix commit |
+
+## Before you start
+
+- Do all the work in a worktree (`use-a-worktree`).
+- Run `git add` before any `nix` command (flakes ignore untracked files).
+- Steps 2 to 5 change the control plane, and `tailscale-acl apply` may not
+  run in an agent session. Prepare the files and say so; the user runs
+  `apply` (AGENTS.md, "Network").
 
 ## Steps
 
@@ -67,6 +77,19 @@ Run `new-homelab-service`'s ladder (eval, `just modules`, `caddy adapt`, real bu
 - `tailscale serve status` shows `http://<name>...:443`, not `https://`. That is the #18381 display bug and does not mean HTTPS is off; trust `curl`.
 - App-generated links use the new hostname. A Forgejo `ROOT_URL` mismatch cost a switch once (`wiki/agent-lessons-learned.md` #41).
 
+## If something fails
+
+- A peer no longer lists the host in `tailscale status` after tagging: the
+  compensating grant is missing. Go back to step 2.
+- The policy endpoint rejects the ACL file with `unknown field "services"`:
+  the file has a top-level `"services"` key. Remove it and go back to step 5.
+- `vip-put` returns a bare routing 404: the endpoint used `/by-name/`. Go back
+  to step 5.
+- The bare-name `http://` redirects are unreachable: the Service object lists
+  only port 443. Go back to step 6.
+- `tailscale serve status` shows `http://` instead of `https://`: this is the
+  display bug under Verify, not a failure.
+
 ## Docs
 
 Run `wiki-sync`, including step 5: three pages below have `-for-agents.md` siblings with the same URL map and traps, and `just wiki-lint` fails if a date moves without its sibling. Likely stale: `wiki/config-structure/categories/reverse-proxy.md`, `tailscale-services/README.md`, the URL map in `wiki/homelab/reaching-services.md`, and any open issue this closes (`gh issue list --search "Tailscale Services"`).
@@ -80,4 +103,4 @@ Run `wiki-sync`, including step 5: three pages below have `-for-agents.md` sibli
 - `wiki/config-structure/categories/reverse-proxy.md`: Caddy's half, cert mechanism, why `permitCertUid` is scoped where it is.
 - `flake/scripts/tailscale-acl.py`: header has endpoint-naming traps (`/acl` not `/policy`, `/vip-services/{name}` not `/by-name/{name}`).
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_
