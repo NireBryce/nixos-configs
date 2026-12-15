@@ -7,7 +7,7 @@ when_to_use: Running any sops command, reading /run/secrets, asking which secret
 # Handling sops secrets without leaking them
 
 **Needs:** bash-guards
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

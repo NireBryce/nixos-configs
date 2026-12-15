@@ -6,7 +6,7 @@ when_to_use: Touching boot.initrd options or impermanence config, or before trus
 
 # Editing impermanence or initrd, and reading real disk state
 
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

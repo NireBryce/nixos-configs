@@ -6,7 +6,7 @@ when_to_use: Asked what's due, to review key expiry, or when a change adds or ro
 
 # Tending the maintenance schedule
 
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

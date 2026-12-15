@@ -6,7 +6,7 @@ when_to_use: Asked what a chord does in kitty, zsh, or bash with ble.sh, or to m
 
 # Keybinding cheat sheets
 
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 

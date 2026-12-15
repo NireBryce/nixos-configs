@@ -6,7 +6,7 @@ when_to_use: Candidates for a command show no descriptions in the ble.sh menu, a
 
 # cod completion descriptions
 
-**Form:** heuristics
+**Form:** reference
 
 ## Applies to
 
