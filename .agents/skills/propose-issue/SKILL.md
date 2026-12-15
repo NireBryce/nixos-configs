@@ -6,6 +6,8 @@ when_to_use: Noticing a defect unrelated to the current task, such as a doc comm
 
 # Proposing repo bugs for the issue tracker
 
+**Form:** procedure
+
 ## Applies to
 
 Use this skill when you are doing something else (building, reading a module,
@@ -51,6 +53,11 @@ Once `gh issue create` returns, the filing is outward-facing, like `ship`'s
 merge gate. One confirmation is enough because closing a wrongly filed issue
 costs nothing.
 
+## Before you start
+
+- Read-only until step 4: no worktree needed.
+- Read "Never a third-party repo" above; it decides the `--repo` flag.
+
 ## Steps
 
 1. **Verify, don't recall.** Re-open the file or re-run the command. Bugs here
@@ -87,10 +94,18 @@ costs nothing.
 5. **On no:** do not file, say so, and still leave whatever comment or
    `agent-lessons-learned.md` entry the bug warrants.
 
+## If something fails
+
+- `just threads` finds the bug already tracked: stop at step 2 and say where.
+- `gh issue create` is about to name another repo: stop. Go back to "Never a
+  third-party repo".
+- The cause in the draft came from memory or a report: read the code or rerun
+  the reproduction, or write "likely" (step 1).
+
 ## Calibrate
 
 This is a homelab, not production, and the repo has gone six months between
 commits. Propose only what would break the next session or boot; mention minor
 warts in your reply.
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_
