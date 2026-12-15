@@ -381,7 +381,8 @@ identifier is the account this config builds; in prose it claims who runs
 this repo, which is false for a fork or a fresh session.
 
 **Write plainly.** This applies to everything you write here: this file, rule
-files, skills, the wiki, code comments, commit messages, PR bodies. It
+files, skills, the wiki, code comments, commit messages, PR bodies, and every
+file under `_loose-ends/`, whatever its subfolder. It
 also applies to a README or any other doc you write in another repo, which has
 no copy of this file (2026-12-14: a `hellen` README written without the
 heading rule below was rewritten after the user called it yucky). The readers

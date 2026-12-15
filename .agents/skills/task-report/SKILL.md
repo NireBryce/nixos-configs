@@ -40,6 +40,7 @@ Chat is re-read on every call and dropped at compaction, and a PR body carries c
 - Title, then `_Last modified: YYYY-MM-DD_`, then a `_Status:_` line with the date written, who wrote it, what is left and when to delete it.
 - Sections: Question, Method, Results, Conclusions, Caveats. Put the criteria or rubric before the results, so a reader can see they were not fitted to them.
 - Date every state claim absolutely, refer to the person as "the user", and point at the file or command that holds a fact instead of copying its value.
+- Write plainly (`AGENTS.md`, "Write plainly"): results first, no emphasis or filler words, metaphors or narration of your own process ("I found", "we discovered"). A report is read after the session, without its chat.
 - Leave out security or threat analysis: this folder is public (`elly/infra-notes` is private).
 
 ### 3. Ship it with the work

@@ -65,7 +65,7 @@ _Last modified: YYYY-MM-DD_
 1. Finish the actual task first. The candidate is incidental to it.
 2. Apply the generality test. If it fails, stop; there is nothing to record.
 3. Run `grep -rln '<source path>' _loose-ends/extraction-candidates/` and update an existing file rather than adding a duplicate.
-4. Write the file, and update its `_Last modified:` line whenever you change it later. Keep the "General kernel" line free of secrets, tailnet/host names, and the user's email. The folder is committed, and the secrets guard hooks flag the obvious cases.
+4. Write the file in plain prose (`AGENTS.md`, "Write plainly"), and update its `_Last modified:` line whenever you change it later. Keep the "General kernel" line free of secrets, tailnet/host names, and the user's email. The folder is committed, and the secrets guard hooks flag the obvious cases.
 5. Mention it as a trailing clause in your report and in the commit message ("also recorded X as an extraction candidate").
 6. Put the decision in the PR body when the branch adds a skill, hook, checker or script: `Extraction: recorded in <path>`, or `Extraction: none: <reason>` when the generality test failed. `just agent pr` refuses the body without one.
 

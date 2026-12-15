@@ -59,6 +59,13 @@ names the fleet, not a host.
   "recently".
 - Point at the file or command that holds a fact instead of copying its value.
 - Refer to the person as "the user".
+- Write plainly, as `AGENTS.md` "Write plainly" defines it: the fact or
+  instruction first, then one sentence of reason; no emphasis or filler words,
+  metaphors, rhetorical questions or narration of your own process. This holds
+  for every note in this folder and its subfolders, whether or not the table
+  lists one for it. Readers open these long after the session, without its
+  chat. Quoted upstream text in a bug-report draft is the only exception.
+- Keep kaomoji, text faces and emoji out of notes here (`just no-faces`).
 - A filing to another project needs the user to ask for that filing in their
   own message. A file existing here is not that request.
 
