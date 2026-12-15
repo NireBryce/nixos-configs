@@ -33,18 +33,11 @@
 # reason: a crash surfaces as a hook error instead of vanishing.
 set -euo pipefail
 
-if ! command -v jq >/dev/null 2>&1; then
-    cat >/dev/null
-    printf '%s\n' '{"systemMessage":"secrets-guard-pretooluse: jq not on PATH, so this Bash command was NOT checked for sops -d / /run/secrets leaks. Install jq (packages-config/shell-apps/json-yaml-tools/jq.nix) to re-arm the guard."}'
-    exit 0
-fi
+. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
+require_jq secrets-guard-pretooluse "this Bash command was NOT checked for sops -d / /run/secrets leaks."
 
 input=$(cat)
 command=$(jq -r '.tool_input.command // empty' <<<"$input")
-# Running under ZCode? Read from the payload, as git-guard does: ZCode's
-# input carries camelCase copies (hookEventName, transcriptPath) that
-# Claude Code's snake_case input lacks.
-zcode=$(jq -r 'if has("hookEventName") or has("transcriptPath") then "1" else empty end' <<<"$input")
 
 # A `cat > file <<'EOF'` heredoc with a quoted delimiter is text being
 # written, not run: nothing in its body is expanded or executed, so a note
@@ -154,13 +147,6 @@ if [ -n "$reason" ]; then
             additionalContext: $reason
         }
     }'
-    # ZCode 3.17.2 ignored a JSON deny and blocked only on exit 2, showing
-    # stderr to the model (polymorph's docs/observed-zcode-session.md,
-    # 2026-11-04); 3.14.3 enforced the JSON (#448). Under ZCode do both.
-    if [ -n "$zcode" ]; then
-        printf '%s\n' "$reason" >&2
-        exit 2
-    fi
 fi
 
 exit 0

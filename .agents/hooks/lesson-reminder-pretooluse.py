@@ -15,7 +15,7 @@ Reminders, never decisions:
     impermanence guard, a warning the human should see too, stays its own
     hook; its topic sets `delivered_by` and is skipped here.)
   - **once per topic per session**: a topic is recorded as shown, keyed by
-    the payload's session id (`session_id`, or ZCode's `sessionId`), once the
+    the payload's session id (`session_id`), once the
     call that carried it has run: this hook records it as pending under the
     call's `tool_use_id`, and lesson-reminder-posttooluse.py (PostToolUse and
     PostToolUseFailure) confirms it. A denied call never confirms, so the next

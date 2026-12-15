@@ -105,8 +105,7 @@ Source: `flake/modules/general-config/system/home-manager/enable-home-manager.ni
 
 A command the agent harness runs at a fixed event: session start, before a
 tool call, or after one. Its JSON reply can deny, ask, warn or add context.
-Claude Code reads the list from `.agents/settings.json`; ZCode reads the same
-scripts from `.zcode/config.json`.
+Claude Code reads the list from `.agents/settings.json`.
 Source: `.agents/rules/agent-config.md`.
 
 ## Impermanence

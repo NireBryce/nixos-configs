@@ -65,9 +65,7 @@ rather than documenting a pipe for agents to remember. The tests
 `.agents/hooks/untrusted-output-posttooluse.sh` is wired in
 `.agents/settings.json` for two matchers. For `Bash` it matches the command
 string after the fact. For `WebFetch`, `WebSearch` and `mcp__claude_ai_*` (mail,
-calendar, drive, docs connectors) every call gets the reminder. ZCode has no
-tool for the second matcher, so `.polymorph/basecamp/decisions/zcode.toml` skips
-it there and only the `Bash` matcher reaches `.zcode/config.json`. It never
+calendar, drive, docs connectors) every call gets the reminder. It never
 blocks. The skip for already-fenced output is decided from the command, never
 from the output (the output is the attacker's text, and a skip keyed on a string
 in it would let that text turn the reminder off): a command that pipes into
@@ -80,12 +78,7 @@ them. Like the other guards it is a string matcher: a command that fetches
 third-party text without one of these words (`git fetch`, `cat` of a downloaded
 file) gets no reminder, and a word in a `grep` pattern gets a spurious one.
 
-**Not verified:** whether a PostToolUse `additionalContext` reaches the model
-under ZCode. The notes in `.agents/rules/agent-config.md` record that PreToolUse
-`systemMessage` is dropped there and say nothing about PostToolUse. Check it live
-before relying on the hook outside Claude Code.
-
 ## See also
 
-- [agent-config rules](../../.agents/rules/agent-config.md): hooks, permissions, ZCode.
+- [agent-config rules](../../.agents/rules/agent-config.md): hooks, permissions.
 - `wiki/experiments/durandal-auto-suspend-hang-for-agents.md`: the dump fields the probe clamps.

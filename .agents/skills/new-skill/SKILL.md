@@ -82,8 +82,7 @@ between the H1 and `## Applies to`, instead of a sentence of its own:
 ```
 
 `bash-guards` means the commands in the skill (git, `just`, nix, sops) are
-checked by hooks that match only the harness's `Bash` tool in Claude Code and
-ZCode. Another harness, shell or tool runs them unchecked. An agent in that
+checked by hooks that match only the harness's `Bash` tool in Claude Code. Another harness, shell or tool runs them unchecked. An agent in that
 position warns the user before starting and checks commands by hand (skill
 `guards-without-hooks`).
 

@@ -70,9 +70,9 @@
             inputs.nixpkgs.follows = "nixpkgs";
         };
 
-        # static check and generator for the agent hook configs
-        # (.polymorph/basecamp/; `nix run .#polymorph`). Experimental and
-        # unvetted upstream; it runs only as a check here, never in a hook.
+        # static check and generator for the agent hook configs. Its check
+        # and config were shelved with the ZCode hook support
+        # (_loose-ends/shelved/zcode/); `nix run .#polymorph` still works.
         polymorph = {
             url = "github:NireBryce/polymorph";
             inputs.nixpkgs.follows = "nixpkgs";

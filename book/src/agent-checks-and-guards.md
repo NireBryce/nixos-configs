@@ -12,12 +12,7 @@ contributor who only edits modules can skip it; the commit-time flow is in
 A [hook](glossary.md#hook-claude-code) is a command the agent harness runs at
 a fixed event. Its JSON reply decides whether the tool call goes ahead.
 Claude Code reads the hook list from `.agents/settings.json` (seen as
-`.claude/settings.json`). ZCode (a second agent harness) reads the same scripts from
-`.zcode/config.json`, which is generated from `.agents/settings.json` by
-[polymorph](https://github.com/NireBryce/polymorph) (a flake input, experimental
-and unvetted) and kept in step by the `polymorph` flake check, which fails when
-the generated file differs from what `polymorph manage generate` would write (`nix run
-.#polymorph -- manage generate` rewrites it). The events used are `SessionStart`, `PreToolUse`
+`.claude/settings.json`). The events used are `SessionStart`, `PreToolUse`
 (before a tool runs, matched by tool name: `Bash`, `Edit|Write|MultiEdit`,
 `Read|Grep|Glob`) and `PostToolUse` (after it runs).
 
@@ -47,19 +42,20 @@ a security boundary.
 | Layer | Triggered by | Enforces | On failure | Lives in |
 |---|---|---|---|---|
 | Session-start hook | Session start | Puts host, branch, worktree, dirty count, hooks path and helper names in context; sets `core.hooksPath` to `.githooks` when unset | Reminds | `.agents/hooks/session-start.sh` |
-| git guard | `Bash` call that runs git | No discarding uncommitted work; a pause before force pushes, branch force-deletes, history rewrites and similar | Denies discarding operations on a dirty tree (a clean tree passes); asks for the pause-worthy operations (denies under ZCode, except two routine cleanups) | `.agents/hooks/git-guard-pretooluse.sh` |
+| git guard | `Bash` call that runs git | No discarding uncommitted work; a pause before force pushes, branch force-deletes, history rewrites and similar | Denies discarding operations on a dirty tree (a clean tree passes); asks for the pause-worthy operations | `.agents/hooks/git-guard-pretooluse.sh` |
 | just guard | `Bash` call that runs `just` | A `Bash(just …)` allow rule only ever approves this repo's `.justfile` | Asks | `.agents/hooks/just-guard-pretooluse.sh` |
-| Untracked-nix guard | `Bash` call that evaluates the flake | `git add` before `nix eval` | Warns | `.agents/hooks/nix-untracked-guard-pretooluse.sh` |
+| Workflow guard | `Bash` call that runs git or gh | Worktree for branch-moving git; no push to `main`; filings only in this repo | Asks for the worktree and filing rules; denies a push to `main` | `.agents/hooks/workflow-guard-pretooluse.py` |
+| Untracked-nix guard | `Bash` call that evaluates the flake | `git add` before `nix eval` | Warns, once per session for the same files | `.agents/hooks/nix-untracked-guard-pretooluse.sh` |
 | Secrets command guard | `Bash` call that runs `sops` or touches `/run/secrets` | No decrypted file in output; metadata-only access to deployed secrets | Blocks | `.agents/hooks/secrets-guard-pretooluse.sh` |
 | Secrets read guard | `Read`, `Grep` or `Glob` | No read-tool access under `/run/secrets` or `/run/secrets.d` | Blocks | `.agents/hooks/secrets-read-guard-pretooluse.sh` |
-| Secrets output scan | After a `Bash` call | Flags secret-shaped text in the output | Blocks after the call has run, with a reason telling the agent to name it only | `.agents/hooks/secrets-guard-posttooluse.sh` |
+| Secrets output scan | After a `Bash`, `Read`, `Grep`, `WebFetch` or `mcp__*` call | Flags secret-shaped text in the output | Blocks after the call has run, with a reason telling the agent to name it only | `.agents/hooks/secrets-guard-posttooluse.sh` |
 | Untrusted-output reminder | After a `Bash` call that fetches third-party text, and after `WebFetch`, `WebSearch` and `mcp__claude_ai_*` calls | Third-party output is data, not instructions | Reminds | `.agents/hooks/untrusted-output-posttooluse.sh` |
-| Impermanence edit guard | `Edit`/`Write` in the impermanence tree or a host hardware module | Safety context before the edit | Warns | `.agents/hooks/impermanence-edit-guard-pretooluse.sh` |
+| Impermanence edit guard | `Edit`/`Write`, or a `Bash` write, in the impermanence tree or a host hardware module | Safety context before the edit | Warns | `.agents/hooks/impermanence-edit-guard-pretooluse.sh` |
 | Lesson-reminder hook ([lessons](glossary.md#lesson)) | `Bash` or `Edit`/`Write` matching a topic in `.agents/lessons-map.toml` | The lesson for that area, once per session | Reminds | `.agents/hooks/lesson-reminder-pretooluse.py` |
+| Choices reminder | The agent finishes a turn (`Stop`) | A turn that changed something reports its "Choices I made" section | Blocks the stop once | `.agents/hooks/choices-reminder-stop.py` |
 | Edit-check hook | After an `Edit`/`Write` | Stale sibling pair, shell-shaped `${…}` in a Nix `''` string, untracked new module | Reminds | `.agents/hooks/edit-check-posttooluse.sh` |
-| ZCode canary | `Bash` call | Detects that the ZCode payload detection may be disarmed | Warns | `.agents/hooks/zcode-canary-pretooluse.sh` |
 | pre-commit | `git commit` | [Lint ratchet](glossary.md#lint-ratchet), or the [offline checks](glossary.md#offline-checks) where nix cannot run | Blocks the commit | `.githooks/pre-commit` |
-| commit-msg | `git commit` | Canonical `Co-Authored-By: Claude` trailer; no kaomoji or text faces in the message | Rewrites the trailer; blocks the commit on a face | `.githooks/commit-msg` |
+| commit-msg | `git commit` | Canonical `Co-Authored-By: Claude` trailer, added when missing and `CLAUDECODE` is set; no kaomoji or text faces in the message | Rewrites or adds the trailer; blocks the commit on a face | `.githooks/commit-msg` |
 | pre-push | `git push` | Preflight's offline steps where nix cannot run | Blocks the push | `.githooks/pre-push` |
 | `just wiki-lint` | [Preflight](glossary.md#preflight), CI, by hand | Docs agree with the repo | Fails | the factcheck flake input (`flake/scripts/factcheck.sh`), with this repo's checkers in `tools/docchecks/` |
 | `just modules` | Preflight, CI, by hand | No untracked `.nix`; no `mkOption` outside a `*-options.nix` file; static and evaluated module graphs agree | Fails | `flake/scripts/modules.py` |
@@ -95,12 +91,6 @@ The guard works in two tiers.
   `stash drop` or `clear`, `restore` onto the worktree, `read-tree -u`,
   `worktree remove --force`, and resetting an existing branch pointer.
 
-Under ZCode an ask resolves to allow, so the ask tier becomes denies. Two
-routine cleanup steps the skills use are exempt when run as a single
-command: the post-merge remote branch delete and `worktree remove --force`.
-The remote delete is never exempt for a command that names `experimental` or
-`main`.
-
 The status checks run with `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`
 cleared and `core.fsmonitor` off, so the check never runs a program the
 repository's config names.
@@ -116,8 +106,25 @@ rule matches only the command text. The guard resolves which justfile each
 - a `JUST_*` variable is set in the environment;
 - it cannot parse the call.
 
-The guard asks and never denies. Under ZCode, which reads no allow rules, it
-does nothing.
+The guard asks and never denies.
+
+## The workflow guard
+
+`workflow-guard-pretooluse.py` makes three of `AGENTS.md`'s rules checks. It
+splits the command with `shlex`, so a word inside a quoted message or a
+heredoc body is not a command.
+
+- `git commit`, `merge`, `rebase`, `cherry-pick`, `revert`, `am`, and creating
+  a branch with `checkout -b` or `switch -c`, in this repo's main checkout
+  (not a linked worktree) ask. The user answers the ask when they have said to
+  work in the shared checkout.
+- A `git push` whose destination is `main` (a refspec, or a bare push while
+  `main` is checked out) is denied. A deny, not an ask, because an ask does
+  nothing under `--permission-mode auto`.
+- `gh issue|pr|release|label|repo` commands that create or change something,
+  and mutating `gh api` calls, ask when the repo they target (`-R`/`--repo`,
+  the endpoint path, or the origin of the working directory) is not
+  `NireBryce/nixos-configs`. `gh pr create --base main` asks too.
 
 ## The untracked-nix guard
 
@@ -125,10 +132,13 @@ A flake in a git repository ignores untracked files, so a module written
 minutes ago does not exist for the evaluation. The guard matches `nix eval`,
 `build`, `run`, `develop`, `profile` and `flake`, `nh os|home|d`, and the
 `just` recipes that evaluate (`build`, `boot`, `switch`, `check`, `update`,
-`diff`, `fingerprint`, `fingerprint-home`). It runs `git ls-files --others` in
+`diff`, `fingerprint`, `fingerprint-home`), including with options before
+the subcommand (`nix --option x y eval`) and `name=value` overrides before
+the recipe (`just host=nire-cube build`). It runs `git ls-files --others` in
 the repository containing the call's working directory, so it is correct
 inside a worktree. It warns and never asks, because untracked files are often
-intended.
+intended. For the same set of files it says so once per session; a changed
+set says it again.
 
 ## The secrets guards
 
@@ -141,8 +151,12 @@ intended.
 - Read guard (`Read|Grep|Glob`). It denies a call whose normalized target is
   under `/run/secrets` or `/run/secrets.d`, and a Grep rooted at `/` or
   `/run`. In Claude Code, `permissions.deny` in `.agents/settings.json` has
-  matching `Read(...)` rules; the hook is the version ZCode can enforce.
-- Output scan (`PostToolUse`, `Bash`). On a hit it tells the agent to stop,
+  matching `Read(...)` rules; the hook also covers Grep and Glob.
+- Output scan (`PostToolUse`; `Bash`, `Read`, `Grep`, `WebFetch` and
+  `mcp__*`). It reads every string in the tool's response, and matches
+  Tailscale, age, GitHub, Anthropic and AWS key shapes and private key
+  blocks. Reading a file that holds a fake fixture of one of those shapes
+  (`tests/test_guards.py`) trips it. On a hit it tells the agent to stop,
   refer to the value by name only, and flag rotation. Ciphertext
   (`ENC[...]`) is not flagged.
 
@@ -157,10 +171,42 @@ section and the skill `impermanence-initrd`. For a host hardware module it
 also recommends `just boot` over `just switch`.
 
 It warns and does not ask, because most edits there are ordinary
-maintenance. It matches paths only, so a Bash-tool edit of the same files
-does not trip it. It also delivers the `impermanence` topic of the lessons
+maintenance. It matches paths. A `Bash` command is checked too, but only
+when its text names one of those paths and also carries a writing verb
+(`sed -i`, `tee`, `cp`, `mv`, `rm`, a `>` redirect, ...); a write through a
+variable is not seen. It also delivers the `impermanence` topic of the lessons
 map; that topic names the guard in `delivered_by`, so the lesson-reminder
 hook skips it.
+
+## The choices reminder
+
+`choices-reminder-stop.py` runs when the agent finishes a turn. If the turn
+edited a file, or ran `git commit|push|merge|rebase`, `gh pr|issue create|...`,
+`just switch|boot`, `sed -i` or `tee`, and no assistant text in the turn
+contains "Choices I made", it blocks the stop once with a reminder. The
+second stop (`stop_hook_active`) passes, so it cannot loop; an agent with no
+choices to list finishes again unchanged.
+
+The hook reads the transcript the harness names in `transcript_path`, and
+takes every entry after the last user message that is not a tool result.
+Limits:
+
+- It cannot tell "no choices" from "forgot the section". `AGENTS.md` says to
+  omit the section when there are no choices, so a clean change costs one
+  extra model turn: the block, then a second finish.
+- It matches the phrase "Choices I made" and does not read what follows, so
+  an empty heading passes.
+- A turn that only reads, or only answers a question, passes.
+- A payload or transcript it cannot parse passes silently, so a change in
+  Claude Code's transcript shape turns the reminder off without a message.
+  The fixtures use synthetic transcripts in the shape this hook expects.
+- Not verified in a live session: that Claude Code sends `transcript_path`
+  and `stop_hook_active` as described, and that a block reason reaches the
+  model as a reminder. Check the first real stop after changing this hook.
+
+To remove it, delete the `Stop` entry in `.agents/settings.json` and the
+script together: the wiring test fails when a hook script on disk is not
+wired.
 
 ## The lesson-reminder hook
 
@@ -187,14 +233,6 @@ The hook runs three checks after a write:
 
 The edit has already happened, so the hook never blocks.
 
-## The ZCode canary
-
-The git and just guards detect ZCode from camelCase fields in the hook
-payload. The canary cross-checks that against `ZCODE_PROJECT_DIR` in the
-environment. When the environment says ZCode but the payload carries none of
-the camelCase fields, it warns on every Bash call. The reverse mismatch
-produces no message.
-
 ## Git hooks
 
 The hooks in `.githooks/` run only once `core.hooksPath` points at that
@@ -215,6 +253,9 @@ every worktree. The commit-time flow is in
   reject a message containing a kaomoji or text face (`no_faces.py
   message`): those belong in the chat transcript only (`AGENTS.md`,
   Conventions).
+- `commit-msg` also appends `Co-Authored-By: Claude` to a message that has
+  no `Co-Authored-By` line when `CLAUDECODE` is set, which Claude Code sets
+  for every command it runs.
 - `pre-push` does nothing where nix works. Where `with-nix-tools.sh`
   exits 75 it runs `offline_checks.py preflight`.
 
@@ -231,7 +272,7 @@ The [offline checks](glossary.md#offline-checks) have two modes:
 | Harness | Hooks enforced | Evidence |
 |---|---|---|
 | Claude Code, including through the Claude Agent SDK (t3code) | Yes | Fires for every tool call; a hook added mid-session fires without a restart; `Monitor` fires hooks. Observed in a live t3code session with polymorph's discovery logger (its notes: polymorph's `docs/observed-t3code.md`). |
-| ZCode | Yes, with limits | Live-checked on ZCode 3.14.3 (#448): every hook fires; an `ask` is treated as allow, so the must-hold guards deny there. On ZCode 3.17.2 (polymorph's `docs/observed-zcode-session.md`) a JSON deny was ignored and only exit 2 blocked, so under ZCode each deny also exits 2 with its reason on stderr. |
+| ZCode | No (support shelved) | `_loose-ends/shelved/zcode/` holds the hook config, the canary and the observations. |
 | Any other harness | No | Nothing runs the hooks. Use `guard-check` (below), an honor system. |
 
 Two behaviours of the post-call scan to know: a background `Bash` command or
@@ -241,14 +282,13 @@ output therefore sees a background command's launch, not its output.
 
 [polymorph](https://github.com/NireBryce/polymorph) is the tool being built to
 generate hook configs for more harnesses from `.agents/settings.json`. It is
-experimental and unvetted, no mapping other than Claude Code's and ZCode's is
-verified, and none has been shown to deny a command in a live session, so it
-adds no enforcement to the table yet. The open work is
-[polymorph issue 1](https://github.com/NireBryce/polymorph/issues/1).
+experimental and unvetted, and none of its mappings has been shown to deny a
+command in a live session, so it adds no enforcement to the table. The open
+work is [polymorph issue 1](https://github.com/NireBryce/polymorph/issues/1).
 
 ## Running the guards by hand
 
-The hook scripts run only inside Claude Code and ZCode, and only on their
+The hook scripts run only inside Claude Code, and only on their
 `Bash` tool. For any other harness, shell or tool,
 `just agent guard-check -- '<command>'` (`.agents/scripts/guard_check.py`)
 builds the same `PreToolUse` payload and pipes it through every hook that
@@ -383,7 +423,7 @@ forms itself, and a hook's deny outranks an allow rule.
 
 ## Sources
 
-- `.agents/settings.json`, `.zcode/config.json`, `.agents/lessons-map.toml`
+- `.agents/settings.json`, `.agents/lessons-map.toml`
 - `.agents/hooks/` scripts named in the table; `.agents/hooks/lessons_map.py`,
   `.agents/hooks/nix_shell_interp.py`
 - `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`

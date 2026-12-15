@@ -30,11 +30,8 @@
 set -uo pipefail
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
-if ! command -v jq >/dev/null 2>&1; then
-    cat >/dev/null
-    printf '%s\n' '{"systemMessage":"edit-check-posttooluse: jq not on PATH, so this edit was NOT checked (wiki siblings, Nix string interpolation, untracked module). Install jq (packages-config/shell-apps/json-yaml-tools/jq.nix) to re-arm the hook."}'
-    exit 0
-fi
+. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
+require_jq edit-check-posttooluse "this edit was NOT checked (wiki siblings, Nix string interpolation, untracked module)."
 
 input=$(cat)
 file=$(jq -r '.tool_input.file_path // empty' <<<"$input" 2>/dev/null || true)

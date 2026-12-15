@@ -13,6 +13,10 @@
 # not a silent no-op under an auto permission mode (git-guard's header has
 # the full mechanism).
 #
+# The warning is said once per session for the same set of untracked files
+# (state under XDG_RUNTIME_DIR or /tmp, keyed by the payload's session id); a
+# changed set says it again.
+#
 # Known limits: the match is a string pattern, so `echo nix eval` warns and
 # a flake-ref form like `nix run nixpkgs#hello` warns though it never reads
 # this repo -- over-warning is the safe direction here. `nix fmt` and
@@ -25,18 +29,19 @@
 # check and would double-warn.
 set -euo pipefail
 
-# No jq: say so (JSON built by hand) instead of allowing silently -- the
-# same fail-visible rule as secrets-guard-pretooluse.sh's header.
-if ! command -v jq >/dev/null 2>&1; then
-    cat >/dev/null
-    printf '%s\n' '{"systemMessage":"nix-untracked-guard: jq not on PATH, so this command was NOT checked for untracked .nix files. Install jq (packages-config/shell-apps/json-yaml-tools/jq.nix) to re-arm the guard."}'
-    exit 0
-fi
+. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
+require_jq nix-untracked-guard "this command was NOT checked for untracked .nix files."
 
 input=$(cat)
 command=$(jq -r '.tool_input.command // empty' <<<"$input")
 
-if ! grep -qE '\bnix[[:space:]]+(eval|build|run|develop|profile|flake)\b|\bnh[[:space:]]+(os|home|d)\b|\bjust[[:space:]]+(build|boot|switch|check|update|diff|fingerprint|fingerprint-home)\b' <<<"$command"; then
+# `nix` may carry options before its subcommand (`nix --option x y eval`), and
+# `just` may carry `name=value` overrides before the recipe (`just
+# host=nire-cube build`, the form AGENTS.md teaches).
+nix_re='\bnix([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*){0,2})*[[:space:]]+(eval|build|run|develop|profile|flake)\b'
+nh_re='\bnh[[:space:]]+(os|home|d)\b'
+just_re='\bjust([[:space:]]+[A-Za-z_][A-Za-z0-9_-]*=[^[:space:]]*)*[[:space:]]+(build|boot|switch|check|update|diff|fingerprint|fingerprint-home)\b'
+if ! grep -qE "$nix_re|$nh_re|$just_re" <<<"$command"; then
     exit 0
 fi
 
@@ -48,11 +53,26 @@ cwd=$(jq -r '.cwd // empty' <<<"$input")
 root=$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null) || exit 0
 
 untracked=$(git -C "$root" ls-files --others --exclude-standard -- '*.nix')
+
+# Say it once per session for the same set of files: the warning repeated on
+# every eval is noise once it has been read. The set changing (a file added or
+# removed) says it again. No session id, no memory.
+if [ -n "$untracked" ]; then
+    session=$(jq -r '.session_id // empty' <<<"$input")
+    session=${session//[^A-Za-z0-9_-]/}
+    if [ -n "$session" ]; then
+        state="${XDG_RUNTIME_DIR:-/tmp}/nix-untracked-guard-$session"
+        fingerprint=$(cksum <<<"$untracked")
+        if [ -f "$state" ] && [ "$(cat "$state")" = "$fingerprint" ]; then
+            exit 0
+        fi
+        printf '%s\n' "$fingerprint" >"$state" 2>/dev/null || true
+    fi
+fi
 if [ -n "$untracked" ]; then
     count=$(wc -l <<<"$untracked")
-    # systemMessage reaches only the human (Claude Code's UI; ZCode drops it for
-    # PreToolUse); hookSpecificOutput.additionalContext is what reaches the
-    # model, in both harnesses. Hence both.
+    # systemMessage reaches only the human (Claude Code's UI);
+    # hookSpecificOutput.additionalContext is what reaches the model. Hence both.
     jq -n --arg count "$count" --arg first "$(head -n 1 <<<"$untracked")" \
         '("UNTRACKED .nix FILES (" + $count + ", e.g. " + $first + "): flakes ignore untracked files, so anything not git-added is invisible to this evaluation -- git add before trusting its result (AGENTS.md, \"git add before nix eval\").") as $m
          | { systemMessage: ("⚠️  " + $m),
