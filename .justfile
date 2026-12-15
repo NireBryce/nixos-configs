@@ -258,6 +258,10 @@ wiki-concepts-test:
 skill-form-test:
     python3 flake/scripts/tests/test_skill_form.py
 
+# Fixture tests for the skill-lessons wiki-lint check (a skill named as a lesson's Home must cite it as §N); pure stdlib; in preflight and CI
+skill-lessons-test:
+    python3 flake/scripts/tests/test_skill_lessons.py
+
 # Fixture tests for the skill-refs wiki-lint check (a "`skill` step N" citation must resolve to a numbered step); pure stdlib; in preflight and CI
 skill-refs-test:
     python3 flake/scripts/tests/test_skill_refs.py

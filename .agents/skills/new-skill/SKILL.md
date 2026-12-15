@@ -140,7 +140,10 @@ not once at the start, is `heuristics`.
   commands, so they have one place to change;
 - a verification step that says which rung you reached (see AGENTS.md);
 - "If something fails": each item gives the symptom and the step to go back
-  to.
+  to. Take the symptoms from real incidents where there are any: `just agent
+  lessons` lists the lessons for an area, and a lesson whose `Home:` names the
+  skill must be cited in it as `§N` (the `skill-lessons` check fails
+  otherwise; `just skill-lessons-test` runs its tests).
 
 A heading is for navigation and the text under it is for clarity
 (`AGENTS.md`, "Write plainly"). Readers skim without re-reading the heading, so

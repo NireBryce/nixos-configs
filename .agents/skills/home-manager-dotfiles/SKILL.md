@@ -22,7 +22,7 @@ The option type is `types.lines`, so two modules declaring one file both contrib
 
 ## Reading a generated dotfile: false negatives
 
-- **Attribute names are inconsistent.** `".zshrc"`, `"./.zshrc"` and full `/home/elly/...` paths all occur. A wrong name returns an empty result, not an error, which looks the same as a real negative. Run `just dotfiles` first to get the actual names.
+- **Attribute names are inconsistent.** `".zshrc"`, `"./.zshrc"` and full `/home/elly/...` paths all occur. A wrong name returns an empty result, not an error, which looks the same as a real negative (§22). Run `just dotfiles` first to get the actual names.
 - **Some entries have no `.text`**, only `.source` (`.bashrc`). Read the owning option instead (`programs.bash.initExtra`).
 
 ## rc ordering is load-bearing

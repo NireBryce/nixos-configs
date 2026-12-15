@@ -1,6 +1,6 @@
 # Lessons learned
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-14_
 
 > **Written by Claude Code, for Claude Code**, and largely a record of its own
 > mistakes, so the "I" in the articles is a machine with no memory of having
@@ -20,7 +20,8 @@ mechanically, or `none`. The full account of §N is
 - **Look one up by task:** read the group you're in.
 - **Adding one:** take the next number, write the article, add the entry to
   the group where it applies, and put the rule in its Home too; a lesson only
-  this page states reaches nobody. If it applies to particular paths or
+  this page states reaches nobody. When the Home is a skill, the skill cites
+  the lesson as `§N` (`factcheck skill-lessons` fails otherwise). If it applies to particular paths or
   commands, give it a topic in [`.agents/lessons-map.toml`](../.agents/lessons-map.toml)
   too, so the lesson-reminder hook puts it in front of the next agent at that
   moment. `none` under Enforced is an honest answer and a candidate for a

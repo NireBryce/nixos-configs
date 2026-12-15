@@ -29,6 +29,7 @@ steps = [
     { run = "just wiki-gen-test" },
     { run = "just wiki-concepts-test" },
     { run = "just skill-form-test" },
+    { run = "just skill-lessons-test" },
     { run = "just skill-refs-test" },
     { run = "just factcheck-test" },
     { run = "python3 wiki/meta/scripts/test_mdfence.py" },
