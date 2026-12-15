@@ -6,15 +6,33 @@ when_to_use: Asked to lint, tighten, trim or make more concise the wiki, a skill
 
 # Trimming docs for conciseness
 
-**Form:** heuristics
+**Form:** procedure
 
 ## Applies to
 
 Use when asked to "lint", "tighten", "trim", or "make more concise" the wiki, `.agents/skills/*/SKILL.md`, or `AGENTS.md`. Do not use it to fix a stale fact (`wiki-sync`), write a new page (`new-wiki-page`), or edit module code comments (`wiki/config-structure/module-style-guide.md`).
 
-## Baseline first
+## Before you start
 
-Run `just wiki-lint` before editing and note the REVIEW findings. After editing, hard findings must be zero and REVIEW findings must not have grown.
+- Do all the work in a worktree (`use-a-worktree`).
+
+## Steps
+
+1. **Run `just wiki-lint` before editing** and note the REVIEW findings.
+2. **Rank the candidates.** Run `wc -w` on them and work biggest-first, in tiers: full rewrite for the worst offenders, targeted edits where the text is already tight.
+3. **Read the whole file before editing**; much prose is load-bearing as listed below.
+4. **Edit** with the rules below: keep what "What lint pins in place" and "Keep" list, cut per "Cut", fix tone per "Rewrite for a plain tone", and trim a pair per "Trimming a pair". "Calibrate" says how far to go.
+5. **Fix factual drift you notice in passing** in the same change and call it out in the commit message (wiki-sync's rule).
+6. **Run `just wiki-lint` again.** Hard findings must be zero and REVIEW findings must not have grown.
+7. **After a big trim, run `just wiki-restatement`.** It shows where the same prose now lives in two layers, which is the next session's stale-claim risk.
+
+Say which rung you reached: lint passes, nothing built or run.
+
+## If something fails
+
+- A hard finding after the trim names a sibling, a Contents block or an anchor: restore what lint pins (next section) and rerun step 6. After a heading change, run `factcheck fix-contents <page>`.
+- A REVIEW count grew: find the page that gained it with step 1's list and undo that cut.
+- An inbound `page.md#anchor` link broke: a heading was renamed. Restore the heading, or fix every link found by grepping `page.md#`.
 
 ## What lint pins in place
 
@@ -66,12 +84,5 @@ Trim a page with a `-for-agents.md` sibling from opposite directions:
 
 - The metric is facts per sentence, not word count. Do not gut agent-lessons-learned's numbered lessons, or a skill made of real incidents, for marginal savings; trim their narration and intros.
 - Wiki pages stay human-readable prose. Skills may be terser. A `-for-agents.md` sibling is terser still; it is the one place in `wiki/` where prose readability is not the goal.
-
-## Method
-
-1. Run `wc -w` on the candidates and work biggest-first, in tiers: full rewrite for the worst offenders, targeted edits where the text is already tight.
-2. Read the whole file before editing; much prose is load-bearing as listed above.
-3. Fix factual drift you notice in passing in the same change and call it out in the commit message (wiki-sync's rule).
-4. After a big trim, run `just wiki-restatement`. It shows where the same prose now lives in two layers, which is the next session's stale-claim risk.
 
 _Last modified: 2026-12-15_

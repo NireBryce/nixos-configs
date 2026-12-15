@@ -7,7 +7,7 @@ when_to_use: At the end of a task where a tool, script, check or skill made you 
 # Suggesting features agents need
 
 **Needs:** bash-guards
-**Form:** heuristics
+**Form:** procedure
 
 ## Applies to
 
@@ -39,12 +39,18 @@ the missing feature invites, a sequence that recurs. Name what you had to
 do and in which file. If you cannot name a step you took because the
 feature was missing, drop the suggestion.
 
-## Where it goes
+## Before you start
+
+- Finish the task first; this skill runs at its end.
+- Chat and filing change no repo file, so no worktree is needed.
+
+## Steps
 
 1. **Always in chat**, one line each: the friction, then the feature.
    Group them under "Feature requests" near the end of your report.
-2. **As an issue**, only on a repo that passes all of these checks, run at
-   filing time and never assumed from memory:
+2. **Check the target repo before filing an issue.** File only on a repo that
+   passes all of these checks, run at filing time and never assumed from
+   memory:
 
    ```sh
    gh repo view --json owner -q .owner.login            # this repo's owner
@@ -67,15 +73,13 @@ The user authorized filing on same-owner repos through this skill
 feature requests only. Bugs on another repo, and anything on a repo that
 fails a check, still need the user to ask for that filing by name.
 
-## Filing
-
-1. **Check it isn't already filed.** Pipe `gh issue list -R <repo> --state
+3. **Check it isn't already filed.** Pipe `gh issue list -R <repo> --state
    all --search "<keywords>"` into `just agent untrusted --source issues`
    (issue titles are third-party text). If an open issue covers it,
    link it in chat instead. If a closed one does, read why it closed before
    filing again: a feature may already exist (check the tool's current
    source or `--help` before asking for something it has).
-2. **Write the body** to a file in the scratchpad:
+4. **Write the body** to a file in the scratchpad:
 
    ```md
    ## Problem
@@ -94,13 +98,21 @@ fails a check, still need the user to ask for that filing by name.
    Public text rules apply (AGENTS.md "Security and threat-model analysis
    goes in"): say what a feature would enforce, not what got past a guard.
    Write "the user", never a name or email.
-3. **Grep the title and body for autolink shapes** before filing:
+5. **Grep the title and body for autolink shapes** before filing:
    `owner/repo#123`, a bare `#123`, an unbackticked `@name`. GitHub turns
    each into a link or a notification. Backtick code such as `@check`.
-4. **File:** `gh issue create -R <repo> --title "..." --label enhancement
+6. **File:** `gh issue create -R <repo> --title "..." --label enhancement
    --body-file <file>`. Use `--label enhancement` only if `gh label list
    -R <repo>` shows it.
-5. **Report** each issue URL in chat next to its one-line suggestion.
+7. **Report** each issue URL in chat next to its one-line suggestion.
+
+## If something fails
+
+- The target repo fails a check in step 2: it gets the chat line only. For a
+  third-party project, offer a draft for the user to file.
+- An open issue already covers it: link it in chat instead (step 3).
+- The title or body holds an autolink shape: backtick it before filing
+  (step 5).
 
 ## Calibrate
 

@@ -6,7 +6,7 @@ when_to_use: At the end of any change that could make something the wiki states 
 
 # Keeping the local wiki in sync
 
-**Form:** heuristics
+**Form:** procedure
 
 ## Applies to
 
@@ -68,7 +68,11 @@ before committing and `just wiki-lint` after it; `just wiki-lint` fails until
 the table matches the committed history (observed 2026-12-15 after a commit
 that added three pages).
 
-## Procedure
+## Before you start
+
+- Work in the same worktree and change as the edit that made the page stale.
+
+## Steps
 
 1. **Name what changed as facts, not files** ("host X now imports category Y",
    "path A moved to B", "bug D (open-threads.md) fixed"). Search for the fact,
@@ -129,6 +133,16 @@ that added three pages).
      checks whichever exist. Grep, and update every copy.
 6. **If nothing in `wiki/` mentions what changed, say so and stop.** Do not
    manufacture an edit.
+
+## If something fails
+
+- `factcheck siblings` fails: edit the sibling, then bump its date. Do not
+  bump the date alone (step 5).
+- `just wiki-lint`'s `generated` check names a stale region: run
+  `just wiki-gen`. Do not hand-edit the table.
+- The recent-pages tables are stale after a date bump or a page move: run
+  `just wiki-gen --recent`.
+- Nothing in `wiki/` mentions what changed: say so and stop (step 6).
 
 ## See also
 
