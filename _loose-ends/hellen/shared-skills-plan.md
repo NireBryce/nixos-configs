@@ -5,7 +5,8 @@ _Last modified: 2026-12-14_
 Written 2026-12-14. Delete this note when every plugin in "Plugin split" has
 moved to `NireBryce/hellen` and this repo installs it from there, or when the
 user drops the plan. Trackers: [nixos-configs#722](https://github.com/NireBryce/nixos-configs/issues/722)
-and [hellen#1](https://github.com/NireBryce/hellen/issues/1).
+and [hellen#1](https://github.com/NireBryce/hellen/issues/1). The state at the
+end of the first session is in [`handoff-2026-12-14.md`](handoff-2026-12-14.md).
 
 ## What it is
 
