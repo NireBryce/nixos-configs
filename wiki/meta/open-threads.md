@@ -82,11 +82,15 @@ unverified. The Claude driver is blocked in the tool, with its reason.
 
 [hellen](https://github.com/NireBryce/hellen) is to hold the generic skills
 developed here, as a Claude Code plugin marketplace, so they stop being
-copied by hand into other repos. As of 2026-12-14 it holds only a `LICENSE`.
-The plan, the decisions already made and the open design questions are in
+copied by hand into other repos. As of 2026-12-14 it holds a license, a README
+and an `AGENTS.md`, and no plugin yet. The plan, the decisions already made and
+the open design questions are in
 [`../../_loose-ends/hellen/shared-skills-plan.md`](<../../_loose-ends/hellen/shared-skills-plan.md>).
+The state at the end of the first session, and the next step, are in
+[`../../_loose-ends/hellen/handoff-2026-12-14.md`](<../../_loose-ends/hellen/handoff-2026-12-14.md>).
 Trackers: [nixos-configs#722](https://github.com/NireBryce/nixos-configs/issues/722)
-and [hellen#1](https://github.com/NireBryce/hellen/issues/1).
+(the effort), [nixos-configs#730](https://github.com/NireBryce/nixos-configs/issues/730)
+(the handoff) and [hellen#1](https://github.com/NireBryce/hellen/issues/1).
 
 ## Not tracked, on purpose
 
