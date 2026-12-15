@@ -14,7 +14,7 @@ Read `WARN-impermanence.nix` before changing anything near this. Which hosts wip
 
 ## The shell's view is a mount namespace
 
-`lsblk`, `findmnt` and `/etc` describe the shell's own mount namespace, not the host's. On tenacity they showed `/` as tmpfs, `/dev/mapper/enc` at `/etc/xdg`, empty UUID columns, and an `/etc` missing files the system has. Read literally, that says the disk does not match the hardware module (a stop-and-ask condition). The disk matched.
+`lsblk`, `findmnt` and `/etc` describe the shell's own mount namespace, not the host's (§19). On tenacity they showed `/` as tmpfs, `/dev/mapper/enc` at `/etc/xdg`, empty UUID columns, and an `/etc` missing files the system has. Read literally, that says the disk does not match the hardware module (a stop-and-ask condition). The disk matched.
 
 Use these sources instead; none is rewritten by the namespace and none needs privileges:
 
