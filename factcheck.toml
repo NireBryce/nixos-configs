@@ -61,5 +61,6 @@ load = ["tools/docchecks/tree.py",
         "tools/docchecks/skill_form.py",
         "tools/docchecks/skill_lessons.py",
         "tools/docchecks/skill_refs.py",
+        "tools/docchecks/skill_raw_gh.py",
         "tools/docchecks/concepts.py",
         "tools/docchecks/recent_regions.py"]

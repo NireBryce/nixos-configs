@@ -215,6 +215,18 @@ body.
   changed after their date, and `docs-audit-all` audits the claims.
 - Write it as the last line. Content after it is not part of the skill.
 
+## Reading remote text
+
+The repo is public, so anyone can comment on a PR or issue, and a CI log
+carries text from every tool in the build. A skill never tells an agent to run
+a `gh` form that prints that text raw: `pr view` with `--comments`,
+`issue view`, an `api` call on a comments, reviews or issues path, or `run view`
+with `--log-failed`. Use `just agent gh-text pr|issue <n>`, which
+prints the repository owner's text as written and fences every other
+account's, or pipe the output through `just agent untrusted --source NAME`.
+The `skill-raw-gh` check (`just wiki-lint`; `just skill-raw-gh-test` runs its
+tests) fails a skill line that runs one of those commands without either.
+
 ## Frontmatter keys
 
 Any key in the frontmatter table at code.claude.com/docs/en/skills is allowed,

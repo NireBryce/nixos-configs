@@ -19,6 +19,7 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
+| [Third-party text in an agent's context](../llm-aided-dev/untrusted-text.md) | `wiki/llm-aided-dev/untrusted-text.md` | 2026-12-15 |
 | [Lessons learned](../agent-lessons-learned.md) | `wiki/agent-lessons-learned.md` | 2026-12-14 |
 | [56. Link a PR or issue as a markdown link with its full URL](../agent-lessons-learned/56-link-prs-as-full-urls.md) | `wiki/agent-lessons-learned/56-link-prs-as-full-urls.md` | 2026-12-14 |
 | [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-14 |
@@ -33,7 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [55. A test that commits ignores the user's git config](../agent-lessons-learned/55-test-commits-ignore-user-git-config.md) | `wiki/agent-lessons-learned/55-test-commits-ignore-user-git-config.md` | 2026-12-05 |
 | [Concepts glossary](../concepts/glossary.md) | `wiki/concepts/glossary.md` | 2026-12-05 |
 | [Auto-suspend hang on nire-durandal](../experiments/durandal-auto-suspend-hang.md) | `wiki/experiments/durandal-auto-suspend-hang.md` | 2026-12-03 |
-| [`desktop-env` — `general-config/desktop-env/`](../config-structure/categories/desktop-env.md) | `wiki/config-structure/categories/desktop-env.md` | 2026-11-28 |
 
 <!-- /generated -->
 

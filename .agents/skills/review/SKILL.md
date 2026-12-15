@@ -90,7 +90,7 @@ A lock move is the change most likely to pass CI and still be wrong. Check:
   under `--no-build`) names where it was read (changelog, source) or says it
   is unverified. "Looked it up" is not a source.
 - **A link dropped from the docs** (an upstream issue) is dropped only because
-  the issue is closed. Check with `gh issue view`, not memory.
+  the issue is closed. Check with `just agent gh-text issue <n>`, not memory.
 
 ## Conventions worth flagging
 
@@ -130,4 +130,4 @@ works" from an eval alone overclaims.
 - `ship`: the pre-PR gate; its step 0 is "Run first" from the author's side.
 - `wiki/agent-lessons-learned.md`: every § records a past mistake.
 
-_Last modified: 2026-11-09_
+_Last modified: 2026-12-15_

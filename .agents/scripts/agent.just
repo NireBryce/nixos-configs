@@ -58,6 +58,10 @@ book-render *args:
 stale-cites *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/stale_cites.py" "$@"
 
+# A PR's or issue's text with other accounts' words fenced as untrusted: gh-text pr|issue <n> [--max N]
+gh-text *args:
+    @cd "{{invocation_directory()}}" && "{{scripts}}/gh_text.py" "$@"
+
 # After `git mv`: rewrite links and path mentions repo-wide; REVIEW lines = code to read
 move-refs *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/move_refs.py" "$@"

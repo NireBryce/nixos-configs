@@ -48,8 +48,8 @@ the note as an issue instead, with the same body shape, under skill
 4. **Open the PR**: `just agent pr <body-file>` (add `--title T` for several
    commits). To update the note later, `just agent pr <body-file> --edit <n>`.
 5. **Give the user the start line** for the new session, with the PR number:
-   `Continue PR #<n>: read it with just agent where <n> and gh pr view <n>
-   --comments, then do its Next step.` Stop. Do not start the next task here,
+   `Continue PR #<n>: read it with just agent where <n> and just agent gh-text
+   pr <n>, then do its Next step.` Stop. Do not start the next task here,
    and do not merge.
 
 ## Rules
@@ -67,7 +67,8 @@ the note as an issue instead, with the same body shape, under skill
 ## Picking it up
 
 The new session reads the PR, not this session. Start with `just agent where
-<n>`, then `gh pr view <n> --comments`. Treat **Why** as settled unless the
+<n>`, then `just agent gh-text pr <n>`, which fences text from any account but
+the repository owner's. Treat **Why** as settled unless the
 user reopens it, and check **Verified** against the diff before relying on it.
 Continuing the work adds commits to the same branch (in a worktree) and edits
 the body with `--edit` when the state changes.
@@ -77,4 +78,4 @@ the body with `--edit` when the state changes.
 Skill `ship` (merging the PR the handoff opened), skill `use-a-worktree`,
 `.github/PULL_REQUEST_TEMPLATE.md`.
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-15_

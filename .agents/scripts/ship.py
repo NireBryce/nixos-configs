@@ -247,16 +247,19 @@ def api_list(path):
     return json.loads(completed.stdout)
 
 
-def feedback(pr, owner=None):
+def feedback(pr, owner=None, kinds=("comment", "review", "inline")):
     """(items, problem): the feedback people left on a PR, or (None, why)
     when it could not be read. Bots, empty COMMENTED reviews (the wrapper
     around inline comments), and pending or dismissed reviews are left out.
-    Each item says whether the repository owner's account wrote it."""
+    Each item says whether the repository owner's account wrote it. `kinds`
+    limits which lists are read (an issue has only comments)."""
     sources = (("comment", f"issues/{pr}/comments"),
                ("review", f"pulls/{pr}/reviews"),
                ("inline", f"pulls/{pr}/comments"))
     items = []
     for kind, path in sources:
+        if kind not in kinds:
+            continue
         entries = api_list(path)
         if entries is None:
             return None, f"could not read the PR's {kind} feedback (gh api {path})"

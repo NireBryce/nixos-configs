@@ -16,9 +16,10 @@ Replaces the orientation runs `just agent recurring` ranked highest at
   4. `git diff --stat origin/experimental...HEAD`'s summary line: what a
      PR from here would change (three dots: since the merge base).
   5. The PR: with <pr>, that one; without, the open PR for this branch
-     (`gh pr view --json number,title,state,mergeStateStatus,url`). No gh,
-     offline, no PR, on experimental/main or detached: one line saying
-     which.
+     (`gh pr view --json number,title,state,mergeStateStatus,url`). A title
+     from any account but the repository owner's is fenced as untrusted
+     text. No gh, offline, no PR, on experimental/main or detached: one line
+     saying which.
 
 Read-only: fetch (--no-tags) updates remote-tracking refs and FETCH_HEAD
 and nothing else, status runs with --no-optional-locks; no
@@ -32,12 +33,16 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import untrusted  # noqa: E402
 
 BASE = "origin/experimental"
 TRUNKS = {"experimental", "main"}
 DIRTY_CAP = 15
 LOG_CAP = 20
-PR_FIELDS = "number,title,state,mergeStateStatus,url,headRefName,baseRefName"
+PR_FIELDS = "number,title,state,mergeStateStatus,url,headRefName,baseRefName,author"
 ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0",
        "GIT_SSH_COMMAND": os.environ.get(
            "GIT_SSH_COMMAND", "ssh -o BatchMode=yes -o ConnectTimeout=8")}
@@ -105,6 +110,23 @@ def local_state():
     return out
 
 
+def repo_owner():
+    """The repository owner's login from gh, or None when gh cannot say."""
+    rc, out, _ = run(["gh", "repo", "view", "--json", "owner", "-q",
+                      ".owner.login"], timeout=20)
+    return out.strip() or None if rc == 0 else None
+
+
+def title_text(pr_data):
+    """The PR title as written when the owner's account opened the PR, else
+    fenced: a PR title from any other account is third-party text."""
+    title = str(pr_data.get("title"))
+    author = (pr_data.get("author") or {}).get("login")
+    if author is not None and author == repo_owner():
+        return title
+    return "\n" + untrusted.fence(title, "pr-title")
+
+
 def pr_line(pr, branch):
     if pr is None:
         if not branch:
@@ -118,7 +140,7 @@ def pr_line(pr, branch):
             pr_data = json.loads(out)
             return (f"PR: #{pr_data.get('number')} {pr_data.get('state')} "
                     f"{pr_data.get('mergeStateStatus')} {pr_data.get('baseRefName')} <- "
-                    f"{pr_data.get('headRefName')}\n  {pr_data.get('title')}\n  {pr_data.get('url')}")
+                    f"{pr_data.get('headRefName')}\n  {title_text(pr_data)}\n  {pr_data.get('url')}")
         except (ValueError, AttributeError):
             return "PR: gh answered with something other than JSON"
     if rc == 127:
