@@ -1,7 +1,7 @@
 ---
 name: new-skill
-description: Writes a new SKILL.md, or fixes the frontmatter of an existing skill.
-when_to_use: Creating a SKILL.md, or editing any skill's description or when_to_use.
+description: Writes a new SKILL.md, or fixes the frontmatter of an existing skill; use it when creating a skill or editing a skill's description.
+when_to_use: Add a skill, write a SKILL.md, make a skill trigger more reliably, fix a skill that never loads, rename a skill, or edit a description or when_to_use line.
 ---
 
 # Writing a new skill
@@ -21,20 +21,28 @@ Each of three places has one job:
 
 | Where | Holds | Who sees it |
 |---|---|---|
-| `description` | **One sentence: what the skill does or is for.** No file paths, no parenthetical scope lists, no trigger conditions. | Every harness's skill listing |
-| `when_to_use` (optional) | Short trigger phrases a user or task would say, on one line, comma-separated or as a short sentence. | Claude Code only: appended to `description` in its listing |
+| `description` | **One sentence: what the skill does or is for, then `; use it when ...` with a concise summary of when it applies.** No file paths, no parenthetical scope lists. | Every harness's skill listing |
+| `when_to_use` (optional) | Concrete examples: the phrases and situations a user or task would actually say, on one line, comma-separated or as a short sentence. | Claude Code only: appended to `description` in its listing |
 | `## Applies to` (right after the H1) | The full trigger detail: triggers, non-triggers, exceptions, examples. | Anyone who loaded the skill |
 
 A session deciding whether to load a skill sees only the frontmatter in the
-live skill listing. A description full of scope caveats is hard to scan
-there, so the trigger phrases go in `when_to_use` and the description stays a
-statement of purpose. Other harnesses ignore `when_to_use`, so nothing may
-live only there; `## Applies to` is the complete trigger list. The body loads
+live skill listing. Claude Code's own guidance is that the description decides
+activation, and that a skill which does not trigger usually lacks the words a
+user would say. So the description carries both halves, what the skill does and
+a concise summary of when to use it, and a harness that ignores `when_to_use`
+still gets the trigger. `when_to_use` adds the concrete examples. Nothing may
+live only in `when_to_use`; `## Applies to` is the complete trigger list.
+
+**Write both with the keywords people use.** Include the words a user would
+type or an agent would think when the task comes up ("push", "ship it",
+"merge this"), not only the skill's own vocabulary. Pick them from how the
+task is asked for in `AGENTS.md`, the issue tracker and past sessions. Test it
+by asking whether a request phrased without the skill's name would still match. The body loads
 in full once the skill fires, so detail there costs nothing.
 
-Add `when_to_use` where a missed trigger has cost something (`ship`'s bare
+Fill `when_to_use` with examples where a missed trigger has cost something (`ship`'s bare
 "push", `secrets-hygiene`'s `sops` commands) or where `## Applies to` names
-concrete phrases the description lacks. Skip it when the description already
+concrete phrases the description lacks. Skip it when the description's `use it when` clause already
 says everything. Derive the phrases from `## Applies to` and AGENTS.md; do not
 widen scope. Claude Code truncates description plus `when_to_use` at 1,536
 characters combined (code.claude.com/docs/en/skills, checked 2026-10-01).
@@ -46,18 +54,19 @@ for example `A bare "push", ...`. Do not use `: ` or ` #` inside.
 `just wiki-lint`'s `skill-files` check enforces the mechanical half of this
 rule, so frontmatter that drifts fails the run:
 
-- `description`: one sentence, no repo paths, no parentheticals (wordiness is
-  a REVIEW finding only).
+- `description`: one sentence (a `; use it when ...` clause stays inside it),
+  no repo paths, no parentheticals (wordiness is a REVIEW finding only).
 - `when_to_use`: one line, no repo paths, under the combined cap (over 40
   words is REVIEW).
 - Both are plain YAML scalars.
-- No frontmatter keys beyond `name`, `description` and `when_to_use` (every
-  harness silently ignores a misspelt `when-to-use`).
+- Frontmatter keys: the documented set minus the banned ones (every harness
+  silently ignores a misspelt `when-to-use`).
 
 Write the description as a plain statement of what the skill does, starting
 with a verb ("Adds a package to...", "Checks whether..."). Do not open with
 "How to..." (filler) or "Known traps in..." (reads as scope, not purpose).
-Put when the skill fires in `when_to_use`, in direct words. The user asked for
+End it with a short `; use it when ...` clause, and put the longer list of
+examples in `when_to_use`, in direct words. The user asked for
 this on 2026-10-27, replacing the earlier "How to" preference; "Known traps
 in..." was rejected on 2026-08-22.
 
@@ -121,9 +130,26 @@ Keep it in one file:
 3. Preconditions and the final checks that every branch shares go in one place
    outside the branches.
 
-If branches have different triggers, they are different skills. Do not add
-sidecar files next to `SKILL.md`. A skill that branches throughout the work,
-not once at the start, is `heuristics`.
+If branches have different triggers, they are different skills. A skill that
+branches throughout the work, not once at the start, is `heuristics`.
+
+**Sidecar files.** Do not add a file next to `SKILL.md` unless the user asked
+for one. Claude Code's guidance supports them (supporting files linked from
+`SKILL.md`, one level deep), and `ship/side-flows.md` is the worked example,
+so when a sidecar would fit, say so and propose it instead of adding it
+unasked. A sidecar fits where:
+
+- one branch or flow is needed only some of the time (promotion, a rare
+  recovery path) and the common path stays short;
+- reference material is long and only looked up (tables, command lists), not
+  followed in order;
+- the body would otherwise pass 500 lines (Claude Code's guideline).
+
+Keep in `SKILL.md` anything that must hold on every run, including the
+never-do rules: a sidecar is read only when a step points at it, and a
+sidecar is not re-attached after compaction. Link it from the step or the
+router row that needs it and say when to read it. Give a sidecar over 100 lines
+a contents list. Do not link a sidecar from another sidecar.
 
 **Shape of a procedure skill**, after `## Applies to`:
 
@@ -171,16 +197,74 @@ appear in that step's heading. Parentheses are not read, so they stay free for
 commentary. Renumbering a skill's steps means updating the citations to it
 (`just agent move-refs` rewrites moved paths, not step numbers; the check lists any citation left behind).
 
-## Frontmatter this repo doesn't use
+## The last-modified line
 
-Only `name`, `description`, and `when_to_use` are allowed (the skill-files
-check rejects any other key). In particular, do not use `allowed-tools` or
-dynamic context injection (an exclamation mark followed by a backticked
-command, or a fence opened with three backticks and an exclamation mark). Both
-let a skill run commands without a prompt, and the hooks cannot see an
-injected command. The skill-files check flags injection syntax anywhere in a
-SKILL.md, so in prose never put an exclamation mark directly before a
-backtick.
+The last line of every `SKILL.md` is `_Last modified: YYYY-MM-DD_`, after a
+blank line. It is the same line the wiki pages carry after their title, put at
+the bottom here so it stays out of the skill listing and the opening of the
+body.
+
+- A new skill gets today's date.
+- Bump it to today whenever you change the skill's text (frontmatter or body).
+  Leave it alone when you only re-read the skill, or when a change touches a
+  neighbouring file such as `ship/side-flows.md` and not `SKILL.md` itself.
+- The date says when a person last checked the text against the repo. Bumping
+  it without re-checking claims the check happened. A skill whose cited
+  commands or files changed since its date is a candidate for review
+  (`docs-audit-all`).
+- Write it as the last line. Content after it is not part of the skill.
+
+## Frontmatter keys
+
+Any key in the frontmatter table at code.claude.com/docs/en/skills is allowed,
+plus `when_to_use` (documented there too), except the banned ones below. Claude
+Code ignores an unknown or misspelt key without an error, so a key outside the
+table is rejected, not passed through. Read the table for the current list
+instead of copying it here.
+
+The `skill-files` check (the `factcheck` input) still fixes the allowed set at
+`name`, `description` and `when_to_use`, so a skill that adds another key fails
+`just wiki-lint` until NireBryce/factcheck#88 makes the list configurable.
+
+Banned on purpose:
+
+- `allowed-tools`: it lets a skill run commands without a prompt, and the hooks
+  cannot see the call.
+- Dynamic context injection (an exclamation mark followed by a backticked
+  command, or a fence opened with three backticks and an exclamation mark): the
+  same reason. The check flags injection syntax anywhere in a SKILL.md, so in
+  prose never put an exclamation mark directly before a backtick.
+
+Recommend a key when it fits the skill, and say why in the same message:
+
+| Key | Fits a skill that... |
+|---|---|
+| `disable-model-invocation: true` | has outward effects (pushes, files issues, hands off), so only the user starts it |
+| `paths` | applies only under certain files (a module family, a host's hardware module) |
+| `user-invocable: false` | is background knowledge Claude loads and a user would never type |
+| `argument-hint`, `arguments` | takes an argument when typed as a command |
+| `effort`, `model` | needs a different effort or model than the session (forked or user-typed runs) |
+
+`context: fork`, `agent`, `hooks` and `shell` are not banned. A forked skill
+starts without the conversation, so only fork a skill whose body stands alone.
+A skill's `hooks` exist only after it is invoked, so they cannot replace the
+guard hooks in settings.
+
+## Surviving compaction
+
+After the conversation is compacted, Claude Code re-attaches the most recent
+invocation of each skill, keeping only the first 5,000 tokens of each, within a
+shared 25,000 tokens. Older skills can be dropped entirely. Nothing a skill
+says changes how the summary is written.
+
+- Put what must hold on every run (commands, never-do rules, the stop
+  conditions) in the first screens of the file, and the reference and history
+  after it. Truncation cuts from the end.
+- Keep a skill under about 5,000 tokens. Move the excess into a sidecar (above)
+  or into the wiki.
+- A rule that must hold across a whole session goes in `AGENTS.md`, which is
+  reloaded from disk after compaction, not only in a skill.
+- After a compaction in the middle of a skill, invoke it again.
 
 ## Steps
 
@@ -188,7 +272,7 @@ backtick.
    (`.agents/skills/<name>/SKILL.md`). Use one `SKILL.md` per directory.
    Discovery is automatic (`wiki-sync` appeared in the live listing the turn
    after its directory was created). The one table that follows the skills is
-   generated: step 7 regenerates it.
+   generated: step 8 regenerates it.
 2. **Draft the description first, alone.** Write one sentence. Test it:
    cover the body and ask whether a session deciding to load this skill would
    understand what it is for. A second clause belongs in `## Applies to`.
@@ -206,7 +290,9 @@ backtick.
    you write; correct the description so it neither undersells nor overclaims.
 6. **Compare it with sibling skills.** If it is noticeably longer or more
    parenthetical than its neighbors, it needs the same trimming.
-7. **Regenerate the skills index** with `just wiki-gen` (the table in
+7. **Finish with the last-modified line** (above) as the final line of the
+   file, set to today.
+8. **Regenerate the skills index** with `just wiki-gen` (the table in
    `wiki/meta/skills-index.md`). `just wiki-lint` reports `STALE GENERATED`
    until you do, after adding a skill or after editing any `description` or
    `when_to_use`.
@@ -229,3 +315,5 @@ Good:
   new one. They are the worked examples.
 - `wiki-sync` skill: if the new skill's task touches something `wiki/`
   documents, that skill covers keeping the docs in sync as a separate step.
+
+_Last modified: 2026-12-14_

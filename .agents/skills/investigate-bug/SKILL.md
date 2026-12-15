@@ -49,3 +49,5 @@ triggered skill.
 
 See also: `propose-issue`, `wiki-sync`, `just threads` /
 `flake/scripts/threads.sh`.
+
+_Last modified: 2026-11-03_

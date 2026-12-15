@@ -68,3 +68,5 @@ _Last modified: YYYY-MM-DD_
 - `agent-scripts`: a different extraction, turning re-typed commands into `just agent` helpers in this repo.
 - `boyscouting`: the same ride-along discipline for code fixes.
 - `fact-hygiene`: dated facts in the file follow its rules.
+
+_Last modified: 2026-11-21_

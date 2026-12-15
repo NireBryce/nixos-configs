@@ -76,3 +76,5 @@ the body with `--edit` when the state changes.
 
 Skill `ship` (merging the PR the handoff opened), skill `use-a-worktree`,
 `.github/PULL_REQUEST_TEMPLATE.md`.
+
+_Last modified: 2026-11-21_

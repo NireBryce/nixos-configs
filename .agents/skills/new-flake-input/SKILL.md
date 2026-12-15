@@ -50,3 +50,5 @@ then uses (precedents: `flake-module-graph` in `modules/dev-shell.nix`,
 Run `nix flake update <name>`, read the lock diff, rerun the recipe from step
 6, and state in the PR what the new upstream commits change for this repo.
 Make it its own small change unless a feature needs it.
+
+_Last modified: 2026-11-03_

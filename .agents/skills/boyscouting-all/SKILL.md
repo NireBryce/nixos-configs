@@ -39,3 +39,5 @@ If step 5 gives more than a handful of commits, the sweep found real work. Split
 ## See also
 
 `boyscouting`, `propose-issue`, `use-a-worktree`, `ship`.
+
+_Last modified: 2026-11-03_

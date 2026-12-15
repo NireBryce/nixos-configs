@@ -146,3 +146,5 @@ checkout, or the worktree it runs in.
 
 `AGENTS.md` "Working in this repo"; skill `ship` step 0 (throwaway worktree,
 narrower use); `wiki/agent-lessons-learned.md` §44 (the `GIT_DIR` hook bug in full).
+
+_Last modified: 2026-12-08_

@@ -55,3 +55,5 @@ open. Make it shorter but never absent. The result must stand alone without
 `trim-docs` (same discipline for wiki/skills); `just history-line` (also a
 cheap partial read when browsing); `WARN-impermanence.nix` (PR #261: 7.2KB to
 3.2KB, body byte-identical).
+
+_Last modified: 2026-12-14_

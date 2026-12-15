@@ -138,3 +138,5 @@ copied. Three incidents:
 - skill `git-archaeology` — find the commit behind a date or hash when the file
   moved; an empty path-scoped log usually means a rename (hit 2026-09-15
   verifying this file's examples).
+
+_Last modified: 2026-11-03_

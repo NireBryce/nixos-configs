@@ -65,3 +65,5 @@ commit on the first try.
 - `trim-history`: "keep, always: dates and commit hashes".
 - `triage-flagged-secrets`: the same archaeology in reverse (commit/path
   provenance).
+
+_Last modified: 2026-11-03_

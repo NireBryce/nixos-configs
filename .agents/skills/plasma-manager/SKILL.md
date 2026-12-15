@@ -86,3 +86,5 @@ So:
 - `wiki/config-structure/plasma-manager.md`
 - `wiki/config-structure/categories/desktop-env.md`
 - Skill `home-manager-dotfiles` for the other Home Manager traps
+
+_Last modified: 2026-11-28_

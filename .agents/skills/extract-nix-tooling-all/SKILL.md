@@ -55,3 +55,5 @@ generated file back" is a mechanism with evidence.
 
 - `extract-agent-tooling-all` — the procedure.
 - `extract-nix-tooling` — the test.
+
+_Last modified: 2026-11-03_

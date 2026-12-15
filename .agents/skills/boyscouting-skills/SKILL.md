@@ -132,3 +132,5 @@ that remain are the skills you did not convert.
 
 `new-skill`, `boyscouting`, `boyscouting-all`, `trim-docs`, `use-a-worktree`,
 `ship`, `propose-issue`.
+
+_Last modified: 2026-12-14_

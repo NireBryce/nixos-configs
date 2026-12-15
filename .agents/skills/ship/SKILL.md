@@ -146,3 +146,5 @@ Link the PR as in step 1 (§56) when you report it. Report the merge commit and 
 Promotion to `main`, branch rulesets, one-tree-two-PRs traps, named-branch exception: [side-flows.md](side-flows.md).
 
 A merge conflict in `.claude/settings.local.json` is the user's local allowlist, not shipped config. Take the simplest resolution and move on (§42).
+
+_Last modified: 2026-12-14_

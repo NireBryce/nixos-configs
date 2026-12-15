@@ -133,3 +133,5 @@ before committing; `just wiki-lint` fails until you do.
   ("keeping this from rotting").
 - Skills `new-flake-module`, `new-host-config`, `new-wiki-page` (creating a
   page; this skill starts from an existing one).
+
+_Last modified: 2026-12-05_

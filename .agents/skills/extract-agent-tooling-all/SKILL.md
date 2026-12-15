@@ -81,3 +81,5 @@ Re-apply it at the mechanism level and keep only those.
 - `extract-nix-tooling-all` — the Nix-specific sweep.
 - `boyscouting-all` — the same "deliberate version of an as-you-go skill"
   split.
+
+_Last modified: 2026-11-03_

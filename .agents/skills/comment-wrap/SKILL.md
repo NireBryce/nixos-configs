@@ -55,3 +55,5 @@ shapes and the reasons are in wiki/config-structure/module-style-guide.md,
 
 The tool never wraps these. If one is too wide, tighten or restructure it by
 hand, or leave it.
+
+_Last modified: 2026-11-03_

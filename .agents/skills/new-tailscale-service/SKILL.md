@@ -79,3 +79,5 @@ Run `wiki-sync`, including step 5: three pages below have `-for-agents.md` sibli
 - `.../tailscale-services/README.md`: ACL/tag/service-object side, tagging incident in full.
 - `wiki/config-structure/categories/reverse-proxy.md`: Caddy's half, cert mechanism, why `permitCertUid` is scoped where it is.
 - `flake/scripts/tailscale-acl.py`: header has endpoint-naming traps (`/acl` not `/policy`, `/vip-services/{name}` not `/by-name/{name}`).
+
+_Last modified: 2026-12-14_

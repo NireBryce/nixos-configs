@@ -35,3 +35,5 @@ HM emits `initContent` in this order: `mkBefore`, then `mkOrder 550`, then `prog
 just dotfiles        # every generated dotfile's attribute name
 just dotfile ./.zshrc
 ```
+
+_Last modified: 2026-12-14_

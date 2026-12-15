@@ -26,3 +26,5 @@ Use when `secrets-guard-posttooluse.sh` (or `-pretooluse.sh`) fires on a plainte
 - `secrets-hygiene`: the leak procedure, and the hooks' limits (Bash-tool only, shape-based matching, a ZCode-harness gap where they do not fire).
 - `.agents/known-dead-secrets.md`: the registry.
 - `.agents/hooks/secrets-guard-posttooluse.sh`: its output never repeats enough of the value to compare, which is why matching is by provenance.
+
+_Last modified: 2026-11-03_
