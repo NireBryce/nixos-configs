@@ -6,6 +6,8 @@ when_to_use: Using a harness other than Claude Code or ZCode, a shell tool other
 
 # Running the guards by hand
 
+**Form:** procedure
+
 ## Applies to
 
 The guard hooks in `.agents/hooks/` run only inside Claude Code and ZCode, and
@@ -22,7 +24,7 @@ Skip this skill in Claude Code or ZCode with `Bash`: the harness already runs
 the hooks, and running them again only repeats the output. It does not replace
 the hooks either (see Limits).
 
-## What to do
+## Steps
 
 1. **Tell the user once, at the start**: this harness does not run the repo's
    guard hooks, so you will check commands by hand with `guard-check`, which
@@ -49,6 +51,11 @@ the hooks either (see Limits).
 3. **Run the command only after that**, with the same string you checked.
    A changed command needs a new check.
 
+## If something fails
+
+- `guard-check` exits 2, 3 or 4: follow its row in the table in step 2.
+- The command was edited after the check: check the new string (step 3).
+
 ## Limits
 
 - **Nothing enforces the call.** An agent that skips it has no guard at all.
@@ -66,4 +73,4 @@ the hooks either (see Limits).
 book's [checks, guards and hooks](../../../book/src/agent-checks-and-guards.md)
 chapter for what each hook enforces.
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-15_

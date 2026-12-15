@@ -7,6 +7,7 @@ when_to_use: Reviewing a PR, branch or commit, or before saying your own change 
 # Reviewing a change in nixos-configs
 
 **Needs:** bash-guards
+**Form:** heuristics
 
 ## Applies to
 
