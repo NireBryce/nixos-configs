@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run a command through this repo's Bash guard hooks by hand.
 
-The guard hooks in .agents/hooks/ fire only inside Claude Code and ZCode, and
-only for their `Bash` tool. In any other harness nothing runs them. This
+The guard hooks in .agents/hooks/ fire only inside Claude Code, and
+only for its `Bash` tool. In any other harness nothing runs them. This
 script is the manual substitute: it builds the PreToolUse payload a harness
 would send, pipes it through every hook that settings.json attaches to the
 `Bash` matcher, and reports what they said. Skill `guards-without-hooks` says

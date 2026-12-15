@@ -12,8 +12,7 @@ when_to_use: Adding an entry to the flake inputs, consuming another flake's pack
 ## Applies to
 
 A new `inputs.<name>` in `flake/flake.nix` whose package or check this repo
-then uses (precedents: `flake-module-graph` in `modules/dev-shell.nix`,
-`polymorph` in `modules/checks.nix`). Not for a nixpkgs package (skill
+then uses (precedent: `flake-module-graph` in `modules/dev-shell.nix`). Not for a nixpkgs package (skill
 `new-package`) or a module file (`new-flake-module`).
 
 ## Why this exists
@@ -47,7 +46,7 @@ check that gates nothing.
 6. **Give a derivation check its own recipe.** `just check` is `nix flake
    check --all-systems --no-build`: it evaluates the derivation and builds
    nothing, so the check can pass without ever running. Add a recipe that
-   builds it (precedent: `just polymorph-check`) and add the recipe to
+   builds it (for example, a recipe that runs `nix build` on the check) and add the recipe to
    `preflight`. CI runs `just preflight`, so that edit gates PRs.
 7. **Show the check can fail.** Break the thing it guards, build, and expect a
    non-zero exit and the finding in the log; then restore it. Read the real

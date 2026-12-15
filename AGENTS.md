@@ -122,8 +122,7 @@ it before stating any count) and the table in `wiki/fleet/hosts.md`.
 First-boot history: "Confirmed-on-hardware facts" in `wiki/meta/history.md`.
 
 - **Check `hostname` before assuming which machine you're on.** Under Claude
-  Code and ZCode (a coding-agent harness; `.zcode/config.json` wires the same
-  hook), `.agents/hooks/session-start.sh` injects hostname, branch, worktree,
+  Code, `.agents/hooks/session-start.sh` injects hostname, branch, worktree,
   dirty count, `core.hooksPath` and the `just agent` helper names. Elsewhere,
   run `just agent where`.
 - **A session-start line that says a hook, guard or sync is off is a finding**
@@ -162,7 +161,7 @@ guard-check` (skill `guards-without-hooks`).
 ## Traps
 
 One line per task. Read the rule (short) or load the skill (full mechanism)
-before the matching task. Under Claude Code and ZCode, the lesson-reminder
+before the matching task. Under Claude Code, the lesson-reminder
 hook adds each area's one-line reminder to your context on the first edit or
 command that touches it, from `.agents/lessons-map.toml`.
 

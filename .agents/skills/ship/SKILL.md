@@ -11,7 +11,7 @@ when_to_use: A bare push, ship it, land this or merge this, or any ask to get ch
 
 ## Applies to
 
-Use this skill only when the ask is to get changes onto `experimental`: a bare "push", "ship it", "land this", "merge this". It was established 2026-08-21 after a session read a bare "push" as license for a direct push to `main`, and has targeted `experimental` since 2026-08-25.
+Use this skill only when the ask is to get changes onto `experimental`: a bare "push", "ship it", "land this", "merge this". A session once read a bare "push" as license for a direct push to `main`; the skill exists to prevent that, and `workflow-guard-pretooluse.py` now denies a push to `main`.
 
 It does not apply to other git work:
 
@@ -64,7 +64,7 @@ Never commit onto `experimental`. Run `git status -sb` first:
   git reset --hard origin/experimental
   git checkout <branch>
   ```
-  Read that `git status --short` before the reset. `git branch` preserves only the commit; `reset --hard` destroys any other dirty state (someone else's uncommitted edit) with no recovery. If anything exists beyond your commits, stop and ask. The git-guard hook denies `reset --hard` on a dirty tree (since 2026-09-29; its earlier `ask` was a no-op under `--permission-mode auto`, issue #182), in Claude Code and in ZCode (both harnesses wire the same guard). It falls back to `ask`, still a no-op under auto mode, when it cannot tell which repo the reset acts on: anything beyond plain `cd <path>` and `git [-C <path>] <subcommand> <args>` joined by `&&`/`;`. So the `git status --short` read stays your job. To discard edits of your own that are already in the branch (moved from the shared checkout, say) after the user has approved, use `git stash push` then `git stash drop` (skill `use-a-worktree`); the guard denies `checkout --` and `restore`.
+  Read that `git status --short` before the reset. `git branch` preserves only the commit; `reset --hard` destroys any other dirty state (someone else's uncommitted edit) with no recovery. If anything exists beyond your commits, stop and ask. The git-guard hook denies `reset --hard` on a dirty tree (since 2026-09-29; its earlier `ask` was a no-op under `--permission-mode auto`, issue #182). It falls back to `ask`, still a no-op under auto mode, when it cannot tell which repo the reset acts on: anything beyond plain `cd <path>` and `git [-C <path>] <subcommand> <args>` joined by `&&`/`;`. So the `git status --short` read stays your job. To discard edits of your own that are already in the branch (moved from the shared checkout, say) after the user has approved, use `git stash push` then `git stash drop` (skill `use-a-worktree`); the guard denies `checkout --` and `restore`.
 
 Commit with `just agent commit` (`.agents/scripts/ship.py`, whose header lists the incident behind each rule):
 

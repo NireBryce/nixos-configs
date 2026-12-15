@@ -27,7 +27,7 @@ PENDING_LIMIT = 200
 
 
 def session_id(payload):
-    return payload.get('session_id') or payload.get('sessionId')
+    return payload.get('session_id')
 
 
 def tool_use_id(payload):

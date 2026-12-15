@@ -1,7 +1,7 @@
 ---
 name: guards-without-hooks
 description: Runs a command through the repo's Bash guard hooks by hand when the harness does not run them.
-when_to_use: Using a harness other than Claude Code or ZCode, a shell tool other than Bash, or unsure the guard hooks are active for a skill tagged Needs bash-guards.
+when_to_use: Using a harness other than Claude Code, a shell tool other than Bash, or unsure the guard hooks are active for a skill tagged Needs bash-guards.
 ---
 
 # Running the guards by hand
@@ -10,8 +10,8 @@ when_to_use: Using a harness other than Claude Code or ZCode, a shell tool other
 
 ## Applies to
 
-The guard hooks in `.agents/hooks/` run only inside Claude Code and ZCode, and
-only on their `Bash` tool. In any other harness (Codex, Gemini, Copilot,
+The guard hooks in `.agents/hooks/` run only inside Claude Code, and
+only on its `Bash` tool. In any other harness (Codex, Gemini, Copilot,
 Cursor, OpenCode, Pi, and the rest), or through any other shell tool, nothing
 runs them, so the git, `just`, nix and sops protections are absent. A skill
 tagged `**Needs:** bash-guards` relies on them.
@@ -20,7 +20,7 @@ The table in the book's [checks, guards and hooks](../../../book/src/agent-check
 chapter lists which harnesses enforce the hooks, with dates and evidence. A
 harness not in it does not enforce them.
 
-Skip this skill in Claude Code or ZCode with `Bash`: the harness already runs
+Skip this skill in Claude Code with `Bash`: the harness already runs
 the hooks, and running them again only repeats the output. It does not replace
 the hooks either (see Limits).
 

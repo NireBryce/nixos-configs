@@ -72,6 +72,8 @@ The user authorized filing on same-owner repos through this skill
 (2026-12-05), so these filings need no per-issue confirmation. That covers
 feature requests only. Bugs on another repo, and anything on a repo that
 fails a check, still need the user to ask for that filing by name.
+`workflow-guard-pretooluse.py` asks before a mutating `gh` command aimed at
+another repo, so expect that prompt on a same-owner filing and answer it.
 
 3. **Check it isn't already filed.** Pipe `gh issue list -R <repo> --state
    all --search "<keywords>"` into `just agent untrusted --source issues`

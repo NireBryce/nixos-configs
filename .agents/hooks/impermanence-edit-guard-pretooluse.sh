@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# PreToolUse hook (Edit|Write|MultiEdit matcher). Warns when a file edit
+# PreToolUse hook (Edit|Write|MultiEdit and Bash matchers). Warns when a file edit
 # lands in one of the two places AGENTS.md's Safety section fences off:
 # the impermanence tree (flake/modules/general-config/impermanence/ --
 # nire-durandal and nire-tenacity import it and wipe /root on boot, and
 # WARN-impermanence.nix inside it deletes the /root btrfs subvolume in
 # initrd on every boot) and the host hardware modules
 # (flake/modules/host-config/<host>/hardware/hardware-<host>.nix, where
-# fileSystems/boot live). Every other guard in this directory watches the
-# Bash tool only; before this one, an Edit tool call could rewrite the
-# /root-rollback machinery with nothing but AGENTS.md's prose in the way.
+# fileSystems/boot live). Before this guard, an Edit tool call could rewrite
+# the /root-rollback machinery with nothing but AGENTS.md's prose in the way.
+# A Bash call is checked too: a command that names one of those trees and
+# carries a writing verb (`sed -i`, `tee`, `cp`, `mv`, `rm`, a `>` redirect,
+# `patch`, `perl -i`, `install`, `truncate`, `dd`) gets the same warning.
 #
 # Warn-only systemMessage, deliberately neither a deny nor an "ask": unlike
 # the Bash guards, most edits in these trees are legitimate maintenance --
@@ -25,22 +27,29 @@
 # topic, and test_guards.py checks this guard warns on a real file under
 # each of the topic's globs, so the map stays the source for the paths.
 #
-# Known limits: path-matching only -- a Bash-tool edit (sed -i, tee) of
-# these same files is the git/secrets guards' territory and does not trip
-# this. Renames of the guarded trees need the patterns below updated; the
+# Known limits: path-matching only. For Bash, the tree's path has to appear in
+# the command text, so a write through a variable or a `cd` into the tree
+# followed by a bare filename is not seen. Renames of the guarded trees need the patterns below updated; the
 # fixture tests in flake/scripts/tests/test_guards.py pin them.
 set -euo pipefail
 
-# No jq: say so (JSON built by hand) instead of allowing silently -- the
-# same fail-visible rule as secrets-guard-pretooluse.sh's header.
-if ! command -v jq >/dev/null 2>&1; then
-    cat >/dev/null
-    printf '%s\n' '{"systemMessage":"impermanence-edit-guard: jq not on PATH, so the path of this edit was NOT checked against the impermanence tree / host hardware modules. Install jq (packages-config/shell-apps/json-yaml-tools/jq.nix) to re-arm the guard."}'
-    exit 0
-fi
+. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
+require_jq impermanence-edit-guard "the path of this edit was NOT checked against the impermanence tree / host hardware modules."
 
 input=$(cat)
 file_path=$(jq -r '.tool_input.file_path // empty' <<<"$input")
+if [ "$(jq -r '.tool_name // empty' <<<"$input")" = Bash ]; then
+    # A command is not a path: look for a guarded tree's path in its text,
+    # and only warn when the command also writes. Reads (`cat`, `grep`,
+    # `git log`) pass.
+    command=$(jq -r '.tool_input.command // empty' <<<"$input")
+    write_re='(^|[^[:alnum:]_-])(sed|perl)[^|;&]*[[:space:]]-[a-zA-Z]*i|(^|[^[:alnum:]_-])(tee|cp|mv|rm|install|truncate|patch|dd|ln)([[:space:]]|$)|>>?[[:space:]]*[^&[:space:]]'
+    tree_re='flake/modules/general-config/impermanence/|flake/modules/host-config/[^[:space:]/]+/hardware/'
+    file_path=""
+    if grep -qE "$write_re" <<<"$command"; then
+        file_path=$(grep -oE "[^[:space:]\"']*($tree_re)[^[:space:]\"']*" <<<"$command" | head -n 1 || true)
+    fi
+fi
 [ -n "$file_path" ] || exit 0
 
 reason=""
@@ -64,9 +73,8 @@ case "$file_path" in
 esac
 
 [ -n "$reason" ] || exit 0
-# systemMessage reaches only the human (Claude Code's UI; ZCode drops it for
-# PreToolUse); hookSpecificOutput.additionalContext is what reaches the
-# model, in both harnesses. Hence both.
+# systemMessage reaches only the human (Claude Code's UI);
+# hookSpecificOutput.additionalContext is what reaches the model. Hence both.
 jq -n --arg reason "$reason" '{
     systemMessage: ("⚠️  PROTECTED-CONFIG EDIT: " + $reason),
     hookSpecificOutput: {

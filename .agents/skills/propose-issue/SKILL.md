@@ -39,7 +39,9 @@ say what would confirm it.
 Every `gh issue create` here uses `--repo NireBryce/nixos-configs`, even when
 the real fix belongs upstream (nixpkgs, ble.sh, carapace, ...). Filing
 elsewhere is a separate action under its own `CLAUDE.md` rule: do it only when
-the user asks for that specific filing in their own message. Step 3's
+the user asks for that specific filing in their own message.
+`workflow-guard-pretooluse.py` asks before any mutating `gh` command aimed at
+another repo. Step 3's
 confirmation does not count, and neither does folding it into another
 approval. For an upstream bug, still track it here (`bug` label, or
 `wiki/meta/open-threads.md` / `_loose-ends/bugs-pending-submission/` if a

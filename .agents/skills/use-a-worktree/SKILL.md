@@ -26,6 +26,11 @@ Stay on the shared checkout when:
 - You already made a worktree this conversation for the branch you are
   continuing (one per logical task or branch, not per tool call).
 
+`workflow-guard-pretooluse.py` asks before `git commit`, `merge`, `rebase`,
+`cherry-pick`, `revert`, `am` and branch creation in the shared checkout. When
+the user has told you to work there, that ask is the place to approve it;
+otherwise create the worktree instead.
+
 ## Why
 
 2026-08-30: two sessions shared one checkout and saw each other's

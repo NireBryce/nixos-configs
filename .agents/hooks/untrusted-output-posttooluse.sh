@@ -26,12 +26,8 @@
 # is the price of not parsing the shell.
 set -euo pipefail
 
-# No jq: say so instead of silently doing nothing, as the other guards do.
-if ! command -v jq > /dev/null 2>&1; then
-    cat > /dev/null
-    printf '%s\n' '{"systemMessage":"untrusted-output-posttooluse: jq not on PATH, so third-party command output was NOT flagged as untrusted data."}'
-    exit 0
-fi
+. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
+require_jq untrusted-output-posttooluse "third-party command output was NOT flagged as untrusted data."
 
 input=$(cat)
 tool_name=$(jq -r '.tool_name // "Bash"' <<< "$input" 2> /dev/null || echo Bash)
