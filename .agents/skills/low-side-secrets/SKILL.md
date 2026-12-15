@@ -7,6 +7,7 @@ when_to_use: Adding a secrets file for an ad hoc secret whose recipient is a per
 # A sops file keyed to a user, not a host
 
 **Needs:** bash-guards
+**Form:** procedure
 
 ## Applies to
 
@@ -18,6 +19,11 @@ Do not use it for the main `secrets.yaml`, which stays host-key-only (see the co
 
 Built 2026-09-17 for a Forgejo API token that an agent session fetches without a human typing it. The tailnet already bounds access, so the token is a convenience credential. Steps 2 and 3 are the two mechanical traps found while building it; both recur silently.
 
+## Before you start
+
+- Do all the work in a worktree (`use-a-worktree`).
+- Run `git add` before any `nix` command (flakes ignore untracked files).
+
 ## Steps
 
 1. **Enroll the pubkey.** `just init-age-key --pubkey-file ~/.ssh/id_ed25519.pub` converts it and prints enrollment steps. Give it its own `&<name>` anchor under `keys:` in `.sops.yaml`; a host's anchor name collides. Comment that it is not a host key, as the existing `&elly` entry does.
@@ -26,6 +32,13 @@ Built 2026-09-17 for a Forgejo API token that an agent session fetches without a
 4. **Create the file with a placeholder.** Never type a real value through an agent session. Run `sops --encrypt --in-place <file>` on a plaintext placeholder, then the user edits the real value with `sops <file>` (`secrets-hygiene`).
 5. **Verify decrypt without printing.** Run `sops -d <file> >/dev/null 2>&1; echo $?`. Exit 0 with nothing printed confirms the recipient and your local identity agree.
 
+## If something fails
+
+- `sops --encrypt` produces a file whose `recipient:` lines list host keys:
+  the general rule matched first. Go back to step 2.
+- Decrypt fails with "identity did not match" against a correct recipient: the
+  SSH-key auto-detection was used. Go back to step 3.
+
 ## See also
 
 - `.sops.yaml`'s comment on the `&elly` anchor: why the main `secrets.yaml` never gains a user-keyed recipient.
@@ -33,4 +46,4 @@ Built 2026-09-17 for a Forgejo API token that an agent session fetches without a
 - Skill `secrets-hygiene`.
 - `wiki/config-structure/impermanence-and-secrets.md` Secrets section: human overview.
 
-_Last modified: 2026-11-08_
+_Last modified: 2026-12-15_
