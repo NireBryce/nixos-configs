@@ -85,7 +85,14 @@ skill-files` enforces its mechanical half:
   command the `Bash`-only guards cover (see below).
 
 The `skill-form` check (a repo plugin, `tools/docchecks/skill_form.py`) covers
-the `**Form:**` line described under [The Form line](#the-form-line).
+the `**Form:**` line described under [The Form line](#the-form-line). Three
+more plugins keep a skill's links honest: `skill-refs` resolves a citation of
+another skill's step against that skill's numbered steps, `skill-lessons`
+requires a skill that a lesson names as its home to cite the lesson, and
+`skill-raw-gh` fails a skill that tells an agent to read a PR, issue or CI log
+raw (use `just agent gh-text pr|issue <n>`, which prints the repository
+owner's text as written and fences every other account's). `just agent
+stale-cites` lists the pages whose cited code changed after their date.
 
 ### The Needs tag
 
