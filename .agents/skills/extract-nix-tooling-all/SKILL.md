@@ -6,6 +6,8 @@ when_to_use: Asked what Nix patterns here are reusable, or to refresh the Nix ex
 
 # Sweeping for general Nix candidates
 
+**Form:** heuristics
+
 ## Applies to
 
 Use when asked "what Nix patterns here are reusable", or to refresh
@@ -56,4 +58,4 @@ generated file back" is a mechanism with evidence.
 - `extract-agent-tooling-all` — the procedure.
 - `extract-nix-tooling` — the test.
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-15_
