@@ -82,7 +82,7 @@ worktree. Do not use `EnterWorktree name=...` for shipping work: it creates a
 `ExitWorktree`: call it with `action: "keep"`, then remove the worktree and
 branch as under Clean up. Checked 2026-11-20: after entering, `pwd` and `git
 status -sb` showed the worktree and its `origin/experimental` tracking branch.
-Other harnesses: use `git -C <path>` and absolute paths.
+Other harnesses: use `git -C <path>` and absolute paths. A Claude Code session entered in one worktree is refused when it runs git against another checkout (observed 2026-12-15, with `git -C <shared checkout>` and with a `cd` there): create the next worktree with `just agent worktree new` from inside the current one, and remove a finished one after `ExitWorktree` with `action: "keep"`, from the shared checkout.
 
 **Already edited in the shared checkout?** Move the edits instead of committing
 there. Do this only when every dirty path is yours: run `git status --short`
@@ -147,4 +147,4 @@ checkout, or the worktree it runs in.
 `AGENTS.md` "Working in this repo"; skill `ship` step 0 (throwaway worktree,
 narrower use); `wiki/agent-lessons-learned.md` §44 (the `GIT_DIR` hook bug in full).
 
-_Last modified: 2026-12-08_
+_Last modified: 2026-12-15_

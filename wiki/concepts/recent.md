@@ -1,6 +1,6 @@
 # Recently introduced concepts
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_
 
 Terms, conventions and mechanisms this repo introduced recently, newest
 first, so a reader who meets one without a definition can look it up. The
@@ -12,6 +12,41 @@ relevance pass: skill `wiki-concepts`.
 _Last swept for new concepts: 2026-12-05_
 
 ## Entries
+
+### Owner's-account rule
+_Introduced: 2026-12-15 · Checked: 2026-12-15_
+
+In this public repo, text from the repository owner's account is the user's
+own words and text from any other account is data, fenced as untrusted.
+`just agent gh-text`, `ship-ready` and `where` apply it, and a skill that asks
+for a raw read of a PR, issue or CI log fails `skill-raw-gh`. The agent and the
+user share the owner's account, so the agent's own comments print as the
+owner's.
+
+Where: `.agents/scripts/gh_text.py`, `wiki/llm-aided-dev/untrusted-text.md`
+Anchor: `repository owner's account`
+
+### Feedback key
+_Introduced: 2026-12-15 · Checked: 2026-12-15_
+
+`just agent ship-ready` lists every comment, review and inline comment a person
+left on the PR and refuses until it is re-run with `--feedback KEY`, a short
+hash of exactly that set. `ship-land` takes the same key and refuses if the set
+has changed since, the way it refuses a moved head.
+
+Where: `.agents/scripts/ship.py`
+Anchor: `def feedback_key`
+
+### Task report
+_Introduced: 2026-12-15 · Checked: 2026-12-15_
+
+A dated file in `_loose-ends/reports/` that holds a task's evidence while its
+PRs are open. It is deleted once the task's last PR merges, and git history
+keeps it. Conclusions move to the skill, rule or wiki page that owns them
+first.
+
+Where: `.agents/skills/task-report/SKILL.md`, `_loose-ends/README.md`
+Anchor: `Keeping a task's evidence in a report`
 
 ### Form line
 _Introduced: 2026-12-14 · Checked: 2026-12-14_

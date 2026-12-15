@@ -299,11 +299,23 @@ upstream, and this PR is the revert for the adoption.
 | `siblings` | Pairs link each other, and a sibling is not older than its source |
 | `generated` | Each `wiki_gen.py` region against a fresh render |
 | `skill-files` | Skill frontmatter shape, and the same name and link lookups inside skills |
+| `skill-form` | Each skill's `**Form:**` line: a valid value under the title, one per skill; a missing line is a REVIEW finding |
+| `skill-refs` | A "`skill` step N" citation, in skills and `AGENTS.md`, against that skill's numbered steps, and a quoted step name against its heading |
+| `skill-lessons` | A skill named as a lesson's Home in the lessons index against the `§N` citations in that skill |
+| `skill-raw-gh` | A skill line that runs a raw `gh` read of other accounts' text (PR comments, issue view, comments or reviews through the API, a CI log) without `just agent gh-text`, `just agent untrusted` or `just threads` |
 | `rules` | Rules-file frontmatter and globs |
 | `lessons` | The lessons index against `.agents/lessons-map.toml` |
 
+The `skill-form`, `skill-refs`, `skill-lessons` and `skill-raw-gh` rows are
+this repo's plugins under `tools/docchecks/`, not part of factcheck itself.
+
 The other static checks:
 
+- `just agent stale-cites` is a report, not a check. It ranks the skills and
+  wiki pages that cite code or configuration changed after the page's
+  `_Last modified:` date, weighting a file that many pages cite less. It would
+  flag most pages as a lint check, so it is read on demand
+  (`boyscouting-skills` runs it).
 - `modules.py` (`just modules`) reports untracked `.nix` files, option declarations outside a
   `*-options.nix` file, and drift
   between the module graph wiki-lint reads from the files and the evaluated
