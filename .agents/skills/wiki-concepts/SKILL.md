@@ -7,6 +7,7 @@ when_to_use: A change introduces a new term, convention or mechanism, wiki-lint 
 # Keeping the wiki's concept pages current
 
 **Needs:** bash-guards
+**Form:** heuristics
 
 ## Applies to
 
@@ -139,4 +140,4 @@ their billing guard),
 `tools/docchecks/concepts.py` (what wiki-lint checks), skill `wiki-sync`
 (its new-concept step points here).
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-15_

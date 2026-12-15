@@ -6,6 +6,8 @@ when_to_use: Asked to lint, tighten, trim or make more concise the wiki, a skill
 
 # Trimming docs for conciseness
 
+**Form:** heuristics
+
 ## Applies to
 
 Use when asked to "lint", "tighten", "trim", or "make more concise" the wiki, `.agents/skills/*/SKILL.md`, or `AGENTS.md`. Do not use it to fix a stale fact (`wiki-sync`), write a new page (`new-wiki-page`), or edit module code comments (`wiki/config-structure/module-style-guide.md`).
@@ -72,4 +74,4 @@ Trim a page with a `-for-agents.md` sibling from opposite directions:
 3. Fix factual drift you notice in passing in the same change and call it out in the commit message (wiki-sync's rule).
 4. After a big trim, run `just wiki-restatement`. It shows where the same prose now lives in two layers, which is the next session's stale-claim risk.
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-15_

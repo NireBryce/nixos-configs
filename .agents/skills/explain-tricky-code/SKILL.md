@@ -6,6 +6,8 @@ when_to_use: Asked to explain code like a talk, make comments clearer for newcom
 
 # Explaining tricky code so a user or contributor can follow it
 
+**Form:** heuristics
+
 Technique: write the comments like a conference talk to a mixed-skill
 audience. Start from the problem, build up, add diagrams, and explain what the
 code alone does not show. (Named `talk-style-explainer` until 2026-09-28.)
@@ -143,4 +145,4 @@ the full run, because a `${...}` in a `''` string comment interpolates.
 - `wiki/config-structure/module-style-guide.md` — the dense default this departs from.
 - Skill `fact-hygiene`; `just ruled-heading`.
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-15_

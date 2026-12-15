@@ -7,6 +7,7 @@ when_to_use: At the end of a task where a tool, script, check or skill made you 
 # Suggesting features agents need
 
 **Needs:** bash-guards
+**Form:** heuristics
 
 ## Applies to
 
@@ -113,4 +114,4 @@ Skill `propose-issue` (bugs in this repo); `agent-scripts` (recurring
 commands as helpers here); `extract-agent-tooling` (recording a mechanism
 for reuse elsewhere, not a request).
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-15_

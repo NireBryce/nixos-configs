@@ -6,6 +6,8 @@ when_to_use: Writing a claim about live state or an external system, a status as
 
 # Writing facts, dated status, and cross-references without them rotting silently
 
+**Form:** heuristics
+
 ## Applies to
 
 1. **A specific, checkable fact about an external system** (host, `ts-hive`,
@@ -139,4 +141,4 @@ copied. Three incidents:
   moved; an empty path-scoped log usually means a rename (hit 2026-09-15
   verifying this file's examples).
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-15_
