@@ -7,6 +7,7 @@ when_to_use: Asked for a handoff, to end or wrap up the session, or to continue 
 # Handing work to a fresh session through a PR
 
 **Needs:** bash-guards
+**Form:** procedure
 
 ## Applies to
 
@@ -24,6 +25,11 @@ A handoff opens the PR and stops.
 If there is nothing to commit (a design discussion with no file changes), file
 the note as an issue instead, with the same body shape, under skill
 `propose-issue`'s rules (this repo only).
+
+## Before you start
+
+- Do all the work in a worktree (`use-a-worktree`); step 1 moves work out of
+  the shared checkout if it is there.
 
 ## Steps
 
@@ -51,6 +57,15 @@ the note as an issue instead, with the same body shape, under skill
    `Continue PR #<n>: read it with just agent where <n> and just agent gh-text
    pr <n>, then do its Next step.` Stop. Do not start the next task here,
    and do not merge.
+
+## If something fails
+
+- `just agent pr` refuses the body: it lacks the `🤖 Co-written by an LLM
+  agent` line at the top, or it contains a kaomoji or text face. Fix the file
+  and rerun step 4.
+- `just agent commit` refuses: the branch is `experimental` or `main`. Go back
+  to step 1.
+- A dirty path is not yours: leave it out of step 2 and ask the user.
 
 ## Rules
 
