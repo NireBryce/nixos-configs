@@ -1,7 +1,7 @@
 ---
 name: ship
 description: Lands work on experimental through a branch, a PR, a confirmed merge and delete, the merge, and deleting the branch.
-when_to_use: A bare push, ship it, land this or merge this, or any ask to get changes onto experimental. Never push directly to main.
+when_to_use: A bare push, ship it, land this or merge this, ship and land, ship and land with review, or any ask to get changes onto experimental. Never push directly to main.
 ---
 
 # Landing work on experimental in nixos-configs
@@ -23,6 +23,8 @@ It does not apply to other git work:
 | "promote to main" | Promotion flow, [side-flows.md](side-flows.md). Do not push directly; `main` has its own ruleset. |
 | any other branch named outright | Push directly there, [side-flows.md](side-flows.md). |
 | fork, non-`origin` remote | Ordinary push. |
+
+"Ship and land" and "ship and land with review" are the user's advance answer to the step 2 question: [side-flows.md](side-flows.md) says what each runs and when it still stops. A bare "ship it" or "land this" keeps the question.
 
 If you are unsure whether an ask means `experimental`, ask. Assuming it does not is the mistake this skill exists to prevent.
 
