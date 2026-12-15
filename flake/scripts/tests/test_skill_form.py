@@ -84,6 +84,10 @@ class CheckTests(Fixture):
                          '## Applies to\n\nx\n'))
         self.assertEqual(self.run_check(), [])
 
+    def test_reference_passes(self):
+        self.write(skill('**Form:** reference\n\n## Applies to\n\nx\n'))
+        self.assertEqual(self.run_check(), [])
+
     def test_missing_is_review_only(self):
         self.write(skill('## Applies to\n\nx\n'))
         findings = self.run_check()
