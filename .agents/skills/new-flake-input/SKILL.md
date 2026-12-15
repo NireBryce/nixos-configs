@@ -7,6 +7,7 @@ when_to_use: Adding an entry to the flake inputs, consuming another flake's pack
 # Adding an external flake input
 
 **Needs:** bash-guards
+**Form:** procedure
 
 ## Applies to
 
@@ -14,6 +15,18 @@ A new `inputs.<name>` in `flake/flake.nix` whose package or check this repo
 then uses (precedents: `flake-module-graph` in `modules/dev-shell.nix`,
 `polymorph` in `modules/checks.nix`). Not for a nixpkgs package (skill
 `new-package`) or a module file (`new-flake-module`).
+
+## Why this exists
+
+`just check` evaluates a derivation check and builds nothing, so a check added
+from an external flake can pass without ever running. Step 6 puts it in a
+recipe that builds it, and step 7 shows it can fail; skipping either leaves a
+check that gates nothing.
+
+## Before you start
+
+- Do all the work in a worktree (`use-a-worktree`).
+- Work from `flake/`.
 
 ## Steps
 
@@ -45,10 +58,22 @@ then uses (precedents: `flake-module-graph` in `modules/dev-shell.nix`,
    describes the thing. The book linter rejects dates in prose; cite the
    evidence instead.
 
+10. **Say which rung you reached** (AGENTS.md, "Before calling it done"): the
+    recipe from step 6 builds the check and step 7 made it fail. `just check`
+    alone is *evaluates*.
+
 ## Bumping later
 
 Run `nix flake update <name>`, read the lock diff, rerun the recipe from step
 6, and state in the PR what the new upstream commits change for this repo.
 Make it its own small change unless a feature needs it.
 
-_Last modified: 2026-11-03_
+## If something fails
+
+- A new file or input seems not to exist: it is untracked. Go back to step 3.
+- The lock diff shows other inputs moving: go back to step 4 and lock only the
+  new input.
+- The check passes after step 7 broke the guarded thing: it never ran. Go back
+  to step 6, and read the exit status unpiped (§20).
+
+_Last modified: 2026-12-15_
