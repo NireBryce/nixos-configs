@@ -82,7 +82,8 @@ anything. The PR body reuses it.
 - Mechanical fixes: wrong value, misplaced line, description shape, missing
   `## Applies to`.
 - One commit per kind of fix, so a reviewer can revert one kind. Adding
-  `**Form:** heuristics` to every skill that stays as it is counts as one kind.
+  the same `**Form:**` value (`heuristics` or `reference`) to every skill that
+  stays as it is counts as one kind per value.
 - Change no behavior. A conformance pass rewords and moves text; it adds or
   drops no rule.
 
