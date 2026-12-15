@@ -48,6 +48,9 @@ through that backlog.
 
 - Run `just wiki-lint` and keep the findings whose path is under
   `.agents/skills/`. They are the starting list.
+- Run `just agent stale-cites --scope skills`. The skills at the top cite code
+  or configuration that changed after their last-modified date. Re-check each
+  against the repo, fix what moved, then bump its date.
 - Read each skill in scope for what the lint cannot see:
   - a description that opens with "How to" or "Known traps in", or reads as a
     scope list (`new-skill`, "The rule");
