@@ -13,7 +13,9 @@ paths:
   of read-only recipes for every clone and agent. **Only read-only commands
   with a closed argument surface go on it**: exact recipes, or
   `just <recipe> *` only when the recipe is `[positional-arguments]`, so
-  arguments reach the script unparsed. Never `nix` itself: its flags and
+  arguments reach the script unparsed (`just agent <recipe> *` counts when
+  the agent module sets `positional-arguments`, and the script must refuse
+  an argument that reaches beyond what the recipe reads). Never `nix` itself: its flags and
   `--expr` reach far beyond evaluating this flake, so it stays a prompt;
   `just fingerprint` is the pre-approved drvPath. `test_guards.py` enforces
   both rules.

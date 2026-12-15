@@ -15,6 +15,8 @@
       "Bash(just guards-test)",
       "Bash(just agent preflight-brief)",
       "Bash(just agent where)",
+      "Bash(just agent stale-cites)",
+      "Bash(just agent gh-text *)",
       "Bash(just read-sops-names)",
       "Bash(just fingerprint)",
       "Bash(just fingerprint-home)",
