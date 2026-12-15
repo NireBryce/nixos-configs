@@ -469,6 +469,10 @@ nix eval --raw .#nixosConfigurations.nire-durandal.config.system.build.toplevel.
 nix eval --raw '.#nixosConfigurations.nire-durandal.config.home-manager.users.elly.home.activationPackage.drvPath'
 ```
 
+`just fingerprint` and `just fingerprint-home` run these two for the current
+host; name another with the override before the recipe, `just host=nire-cube
+fingerprint`. They cover NixOS hosts only.
+
 `build`/`boot`/`switch` go through `flake/scripts/rebuild.sh`, which picks `nh
 darwin` or `nh os` off the flake. On a real host, `just build`/`switch` is a
 real test, not just evaluation. There is no remote builder and no binfmt, so a

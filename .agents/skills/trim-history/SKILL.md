@@ -42,7 +42,8 @@ open. Make it shorter but never absent. The result must stand alone without
 5. Prove the change is comment-only: every diff hunk is at or after the
    history line, and `cmp` of `head -n $((line-1))` on old and new is
    byte-identical.
-6. Run `nix eval` on the toplevel drvPath of every host importing the module.
+6. Run `just host=<name> fingerprint` (the toplevel drvPath) for every host
+   importing the module.
    Comment text moves the drvPath but nothing built changes, so a successful
    eval is the whole check.
 7. **Show the user the old and compressed sections side by side, with what was
