@@ -7,6 +7,7 @@ when_to_use: Before any task that will branch, commit, merge or check out, at th
 # Working in your own worktree
 
 **Needs:** bash-guards
+**Form:** heuristics
 
 ## Applies to
 

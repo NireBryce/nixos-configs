@@ -7,6 +7,7 @@ when_to_use: Running any sops command, reading /run/secrets, asking which secret
 # Handling sops secrets without leaking them
 
 **Needs:** bash-guards
+**Form:** heuristics
 
 ## Applies to
 
@@ -151,4 +152,4 @@ describe no equivalent of the `permissions.deny` Read rules.
 - `flake/modules/general-config/system/secrets/sops.nix` — how secrets are
   declared and wired to services.
 
-_Last modified: 2026-12-08_
+_Last modified: 2026-12-15_

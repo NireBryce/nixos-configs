@@ -6,6 +6,8 @@ when_to_use: At the end of any change that could make something the wiki states 
 
 # Keeping the local wiki in sync
 
+**Form:** heuristics
+
 ## Applies to
 
 Use this skill at the end of any change that could make something `wiki/`

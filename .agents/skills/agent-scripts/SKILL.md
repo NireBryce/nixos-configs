@@ -7,6 +7,7 @@ when_to_use: Periodic sweep for recurring commands, or mid-task when you're asse
 # Agent scripts
 
 **Needs:** bash-guards
+**Form:** heuristics
 
 ## Applies to
 
