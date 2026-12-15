@@ -6,6 +6,8 @@ when_to_use: Someone reports an error, crash or odd behavior in this repo or on 
 
 # Checking before investigating
 
+**Form:** heuristics
+
 ## Applies to
 
 Use when someone reports an error, crash, or odd behavior in this repo or on a
@@ -50,4 +52,4 @@ triggered skill.
 See also: `propose-issue`, `wiki-sync`, `just threads` /
 `flake/scripts/threads.sh`.
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-15_
