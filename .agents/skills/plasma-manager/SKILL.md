@@ -7,6 +7,7 @@ when_to_use: Editing plasma-tenacity.nix, undoing a Plasma setting declared in N
 # Changing plasma-manager declarations
 
 **Needs:** bash-guards
+**Form:** heuristics
 
 ## Applies to
 
@@ -87,4 +88,4 @@ So:
 - `wiki/config-structure/categories/desktop-env.md`
 - Skill `home-manager-dotfiles` for the other Home Manager traps
 
-_Last modified: 2026-11-28_
+_Last modified: 2026-12-15_
