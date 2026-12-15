@@ -133,7 +133,11 @@ not once at the start, is `heuristics`.
   steps assume;
 - numbered steps. Give the command where there is one and plain words where
   there is not. Add "expect ..." or "if it differs ..." where a step is likely
-  to go wrong; it is not required on every step;
+  to go wrong; it is not required on every step. When a step is a fixed
+  command sequence that recurs, make it a script behind `just agent` (skill
+  `agent-scripts`) and have the step run it, with one line saying what it
+  does. The skill keeps the reason and the checks; the script keeps the
+  commands, so they have one place to change;
 - a verification step that says which rung you reached (see AGENTS.md);
 - "If something fails": each item gives the symptom and the step to go back
   to.
@@ -151,6 +155,18 @@ The `skill-form` check (`just wiki-lint`; `just skill-form-test` runs its
 tests) fails a value other than `procedure` or `heuristics`, a line after the
 first `## `, and a second line. A missing line is a REVIEW finding only, so
 skills not yet converted do not fail the run.
+
+## Citing another skill's step
+
+Cite a step as `` `skill` step N `` or `step N of `skill``. The `skill-refs`
+check (`just wiki-lint`; `just skill-refs-test` runs its tests) resolves the
+number against that skill's numbered headings (its numbered list when it has
+none) and fails when the step does not exist. To also catch a renumbering that
+left a different step at the same number, name the step in double quotes:
+`` `new-homelab-service` step 5 "prefix question" ``. Every quoted word has to
+appear in that step's heading. Parentheses are not read, so they stay free for
+commentary. Renumbering a skill's steps means updating the citations to it
+(`just agent move-refs` rewrites moved paths, not step numbers; the check lists any citation left behind).
 
 ## Frontmatter this repo doesn't use
 

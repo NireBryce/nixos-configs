@@ -10,7 +10,9 @@ when_to_use: Periodic sweep for recurring commands, or mid-task when you're asse
 
 ## Applies to
 
-Use this skill in an occasional sweep (the user asks, or a scheduled run), or
+Use this skill in an occasional sweep (the user asks, or a scheduled run), when
+a skill step is a fixed command sequence that recurs (the step should run a
+script and say what it does; skill `new-skill`), or
 mid-task when you are hand-assembling the same pieces again or writing a
 command too long to read in a permission prompt. Do not run it on every ship;
 the patterns change over months. Scripts that humans run are out of scope:
