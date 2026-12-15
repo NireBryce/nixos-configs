@@ -166,7 +166,7 @@ check (`just wiki-lint`; `just skill-refs-test` runs its tests) resolves the
 number against that skill's numbered headings (its numbered list when it has
 none) and fails when the step does not exist. To also catch a renumbering that
 left a different step at the same number, name the step in double quotes:
-`` `new-homelab-service` step 5 "prefix question" ``. Every quoted word has to
+`` `new-homelab-service` step 5 "tailnet name" ``. Every quoted word has to
 appear in that step's heading. Parentheses are not read, so they stay free for
 commentary. Renumbering a skill's steps means updating the citations to it
 (`just agent move-refs` rewrites moved paths, not step numbers; the check lists any citation left behind).

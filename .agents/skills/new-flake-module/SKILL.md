@@ -18,7 +18,7 @@ Adding, renaming or moving a `.nix` file under `flake/modules/`, changing which 
 ## Scaffolder
 
 ```sh
-just add-module <class> <category>/<subdir>/<name> ["one-line description"]
+just add-module <class> <category>/<subdir>/<name>.nix ["one-line description"]
 ```
 
 This writes the file in the module shape (header comment, `# summary:`, `wiki/config-structure/module-style-guide.md` formatting), runs `git add` (flakes ignore untracked files), and runs the checks (`flake/scripts/modules.py add`; #293). It refuses a class dirs-as-categories does not know, a target outside every category, `default.nix`/`defaults.nix`, and a name already taken by a module or a category. It cannot decide what the module says.

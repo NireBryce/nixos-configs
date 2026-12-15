@@ -1,14 +1,14 @@
 ---
 name: new-tailscale-service
 description: Gives a homelab service its own Tailscale Services hostname, with Caddy terminating TLS.
-when_to_use: A running homelab service should be reachable at its own tailnet hostname instead of a path under the host's shared name.
+when_to_use: A homelab web service needs its own tailnet hostname, or is being moved off a path prefix under the host's shared name.
 ---
 
 # Giving a homelab service its own Tailscale Services hostname
 
 ## Applies to
 
-Use when a service already runs on `nire-cube` (or another homelab host) and is reachable only through a Caddy path prefix under the host's shared `ts-<host>` name (`new-homelab-service`'s default). This skill gives it `https://<name>.<tailnet-domain>/`. It assumes the app is built, switched, and bound to a loopback port; writing the service module is `new-homelab-service`.
+Use when a web service on `nire-cube` (or another homelab host) is bound to a loopback port and needs its own tailnet hostname, `https://<name>.<tailnet-domain>/`. `new-homelab-service` step 5 sends every new web service here: steps 6 to 8 are the repo half (table entry, guard, app wiring) and steps 2 to 5 the control-plane half. Writing the service module is `new-homelab-service`; a service migrating off an old path prefix also uses this skill.
 
 This is not Funnel: Tailscale Services stay tailnet-only. It does not replace Caddy either. As of the 2026-09-07 check (Background below; re-check on a newer nixpkgs), `services.tailscale.serve` cannot terminate HTTPS declaratively (step 6), so Caddy terminates TLS per service name instead of per path.
 
@@ -55,14 +55,14 @@ Three resources, two of them outside this repo's Nix:
 
 7. **Choose a guard** for the service in `caddy.nix`'s `guards`: `vmDeny`, unless guests need something specific. `mkTsService` then emits the `<name>.<tailnet-domain>` TLS vhost (`reverse_proxy 127.0.0.1:<port>`, no path matcher) and both bare-name redirects; read it as the reference. A table entry with no `guards` line fails evaluation by design. The cert mechanism is the same `isTailscaleDomain` one as the host vhost: Caddy asks tailscaled for a cert by **site address**, not by the connecting socket, so a loopback arrival is fine.
 
-8. **Point the app at its table entry**: `port = <name>.port` and `root_url`/`ROOT_URL = <name>.url`, as `grafana.nix` and `forgejo.nix` do (`(import ../../_lib/cube-services.nix).services.<name>`). Drop path-prefix settings (`serve_from_sub_path`-style). A leftover prefix causes the generated-link mismatch that `new-homelab-service` step 5 "prefix question" warns about, in reverse.
+8. **Point the app at its table entry**: `port = <name>.port` and `root_url`/`ROOT_URL = <name>.url`, as `grafana.nix` and `forgejo.nix` do (`(import ../../_lib/cube-services.nix).services.<name>`). Drop path-prefix settings (`serve_from_sub_path`-style). A leftover prefix causes the generated-link mismatch that §41 records, in reverse.
 
 ## Verify
 
 Run `new-homelab-service`'s ladder (eval, `just modules`, `caddy adapt`, real build on the target host), plus:
 
 - From another tailnet host, run `curl -sso /dev/null -w '%{http_code} %{ssl_verify_result}\n' https://<name>.<tailnet-domain>/`. Expect `200 0` (or the app's real root status) with a **validated** cert.
-- The old path-prefixed URL now returns 404.
+- For a service migrated off a path prefix, the old prefixed URL now returns 404.
 - The backend port is still loopback-only (`ss -ltn` on the host).
 - `tailscale serve status` shows `http://<name>...:443`, not `https://`. That is the #18381 display bug and does not mean HTTPS is off; trust `curl`.
 - App-generated links use the new hostname. A Forgejo `ROOT_URL` mismatch cost a switch once (`wiki/agent-lessons-learned.md` #41).
