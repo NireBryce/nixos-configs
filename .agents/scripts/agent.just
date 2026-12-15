@@ -54,6 +54,10 @@ book-lint *args:
 book-render *args:
     @"{{scripts}}/book_render.py" "$@"
 
+# Skills and wiki pages that cite code or config changed after their date, ranked: stale-cites [--top N] [--scope skills|wiki|all]
+stale-cites *args:
+    @cd "{{invocation_directory()}}" && "{{scripts}}/stale_cites.py" "$@"
+
 # After `git mv`: rewrite links and path mentions repo-wide; REVIEW lines = code to read
 move-refs *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/move_refs.py" "$@"

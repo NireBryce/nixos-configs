@@ -50,6 +50,7 @@ steps = [
     { run = "python3 .agents/scripts/test_ship.py" },
     { run = "python3 .agents/scripts/test_worktree.py" },
     { run = "python3 .agents/scripts/test_where.py" },
+    { run = "python3 .agents/scripts/test_stale_cites.py" },
     { run = "python3 .agents/scripts/test_debug_suspend_hangs.py" },
     { run = "python3 flake/scripts/tests/test_debug_suspend_short_sleep.py" },
     { run = "python3 .agents/scripts/test_untrusted.py" },

@@ -210,8 +210,9 @@ body.
   neighbouring file such as `ship/side-flows.md` and not `SKILL.md` itself.
 - The date says when a person last checked the text against the repo. Bumping
   it without re-checking claims the check happened. A skill whose cited
-  commands or files changed since its date is a candidate for review
-  (`docs-audit-all`).
+  commands or files changed since its date is a candidate for review:
+  `just agent stale-cites` ranks the pages that cite code or configuration
+  changed after their date, and `docs-audit-all` audits the claims.
 - Write it as the last line. Content after it is not part of the skill.
 
 ## Frontmatter keys
@@ -316,4 +317,4 @@ Good:
 - `wiki-sync` skill: if the new skill's task touches something `wiki/`
   documents, that skill covers keeping the docs in sync as a separate step.
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_
