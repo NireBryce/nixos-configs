@@ -179,11 +179,17 @@ the merge and the branch deletion.
 3. Gate, then ask. `just agent ship-ready <n>` waits for CI, then requires the
    PR to be open, not a draft, `mergeStateStatus` `CLEAN` and based on
    `experimental`. `mergeable` alone is not enough: it means only "no
-   conflicts". On READY, show the printed summary and ask the one
-   question. On NOT READY, fix what the gate names and do not ask.
+   conflicts". It also lists any comment, review or inline review comment a
+   person left on the PR and refuses until it is re-run with the key it
+   printed (`--feedback <key>`), so feedback is read before the ask. Text from
+   the owner's account is printed as written and text from other accounts is
+   fenced as untrusted. On READY,
+   show the printed summary and ask the one question. On NOT READY, fix what
+   the gate names and do not ask.
 4. Land, on yes only. `just agent ship-land <n> --head <oid>`, the command
-   `ship-ready` printed, re-runs the gate, refuses if the PR head is no
-   longer `<oid>`, merges (rebase for one commit, a merge commit for
+   `ship-ready` printed (with `--feedback <key>` when the PR had feedback),
+   re-runs the gate, refuses if the PR head is no longer `<oid>` or the
+   feedback has changed, merges (rebase for one commit, a merge commit for
    several) pinned to that commit, confirms the PR is `MERGED`, updates `experimental`
    (from a linked worktree it detaches that worktree and leaves the shared
    checkout alone), deletes the local and remote branch and

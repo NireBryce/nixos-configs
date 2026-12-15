@@ -5,8 +5,10 @@ user) stays in the skill; everything here is order and flags agents kept
 re-typing -- the post-merge cleanup alone was a 31-session SEQUENCES row
 in `just agent recurring` at 2026-09-29.
 
-  ship.py ready <pr>       wait for CI, gate, print the summary to ask with
-  ship.py land <pr> --head <oid>   gate again, merge, clean up; after a yes
+  ship.py ready <pr> [--feedback KEY]   wait for CI, gate, print the summary
+                           to ask with; refuses until PR feedback is read
+  ship.py land <pr> --head <oid> [--feedback KEY]   gate again, merge, clean
+                           up; after a yes
   ship.py commit [--agent NAME] [--] <path>...   message on stdin
   ship.py pr <body-file> [--title T]     push if needed, open the PR
   ship.py pr <body-file> --edit <n> [--title T]   replace a PR's body
@@ -25,7 +27,30 @@ out calling it mergeable.
 `ready` prints the head oid it gated and the exact land command. `land`
 requires that oid as `--head` and refuses when the PR head is anything
 else, so a push between the ask and the merge is never landed unseen:
-gate and ask again. The merge is pinned with `--match-head-commit` to
+gate and ask again.
+
+Whose text. The repository owner's account is the user's: its text is
+printed as written. Text from any other account is third-party and is fenced
+as untrusted, in the feedback list and, when the PR itself was opened by
+another account, in the printed title and commit headlines. The owner is
+read from `gh repo view` at run time; when that fails, every account is
+treated as third-party.
+
+Feedback. A PR can carry comments, reviews and inline review comments from
+people. The gate said READY over a review comment on #717 (2026-12-14)
+because nothing read them. `ready` now lists every comment, review (with
+its state) and inline comment from a non-bot account, each fenced as
+untrusted text, and refuses with NOT READY until it is re-run with
+`--feedback KEY`, the short key it printed for that set of feedback. The
+flag is the acknowledgement: it can only be written by reading the key off
+the list. The agent and the user share one GitHub account here, so the
+author cannot tell them apart; every non-bot comment counts, including
+the agent's own. A review with no text and state COMMENTED (the wrapper
+around inline comments), a pending or dismissed review, and a bot's comments
+are skipped. `land` takes the same `--feedback KEY` (default `none`, for a
+PR with no feedback) and refuses when the feedback has changed since, as it
+does for a moved head. If the comments cannot be read, the gate fails
+closed. The merge is pinned with `--match-head-commit` to
 that oid, which also fails it if the head moves after land's own read.
 
 Merge method from the commit count: one commit -> --rebase; more ->
@@ -93,12 +118,14 @@ a file because backticks in an inline --body are executed by the shell.
 `--edit <n>`: `gh pr edit <n> --body-file F` (and --title), same check.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
 import shlex
 import subprocess
 import sys
+import textwrap
 import time
 from pathlib import Path
 
@@ -106,12 +133,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "flake/scripts"))
 import no_faces  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import untrusted  # noqa: E402
+
 BASE = "experimental"
 PROTECTED = {"experimental", "main"}
 RETRY_SECONDS = float(os.environ.get("SHIP_RETRY_SECONDS", 3))  # tests: 0
 FIELDS = ("url,title,state,isDraft,additions,deletions,changedFiles,"
           "mergeable,mergeStateStatus,baseRefName,headRefName,headRefOid,"
-          "isCrossRepository,commits")
+          "isCrossRepository,commits,author")
 
 # What a non-CLEAN mergeStateStatus means for the next step.
 STATUS_HINT = {
@@ -195,14 +225,101 @@ def method(pr_data):
     return "--rebase" if len(pr_data["commits"]) == 1 else "--merge"
 
 
-def summary(pr_data):
+def repo_owner():
+    """The repository owner's login from gh, or None when gh cannot say."""
+    return out(["gh", "repo", "view", "--json", "owner", "-q", ".owner.login"]) or None
+
+
+# ---- feedback --------------------------------------------------------------
+
+FEEDBACK_NONE = "none"
+FEEDBACK_SHOWN = 400  # characters of each comment printed
+IGNORED_REVIEW_STATES = {"PENDING", "DISMISSED"}
+
+
+def api_list(path):
+    """The JSON list at a GitHub API path for this repo, or None when gh
+    fails. gh fills in {owner} and {repo} from the current repository."""
+    completed = run(["gh", "api", f"repos/{{owner}}/{{repo}}/{path}?per_page=100"],
+                    capture_output=True)
+    if completed.returncode != 0:
+        return None
+    return json.loads(completed.stdout)
+
+
+def feedback(pr, owner=None):
+    """(items, problem): the feedback people left on a PR, or (None, why)
+    when it could not be read. Bots, empty COMMENTED reviews (the wrapper
+    around inline comments), and pending or dismissed reviews are left out.
+    Each item says whether the repository owner's account wrote it."""
+    sources = (("comment", f"issues/{pr}/comments"),
+               ("review", f"pulls/{pr}/reviews"),
+               ("inline", f"pulls/{pr}/comments"))
+    items = []
+    for kind, path in sources:
+        entries = api_list(path)
+        if entries is None:
+            return None, f"could not read the PR's {kind} feedback (gh api {path})"
+        for entry in entries:
+            user = entry.get("user") or {}
+            body = (entry.get("body") or "").strip()
+            state = entry.get("state")
+            if user.get("type") == "Bot" or state in IGNORED_REVIEW_STATES:
+                continue
+            if kind == "review" and not body and state == "COMMENTED":
+                continue
+            where = ""
+            if kind == "inline":
+                where = f"{entry.get('path')}:{entry.get('line') or entry.get('original_line')}"
+            login = user.get("login", "?")
+            items.append(dict(kind=kind, id=entry["id"], author=login,
+                              owned=login == owner,
+                              state=state, body=body, where=where,
+                              when=entry.get("created_at") or entry.get("submitted_at") or ""))
+    return items, None
+
+
+def feedback_key(items):
+    """A short key naming exactly this set of feedback: FEEDBACK_NONE for
+    none, else a hash of the kinds and ids."""
+    if not items:
+        return FEEDBACK_NONE
+    names = sorted(f"{item['kind']}:{item['id']}" for item in items)
+    return hashlib.sha1("|".join(names).encode()).hexdigest()[:8]
+
+
+def show_feedback(items):
+    say(f"\nfeedback from people on the PR ({len(items)}), to read before asking:")
+    for item in items:
+        label = item["kind"] + (f" {item['state']}" if item["state"] else "")
+        where = f" {item['where']}" if item["where"] else ""
+        whose = " (the repository owner's account)" if item["owned"] else ""
+        say(f"  - {label} by {item['author']}{whose} on {item['when'][:10]}{where}")
+        shown = item["body"][:FEEDBACK_SHOWN] or "(no text)"
+        say(textwrap.indent(shown, "    ") if item["owned"]
+            else untrusted.fence(shown, "pr-feedback"))
+
+
+def summary(pr_data, owner=None):
     commit_count = len(pr_data["commits"])
-    say(f"{pr_data['title']}\n{pr_data['url']}")
+    author = (pr_data.get("author") or {}).get("login")
+    third_party = author != owner
+    title = pr_data["title"]
+    headlines = [f"  {commit['oid'][:8]} {commit['messageHeadline']}"
+                 for commit in pr_data["commits"]]
+    if third_party:
+        say(f"title and commits from {author or 'an unknown account'}, not the"
+            " repository owner:")
+        say(untrusted.fence("\n".join([title, *headlines]), "pr-summary"))
+        say(pr_data["url"])
+    else:
+        say(f"{title}\n{pr_data['url']}")
     say(f"{pr_data['baseRefName']} <- {pr_data['headRefName']}: +{pr_data['additions']}"
         f" -{pr_data['deletions']}, {pr_data['changedFiles']} files, {commit_count} commit"
         + ("" if commit_count == 1 else "s"))
-    for commit in pr_data["commits"]:
-        say(f"  {commit['oid'][:8]} {commit['messageHeadline']}")
+    if not third_party:
+        for headline in headlines:
+            say(headline)
     say(f"merge method: {method(pr_data)}"
         + (" (single commit)" if commit_count == 1
            else " (several commits: keep each message)"))
@@ -212,18 +329,29 @@ def summary(pr_data):
 def cmd_ready(args):
     checks = run(["gh", "pr", "checks", args.pr, "--watch", "--interval", "20"])
     pr_data = view(args.pr)
-    summary(pr_data)
+    owner = repo_owner()
+    summary(pr_data, owner)
     probs = gate_problems(pr_data)
     if checks.returncode != 0:
         probs.insert(0, f"gh pr checks exited {checks.returncode}")
+    items, problem = feedback(args.pr, owner)
+    key = feedback_key(items)
+    if problem:
+        probs.append(problem)
+    elif items and args.feedback != key:
+        show_feedback(items)
+        probs.append(f"{len(items)} piece(s) of feedback not yet read: read"
+                     f" them, then run `just agent ship-ready {args.pr}"
+                     f" --feedback {key}`")
     if probs:
         say("\nNOT READY -- don't ask to merge:")
         for problem in probs:
             say(f"  - {problem}")
         return 1
+    flag = f" --feedback {key}" if items else ""
     say("\nREADY: ask the one combined question (merge, and delete the"
         " branch afterward?). After a yes, land exactly this head:\n"
-        f"  just agent ship-land {args.pr} --head {pr_data['headRefOid']}")
+        f"  just agent ship-land {args.pr} --head {pr_data['headRefOid']}{flag}")
     return 0
 
 
@@ -301,6 +429,14 @@ def cmd_land(args):
         probs.append(f"the PR head is now {oid}, not {args.head}, the head"
                      " that was gated and shown; run ready again and ask"
                      " again")
+    if not probs:
+        items, problem = feedback(args.pr, repo_owner())
+        if problem:
+            probs.append(problem)
+        elif feedback_key(items) != args.feedback:
+            probs.append(f"the feedback on the PR is now {feedback_key(items)},"
+                         f" not {args.feedback}, the set that was read; run"
+                         " ready again and ask again")
     if probs:
         say(f"refusing to merge #{args.pr}:")
         for problem in probs:
@@ -569,12 +705,18 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     subparser = sub.add_parser("ready")
     subparser.add_argument("pr")
+    subparser.add_argument("--feedback", metavar="KEY", default=None,
+                           help="the key `ready` printed for the PR's feedback,"
+                                " passed once it has been read")
     subparser.set_defaults(fn=cmd_ready)
     subparser = sub.add_parser("land")
     subparser.add_argument("pr")
     subparser.add_argument("--head", required=True, metavar="OID",
                            help="the head oid `ready` printed; land refuses"
                                 " if the PR head has moved")
+    subparser.add_argument("--feedback", metavar="KEY", default=FEEDBACK_NONE,
+                           help="the feedback key `ready` printed (default"
+                                " none); land refuses if the feedback changed")
     subparser.set_defaults(fn=cmd_land)
     subparser = sub.add_parser("commit")
     subparser.add_argument("--agent", default="Claude")
