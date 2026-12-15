@@ -6,6 +6,8 @@ when_to_use: Writing or changing a skill, lesson, wiki convention, AGENTS.md sec
 
 # Recording general agent-tooling candidates, as you go
 
+**Form:** procedure
+
 ## Applies to
 
 Use this when you write or materially change something agent-facing (a skill, a `wiki/agent-lessons-learned.md` §, a wiki layout or style rule, an AGENTS.md section, a `wiki/meta/scripts/` or `flake/scripts/` checker, a `.agents/hooks/` or `.githooks/` hook) and its mechanism does not depend on this repo. Do not use it for:
@@ -53,6 +55,11 @@ _Last modified: YYYY-MM-DD_
 - **Recorded:** YYYY-MM-DD
 ```
 
+## Before you start
+
+- Do the work in the worktree of the task that prompted it (`use-a-worktree`).
+- Read "The generality test" above.
+
 ## Steps
 
 1. Finish the actual task first. The candidate is incidental to it.
@@ -61,6 +68,13 @@ _Last modified: YYYY-MM-DD_
 4. Write the file, and update its `_Last modified:` line whenever you change it later. Keep the "General kernel" line free of secrets, tailnet/host names, and the user's email. The folder is committed, and the secrets guard hooks flag the obvious cases.
 5. Mention it as a trailing clause in your report and in the commit message ("also recorded X as an extraction candidate").
 6. Put the decision in the PR body when the branch adds a skill, hook, checker or script: `Extraction: recorded in <path>`, or `Extraction: none: <reason>` when the generality test failed. `just agent pr` refuses the body without one.
+
+## If something fails
+
+- `just agent pr` refuses the body: it has no `Extraction:` line. Add
+  `Extraction: recorded in <path>` or `Extraction: none: <reason>` (step 6).
+- A candidate file for the same source already exists: update it instead of
+  adding another (step 3).
 
 ## See also
 
