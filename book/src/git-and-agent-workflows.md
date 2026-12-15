@@ -181,7 +181,9 @@ the merge and the branch deletion.
    `experimental`. `mergeable` alone is not enough: it means only "no
    conflicts". It also lists any comment, review or inline review comment a
    person left on the PR and refuses until it is re-run with the key it
-   printed (`--feedback <key>`), so feedback is read before the ask. On READY,
+   printed (`--feedback <key>`), so feedback is read before the ask. Text from
+   the owner's account is printed as written and text from other accounts is
+   fenced as untrusted. On READY,
    show the printed summary and ask the one question. On NOT READY, fix what
    the gate names and do not ask.
 4. Land, on yes only. `just agent ship-land <n> --head <oid>`, the command

@@ -29,6 +29,13 @@ requires that oid as `--head` and refuses when the PR head is anything
 else, so a push between the ask and the merge is never landed unseen:
 gate and ask again.
 
+Whose text. The repository owner's account is the user's: its text is
+printed as written. Text from any other account is third-party and is fenced
+as untrusted, in the feedback list and, when the PR itself was opened by
+another account, in the printed title and commit headlines. The owner is
+read from `gh repo view` at run time; when that fails, every account is
+treated as third-party.
+
 Feedback. A PR can carry comments, reviews and inline review comments from
 people. The gate said READY over a review comment on #717 (2026-12-14)
 because nothing read them. `ready` now lists every comment, review (with
@@ -118,6 +125,7 @@ import re
 import shlex
 import subprocess
 import sys
+import textwrap
 import time
 from pathlib import Path
 
@@ -133,7 +141,7 @@ PROTECTED = {"experimental", "main"}
 RETRY_SECONDS = float(os.environ.get("SHIP_RETRY_SECONDS", 3))  # tests: 0
 FIELDS = ("url,title,state,isDraft,additions,deletions,changedFiles,"
           "mergeable,mergeStateStatus,baseRefName,headRefName,headRefOid,"
-          "isCrossRepository,commits")
+          "isCrossRepository,commits,author")
 
 # What a non-CLEAN mergeStateStatus means for the next step.
 STATUS_HINT = {
@@ -217,6 +225,11 @@ def method(pr_data):
     return "--rebase" if len(pr_data["commits"]) == 1 else "--merge"
 
 
+def repo_owner():
+    """The repository owner's login from gh, or None when gh cannot say."""
+    return out(["gh", "repo", "view", "--json", "owner", "-q", ".owner.login"]) or None
+
+
 # ---- feedback --------------------------------------------------------------
 
 FEEDBACK_NONE = "none"
@@ -234,10 +247,11 @@ def api_list(path):
     return json.loads(completed.stdout)
 
 
-def feedback(pr):
+def feedback(pr, owner=None):
     """(items, problem): the feedback people left on a PR, or (None, why)
     when it could not be read. Bots, empty COMMENTED reviews (the wrapper
-    around inline comments), and pending or dismissed reviews are left out."""
+    around inline comments), and pending or dismissed reviews are left out.
+    Each item says whether the repository owner's account wrote it."""
     sources = (("comment", f"issues/{pr}/comments"),
                ("review", f"pulls/{pr}/reviews"),
                ("inline", f"pulls/{pr}/comments"))
@@ -257,7 +271,9 @@ def feedback(pr):
             where = ""
             if kind == "inline":
                 where = f"{entry.get('path')}:{entry.get('line') or entry.get('original_line')}"
-            items.append(dict(kind=kind, id=entry["id"], author=user.get("login", "?"),
+            login = user.get("login", "?")
+            items.append(dict(kind=kind, id=entry["id"], author=login,
+                              owned=login == owner,
                               state=state, body=body, where=where,
                               when=entry.get("created_at") or entry.get("submitted_at") or ""))
     return items, None
@@ -277,18 +293,33 @@ def show_feedback(items):
     for item in items:
         label = item["kind"] + (f" {item['state']}" if item["state"] else "")
         where = f" {item['where']}" if item["where"] else ""
-        say(f"  - {label} by {item['author']} on {item['when'][:10]}{where}")
-        say(untrusted.fence(item["body"][:FEEDBACK_SHOWN] or "(no text)", "pr-feedback"))
+        whose = " (the repository owner's account)" if item["owned"] else ""
+        say(f"  - {label} by {item['author']}{whose} on {item['when'][:10]}{where}")
+        shown = item["body"][:FEEDBACK_SHOWN] or "(no text)"
+        say(textwrap.indent(shown, "    ") if item["owned"]
+            else untrusted.fence(shown, "pr-feedback"))
 
 
-def summary(pr_data):
+def summary(pr_data, owner=None):
     commit_count = len(pr_data["commits"])
-    say(f"{pr_data['title']}\n{pr_data['url']}")
+    author = (pr_data.get("author") or {}).get("login")
+    third_party = author != owner
+    title = pr_data["title"]
+    headlines = [f"  {commit['oid'][:8]} {commit['messageHeadline']}"
+                 for commit in pr_data["commits"]]
+    if third_party:
+        say(f"title and commits from {author or 'an unknown account'}, not the"
+            " repository owner:")
+        say(untrusted.fence("\n".join([title, *headlines]), "pr-summary"))
+        say(pr_data["url"])
+    else:
+        say(f"{title}\n{pr_data['url']}")
     say(f"{pr_data['baseRefName']} <- {pr_data['headRefName']}: +{pr_data['additions']}"
         f" -{pr_data['deletions']}, {pr_data['changedFiles']} files, {commit_count} commit"
         + ("" if commit_count == 1 else "s"))
-    for commit in pr_data["commits"]:
-        say(f"  {commit['oid'][:8]} {commit['messageHeadline']}")
+    if not third_party:
+        for headline in headlines:
+            say(headline)
     say(f"merge method: {method(pr_data)}"
         + (" (single commit)" if commit_count == 1
            else " (several commits: keep each message)"))
@@ -298,11 +329,12 @@ def summary(pr_data):
 def cmd_ready(args):
     checks = run(["gh", "pr", "checks", args.pr, "--watch", "--interval", "20"])
     pr_data = view(args.pr)
-    summary(pr_data)
+    owner = repo_owner()
+    summary(pr_data, owner)
     probs = gate_problems(pr_data)
     if checks.returncode != 0:
         probs.insert(0, f"gh pr checks exited {checks.returncode}")
-    items, problem = feedback(args.pr)
+    items, problem = feedback(args.pr, owner)
     key = feedback_key(items)
     if problem:
         probs.append(problem)
@@ -398,7 +430,7 @@ def cmd_land(args):
                      " that was gated and shown; run ready again and ask"
                      " again")
     if not probs:
-        items, problem = feedback(args.pr)
+        items, problem = feedback(args.pr, repo_owner())
         if problem:
             probs.append(problem)
         elif feedback_key(items) != args.feedback:
