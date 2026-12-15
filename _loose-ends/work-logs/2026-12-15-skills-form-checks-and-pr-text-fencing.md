@@ -58,7 +58,7 @@ Process and records:
 - **Agent-text marker:** [issue 752](https://github.com/NireBryce/nixos-configs/issues/752).
 - **Two factcheck follow-ups** (a fenced `just` line, a bottom-of-file date): requested upstream, tracked in [issue 749](https://github.com/NireBryce/nixos-configs/issues/749) and [issue 750](https://github.com/NireBryce/nixos-configs/issues/750).
 - **The remaining skills without a `**Form:**` line** were taken by another agent running `boyscouting-skills`; as of 2026-12-15, 20 still lacked it and a batch PR was open.
-- **`_loose-ends/reports/2026-12-15-skill-conversion-ab-test.md`** stays until that sweep ends, then is deleted.
+- **The A/B report** (`2026-12-15-skill-conversion-ab-test.md` in `_loose-ends/reports/`) was deleted on 2026-12-15 once every skill carried a `**Form:**` line. Its findings are in this log, in the "Optional" section of `boyscouting-skills` and in the extraction candidate `blind-ab-test-for-instructions`; the file is in git history.
 
 ## Not verified live
 
