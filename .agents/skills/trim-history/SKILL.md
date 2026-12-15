@@ -7,6 +7,7 @@ when_to_use: Asked to compress, trim or shrink the history section at the bottom
 # Compressing a module's history section
 
 **Needs:** bash-guards
+**Form:** procedure
 
 ## Applies to
 
@@ -16,12 +17,16 @@ bottom-of-file `# ── history ──` block (stranded bug records;
 shrink it. Do not use it on wiki pages (`trim-docs`; the wiki has its own
 `-history.md` pattern), and never delete the section.
 
-## Why it exists
+## Why this exists
 
 The history stops an agent from re-introducing a fixed bug ("a bug recorded in
 a comment stays in the file", AGENTS.md), and it matters when the file is
 open. Make it shorter but never absent. The result must stand alone without
 `git log`.
+
+## Before you start
+
+- Do all the work in a worktree (`use-a-worktree`).
 
 ## Steps
 
@@ -45,10 +50,18 @@ open. Make it shorter but never absent. The result must stand alone without
 6. Run `just host=<name> fingerprint` (the toplevel drvPath) for every host
    importing the module.
    Comment text moves the drvPath but nothing built changes, so a successful
-   eval is the whole check.
+   eval is the whole check. The rung you reach is *evaluates*, plus the
+   byte-identical body from step 5.
 7. **Show the user the old and compressed sections side by side, with what was
    cut and why, before landing.** This is part of the ask.
 8. Land via `ship`.
+
+## If something fails
+
+- A diff hunk lies above the history line: the body changed. Revert it and go
+  back to step 2.
+- `fingerprint` errors for a host: the edit was not comment-only. Go back to
+  step 5.
 
 ## See also
 
@@ -56,4 +69,4 @@ open. Make it shorter but never absent. The result must stand alone without
 cheap partial read when browsing); `WARN-impermanence.nix` (PR #261: 7.2KB to
 3.2KB, body byte-identical).
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_
