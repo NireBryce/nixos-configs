@@ -23,8 +23,9 @@ when_to_use: Asked to boyscout, audit or conform the skills, to add Form lines, 
 
 ## Why this exists
 
-`new-skill` asks for a `**Form:**` line under each H1 (`procedure` or
-`heuristics`, chosen 2026-12-14), and most skills predate it. The `skill-form`
+`new-skill` asks for a `**Form:**` line under each H1 (`procedure`,
+`heuristics` or `reference`; the first two chosen 2026-12-14, the third
+2026-12-15), and most skills predate it. The `skill-form`
 check lists each missing line as a REVIEW finding and never fails the run, so
 the conversion backlog stays visible without blocking anyone. This skill works
 through that backlog.
@@ -70,7 +71,7 @@ the same every time?
 |---|---|---|
 | Numbered steps, same order every run, branching (if any) once at the start | `procedure` | Convert (step 5) |
 | Numbered steps whose order depends on what each one finds | `heuristics` | Add the line only |
-| Reference material, a table, or a checklist with no order | `heuristics` | Add the line only |
+| Rules, a table, traps or commands, looked up by trigger, with no order | `reference` | Add the line only |
 | Already has a `**Form:**` line | | Check the value against the body |
 
 Write the classification down as a list (skill, form, action) before editing

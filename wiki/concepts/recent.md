@@ -49,12 +49,13 @@ Where: `.agents/skills/task-report/SKILL.md`, `_loose-ends/README.md`
 Anchor: `Keeping a task's evidence in a report`
 
 ### Form line
-_Introduced: 2026-12-14 · Checked: 2026-12-14_
+_Introduced: 2026-12-14 · Checked: 2026-12-15_
 
-A `**Form:** procedure` or `**Form:** heuristics` line under a skill's title,
-beside the Needs tag. `procedure` means the steps come in the same order every
-time, so a person can follow the skill by hand when an agent breaks;
-`heuristics` means the next step depends on what the last one found. The
+A `**Form:** procedure`, `**Form:** heuristics` or `**Form:** reference` line
+under a skill's title, beside the Needs tag. `procedure` means the steps come
+in the same order every time, so a person can follow the skill by hand when an
+agent breaks; `heuristics` means the next step depends on what the last one
+found; `reference` means independent sections looked up by trigger. The
 `skill-form` check fails a bad value and lists skills with no line as REVIEW
 findings; skill `boyscouting-skills` works through them.
 
