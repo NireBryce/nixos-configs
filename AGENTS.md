@@ -323,6 +323,12 @@ write a workaround, a stub or a repeated manual step during the task, load
 skill `suggest-features`: it puts the request in the report and files it on
 repos this repo's owner owns. Skip it when the task needed no workaround.
 
+**Say whether a new mechanism generalizes.** When the change adds a skill, hook,
+checker or script, apply the generality test in skill `extract-agent-tooling`
+and, if it passes, record a candidate in the same change. The PR body carries
+`Extraction: recorded in <path>` or `Extraction: none: <reason>`, and `just
+agent pr` refuses a body without one when the branch adds such a file.
+
 **Surface related research you already hit.** At the end of the report, below the choices list if there is one, add
 a "Related documents, concepts and research" section when a document, concept
 or piece of research turned up that bears on the work: in your own knowledge

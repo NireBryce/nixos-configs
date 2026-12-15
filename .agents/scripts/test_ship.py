@@ -48,7 +48,7 @@ if a[:2] == ["pr", "checks"]:
     sys.exit(st.get("checks_rc", 0))
 if a[:2] == ["pr", "view"]:
     if "-q" in a:
-        print(pr["state"]); sys.exit(0)
+        print(pr["headRefName"] if ".headRefName" in a else pr["state"]); sys.exit(0)
     seq = st.get("status_seq")
     if seq:
         pr["mergeStateStatus"] = seq.pop(0)
@@ -757,6 +757,99 @@ class Pr(Base):
         self.assertEqual(self.creates(), [])
         self.assertFalse(self.remote_has("feat/p"))  # nothing pushed either
 
+    def feature_adding(self, *names):
+        git(self.repo, "switch", "-qc", "feat/p", "origin/experimental")
+        for name in names:
+            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+            commit(self.repo, name)
+
+    def test_adding_a_skill_needs_an_extraction_line(self):
+        self.set_state({})
+        self.feature_adding(".agents/skills/demo/SKILL.md")
+        result = self.ship("pr", self.body())
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("`Extraction:` line", result.stdout)
+        self.assertIn(".agents/skills/demo/SKILL.md", result.stdout)
+        self.assertEqual(self.creates(), [])
+        self.assertFalse(self.remote_has("feat/p"))
+
+    def test_each_watched_path_counts(self):
+        self.set_state({})
+        for name in (".agents/hooks/new.sh", ".githooks/new", ".agents/scripts/new.py",
+                     "tools/docchecks/new.py", "flake/scripts/new.py"):
+            git(self.repo, "switch", "-q", "experimental")
+            git(self.repo, "branch", "-qD", "feat/p") if "feat/p" in self.branches() else None
+            self.feature_adding(name)
+            result = self.ship("pr", self.body())
+            self.assertEqual(result.returncode, 1, name + result.stdout)
+            self.assertIn("`Extraction:` line", result.stdout, name)
+
+    def test_a_recorded_candidate_that_exists_passes(self):
+        self.set_state({})
+        self.feature_adding(".agents/skills/demo/SKILL.md",
+                            "_loose-ends/extraction-candidates/agent-orchestration/demo.md")
+        body = self.GOOD + ("\nExtraction: recorded in "
+                           "_loose-ends/extraction-candidates/agent-orchestration/demo.md\n")
+        result = self.ship("pr", self.body(body), "--title", "feat: x")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len(self.creates()), 1)
+
+    def test_a_recorded_candidate_that_does_not_exist_is_refused(self):
+        self.set_state({})
+        self.feature_adding(".agents/skills/demo/SKILL.md")
+        body = self.GOOD + ("\nExtraction: recorded in "
+                           "_loose-ends/extraction-candidates/agent-orchestration/gone.md\n")
+        result = self.ship("pr", self.body(body))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("does not name an existing file", result.stdout)
+
+    def test_a_recorded_path_outside_the_candidates_folder_is_refused(self):
+        self.set_state({})
+        self.feature_adding(".agents/skills/demo/SKILL.md")
+        body = self.GOOD + "\nExtraction: recorded in .agents/skills/demo/SKILL.md\n"
+        result = self.ship("pr", self.body(body))
+        self.assertEqual(result.returncode, 1, result.stdout)
+
+    def test_none_with_a_reason_passes(self):
+        self.set_state({})
+        self.feature_adding(".agents/scripts/demo.py")
+        body = self.GOOD + "\nExtraction: none: it only reads this repo's host list\n"
+        result = self.ship("pr", self.body(body))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_none_with_a_one_word_reason_is_refused(self):
+        self.set_state({})
+        self.feature_adding(".agents/scripts/demo.py")
+        body = self.GOOD + "\nExtraction: none: n/a\n"
+        result = self.ship("pr", self.body(body))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("does not name an existing file", result.stdout)
+
+    def test_an_extraction_line_inside_a_comment_does_not_count(self):
+        self.set_state({})
+        self.feature_adding(".agents/scripts/demo.py")
+        body = self.GOOD + "\n<!-- Extraction: none: only in a comment here -->\n"
+        result = self.ship("pr", self.body(body))
+        self.assertEqual(result.returncode, 1, result.stdout)
+
+    def test_a_test_file_or_an_unwatched_path_needs_no_line(self):
+        self.set_state({})
+        self.feature_adding(".agents/scripts/test_demo.py", "flake/scripts/tests/test_x.py",
+                            "wiki/page.md", "flake/modules/x.nix")
+        result = self.ship("pr", self.body(), "--title", "feat: x")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_changing_an_existing_script_needs_no_line(self):
+        self.set_state({})
+        git(self.repo, "switch", "-q", "experimental")
+        (self.repo / ".agents/scripts").mkdir(parents=True)
+        commit(self.repo, ".agents/scripts/old.py")
+        git(self.repo, "push", "-q", "origin", "experimental")
+        git(self.repo, "switch", "-qc", "feat/p", "origin/experimental")
+        commit(self.repo, ".agents/scripts/old.py", "changed\n")
+        result = self.ship("pr", self.body())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_face_in_body_refused(self):
         self.set_state({})
         self.local_feature()
@@ -772,7 +865,22 @@ class Pr(Base):
         result = self.ship("pr", self.body(), "--edit", "12")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.calls(), [
+            "gh pr view 12 --json headRefName -q .headRefName",
             f"gh pr edit 12 --body-file {self.t / 'body.md'}"])
+
+    def test_edit_on_the_head_branch_checks_the_extraction_line(self):
+        self.feature_adding(".agents/skills/demo/SKILL.md")
+        self.set_state(self.pr("feat/p", git(self.repo, "rev-parse", "HEAD")))
+        result = self.ship("pr", self.body(), "--edit", "12")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("`Extraction:` line", result.stdout)
+        self.assertEqual([call for call in self.calls() if "pr edit" in call], [])
+
+    def test_edit_from_another_branch_does_not_check_it(self):
+        self.feature_adding(".agents/skills/demo/SKILL.md")
+        self.set_state(self.pr("feat/other", git(self.repo, "rev-parse", "HEAD")))
+        result = self.ship("pr", self.body(), "--edit", "12")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 class Commit(Base):
