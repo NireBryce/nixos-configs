@@ -144,6 +144,16 @@ class PullRequest(Base):
         self.assertEqual(result.stdout, "")
 
 
+class Arguments(Base):
+    def test_a_number_with_a_path_in_it_is_refused(self):
+        for value in ("7/../../user", "7?x=1", "abc", "-1", ""):
+            result = subprocess.run([sys.executable, str(SCRIPT), "pr", value],
+                                    env=dict(os.environ), text=True,
+                                    capture_output=True)
+            self.assertEqual(result.returncode, 2, value)
+            self.assertIn("is not a PR or issue number", result.stderr)
+
+
 class Issue(Base):
     def test_an_issue_lists_only_comments(self):
         paths = {"issues/7": thread("stranger", "bug", "it breaks"),

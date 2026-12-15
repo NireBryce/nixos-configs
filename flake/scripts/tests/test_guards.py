@@ -325,13 +325,22 @@ class SecretsGuardPreToolUse(GuardCase):
         allow = json.loads(SETTINGS.read_text())["permissions"]["allow"]
         for rule in allow:
             self.assertNotRegex(rule, r"^Bash\(nix\b", rule)
-            match = re.fullmatch(r"Bash\(just ([\w-]+) \*\)", rule)
+            match = re.fullmatch(r"Bash\(just (?:(agent) )?([\w-]+) \*\)", rule)
             if not match:
                 self.assertNotIn("*", rule, f"unexpected wildcard: {rule}")
                 continue
-            shown = subprocess.run(["just", "--show", match.group(1)], cwd=REPO,
+            module, recipe = match.groups()
+            target = f"{module}::{recipe}" if module else recipe
+            shown = subprocess.run(["just", "--show", target], cwd=REPO,
                                    capture_output=True, text=True).stdout
-            self.assertIn("[positional-arguments]", shown, rule)
+            self.assertTrue(shown.strip(), f"no such recipe: {rule}")
+            if module:
+                # The agent module sets positional-arguments for all of its
+                # recipes, which `just --show` does not print.
+                settings = (REPO / ".agents/scripts/agent.just").read_text()
+                self.assertRegex(settings, r"(?m)^set positional-arguments$", rule)
+            else:
+                self.assertIn("[positional-arguments]", shown, rule)
 
     def test_read_tool_denied_on_run_secrets(self):
         # The Bash hook never sees the Read tool. settings.json's deny

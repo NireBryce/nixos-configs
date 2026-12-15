@@ -364,7 +364,13 @@ read-only commands. Only commands with a closed argument surface may join it:
 - An exact recipe (`Bash(just wiki-lint)`) qualifies.
 - A wildcard rule (`Bash(just threads *)`) qualifies only when the recipe is
   marked `[positional-arguments]`, so its arguments reach the script
-  unparsed and never pass through the recipe's shell line.
+  unparsed and never pass through the recipe's shell line. A `just agent`
+  recipe qualifies through the agent module's `set positional-arguments`
+  (`Bash(just agent gh-text *)`), and its script has to refuse an argument
+  that could reach beyond what the recipe reads: `gh-text` accepts only a
+  numeric PR or issue number, for that reason. A script with an open
+  argument such as `--root DIR` gets an exact rule instead
+  (`Bash(just agent stale-cites)`).
 - A rule for `nix` itself never qualifies, because its flags and `--expr`
   reach far beyond evaluating this flake. `just fingerprint` is the
   pre-approved way to get a `drvPath`.

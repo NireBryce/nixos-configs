@@ -86,10 +86,18 @@ def show_thread(kind, number, limit):
     return 0
 
 
+def thread_number(value):
+    """A PR or issue number: digits only, because it becomes part of an API
+    path and a pre-approved call must not be able to reach another one."""
+    if not value.isdigit():
+        raise argparse.ArgumentTypeError(f"{value!r} is not a PR or issue number")
+    return value
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("kind", choices=["pr", "issue"])
-    parser.add_argument("number")
+    parser.add_argument("number", type=thread_number)
     parser.add_argument("--max", type=int, default=DEFAULT_MAX, dest="limit")
     args = parser.parse_args(argv)
     return show_thread(args.kind, args.number, args.limit)
