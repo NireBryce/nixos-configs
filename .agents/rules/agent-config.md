@@ -135,12 +135,20 @@ paths:
 
 - `lesson-reminder-pretooluse.py` (matchers `Bash` and
   `Edit|Write|MultiEdit`, #460) is a Python hook, named `*-pretooluse.py`
-  so the wiring tests count it as one; its imported module
-  `lessons_map.py` is not a hook. It reads `.agents/lessons-map.toml` from
+  so the wiring tests count it as one; its imported modules
+  `lessons_map.py` and `reminder_state.py` are not hooks. It reads `.agents/lessons-map.toml` from
   the edited file's own tree (a worktree's map, not the main checkout's)
   and puts each matching topic's reminder in `additionalContext` only --
   context for the agent, not a banner for the human -- once per topic per
-  session (state keyed by the payload's session id). It never decides; a
+  session (state keyed by the payload's session id). A topic counts as shown
+  once its call has run: the pre hook records it as pending under the call's
+  `tool_use_id`, and `lesson-reminder-posttooluse.py` (PostToolUse, plus
+  PostToolUseFailure in Claude Code; ZCode has no such event, so the
+  generator leaves it out of `.zcode/config.json`) confirms it. A denied call
+  never confirms, so its reminder comes again. Reminders also come again
+  after a compaction: session-start.sh runs the pre hook with `--forget` for
+  a SessionStart `source` of `compact`, which clears that session's
+  records. It never decides; a
   broken map is one `systemMessage` and the call goes ahead. A guard that
   already warns on a topic's paths names itself in that topic's
   `delivered_by`, and a fixture checks it covers every glob.

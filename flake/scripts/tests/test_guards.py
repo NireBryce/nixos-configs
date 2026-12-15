@@ -1970,9 +1970,11 @@ class LessonReminder(unittest.TestCase):
         out = proc.stdout.decode()
         return json.loads(out) if out.strip() else None
 
-    def edit(self, path, tool="Edit", **kw):
-        return self.run_hook({"tool_name": tool,
-                              "tool_input": {"file_path": str(path)}}, **kw)
+    def edit(self, path, tool="Edit", tool_use_id=None, **kw):
+        payload = {"tool_name": tool, "tool_input": {"file_path": str(path)}}
+        if tool_use_id:
+            payload["tool_use_id"] = tool_use_id
+        return self.run_hook(payload, **kw)
 
     def bash(self, command, **kw):
         return self.run_hook(bash_payload(command), **kw)
@@ -2047,6 +2049,81 @@ class LessonReminder(unittest.TestCase):
         self.assertEqual(lessons_map.split_finding("no shape"),
                          ("LESSONS MAP", ".agents/lessons-map.toml",
                           "no shape"))
+
+    def test_compaction_resets_the_once_per_session_record(self):
+        # The reminder is summarized away by compaction; the session id stays.
+        # session-start.sh runs the script with --forget for source=compact,
+        # and only for that source.
+        session_start = HOOKS / "session-start.sh"
+        env = {**os.environ, "LESSON_REMINDER_STATE_DIR": self.state}
+
+        def start(source):
+            payload = {"session_id": "compacting", "source": source,
+                       "cwd": str(REPO)}
+            proc = subprocess.run([str(session_start)], capture_output=True,
+                                  input=json.dumps(payload).encode(),
+                                  timeout=60, env=env)
+            self.assertEqual(proc.returncode, 0, proc.stderr.decode())
+
+        self.assertReminds(self.edit(REPO / self.HM, session="compacting"),
+                           "home-manager")
+        self.assertIsNone(self.edit(REPO / self.HM, session="compacting"))
+        for source in ("startup", "resume", "clear"):
+            start(source)
+            self.assertIsNone(self.edit(REPO / self.HM, session="compacting"),
+                              f"source={source} must keep the record")
+        start("compact")
+        self.assertReminds(self.edit(REPO / self.HM, session="compacting"),
+                           "home-manager")
+        # another session's record is untouched
+        self.assertReminds(self.edit(REPO / self.HM, session="other"),
+                           "home-manager")
+        start("compact")
+        self.assertIsNone(self.edit(REPO / self.HM, session="other"))
+
+    def run_post(self, payload):
+        env = {**os.environ, "LESSON_REMINDER_STATE_DIR": self.state}
+        proc = subprocess.run(
+            [str(HOOKS / "lesson-reminder-posttooluse.py")],
+            capture_output=True, input=json.dumps(payload).encode(),
+            timeout=60, env=env)
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode())
+        self.assertEqual(proc.stdout.decode(), "")
+
+    def test_a_topic_is_shown_only_once_its_call_has_run(self):
+        # A denied call never reaches PostToolUse, so its reminder is still
+        # owed. Calls carry a tool_use_id; the post hook confirms by it.
+        def call(call_id):
+            return self.edit(REPO / self.HM, session="s", tool_use_id=call_id)
+
+        self.assertReminds(call("denied"), "home-manager")
+        self.assertReminds(call("allowed"), "home-manager")  # still owed
+        self.run_post({"session_id": "s", "tool_use_id": "allowed"})
+        self.assertIsNone(call("later"))
+        # confirming an id that has nothing pending changes nothing
+        self.run_post({"session_id": "s", "tool_use_id": "unknown"})
+        self.run_post({"session_id": "s"})
+        self.assertIsNone(call("later-2"))
+
+    def test_confirmation_is_per_session(self):
+        self.assertReminds(self.edit(REPO / self.HM, session="one",
+                                     tool_use_id="x"), "home-manager")
+        self.run_post({"session_id": "two", "tool_use_id": "x"})
+        self.assertReminds(self.edit(REPO / self.HM, session="one",
+                                     tool_use_id="y"), "home-manager")
+
+    def test_compaction_also_clears_unconfirmed_reminders(self):
+        self.assertReminds(self.edit(REPO / self.HM, session="c",
+                                     tool_use_id="a"), "home-manager")
+        subprocess.run([str(HOOKS / "lesson-reminder-pretooluse.py"),
+                        "--forget"], check=True, timeout=60,
+                       input=json.dumps({"session_id": "c",
+                                         "source": "compact"}).encode(),
+                       env={**os.environ,
+                            "LESSON_REMINDER_STATE_DIR": self.state})
+        self.run_post({"session_id": "c", "tool_use_id": "a"})  # nothing left
+        self.assertReminds(self.edit(REPO / self.HM, session="c",
+                                     tool_use_id="b"), "home-manager")
 
     def test_create_only_topic(self):
         new = REPO / "flake/modules/general-config/system/zz-new-module.nix"

@@ -141,7 +141,8 @@ applies to particular paths or commands. The loop has four parts:
 4. A topic in `.agents/lessons-map.toml` lists the paths (Claude Code
    `paths:` globs) or a command regex the lesson applies to, plus a one-line
    `remind`. The lesson-reminder hook puts that line into the agent's
-   context before a matching edit or command, once per topic per session. An
+   context before a matching edit or command, once per topic per session and again
+   after the session is compacted. An
    entry reminded this way says `none (reminded by …)` under Enforced, since
    a reminder is not a check.
 
