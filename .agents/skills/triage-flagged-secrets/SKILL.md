@@ -6,6 +6,8 @@ when_to_use: The secrets guard hook flags a Tailscale auth key, age key or priva
 
 # Triaging a flagged secret
 
+**Form:** heuristics
+
 ## Applies to
 
 Use when `secrets-guard-posttooluse.sh` (or `-pretooluse.sh`) fires on a plaintext secret shape in a Bash tool's output: Tailscale auth key, age secret key, private key block, or a bare `tailscale_key`/`atuin_key` value. Triage first. Only if triage says the secret is new, go on to `secrets-hygiene`'s "say so immediately, recommend rotation" step.
@@ -27,4 +29,4 @@ Use when `secrets-guard-posttooluse.sh` (or `-pretooluse.sh`) fires on a plainte
 - `.agents/known-dead-secrets.md`: the registry.
 - `.agents/hooks/secrets-guard-posttooluse.sh`: its output never repeats enough of the value to compare, which is why matching is by provenance.
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-15_
