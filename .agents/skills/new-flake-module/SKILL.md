@@ -81,8 +81,12 @@ Raw `nixos-generate-config` output dropped into `modules/` is not a module file.
 
 ## Wiki sync
 
-When you add, remove or rename a module in a category with an article under `wiki/config-structure/categories/`, or change which folders are categories, update that article and run `just wiki-gen` in the same change. `just wiki-gen` regenerates `wiki/config-structure/categories/00-INDEX.md`'s tables, the module counts and `wiki/config-structure/architecture.md`'s diagram. `just check` fails on an orphan (a module nothing reaches; `checkOrphans = "eval"`, so `--no-build` fails too). `just modules` checks untracked files and that wiki-lint's file-only reading still matches the evaluated graph.
+When you add, remove or rename a module in a category with an article under `wiki/config-structure/categories/`, or change which folders are categories, update that article and run `just wiki-gen` in the same change. `just wiki-gen` regenerates `wiki/config-structure/categories/00-INDEX.md`'s tables and the module counts.
+
+When you add, remove, rename or move a module file, or change which folders are categories, also run `just module-diagram` and commit what it changes in `wiki/config-structure/architecture.md`. That diagram shows each category's module count, and since 2026-12-11 no check redraws it or fails when it is out of date. `rebuild.sh` redraws it on the next build, boot or switch and leaves the change uncommitted in whichever checkout ran the rebuild (2026-12-16: a move of `herdr.nix` left it in the shared checkout).
+
+`just check` fails on an orphan (a module nothing reaches; `checkOrphans = "eval"`, so `--no-build` fails too). `just modules` checks untracked files and that wiki-lint's file-only reading still matches the evaluated graph.
 
 Further reading: `wiki/config-structure/module-files.md`, `wiki/config-structure/module-style-guide.md` (aligned `=` columns are deliberate; `nix fmt` is deliberately not wired up).
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-16_

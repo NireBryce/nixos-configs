@@ -102,12 +102,12 @@ flowchart LR
         n28("<b>elly/</b><br/><i>n h d · 4</i>")
     end
     subgraph g1["packages-config"]
-        n20("<b>development/</b><br/><i>n h · 17</i>")
+        n20("<b>development/</b><br/><i>n h · 16</i>")
         n21("<b>editors/</b><br/><i>n h · 3</i>")
         n22("<b>gui-other/</b><br/><i>h · 18</i>")
         n23("<b>linux-utils/</b><br/><i>h · 17</i>")
         n24("<b>nix-utils/</b><br/><i>n h · 4</i>")
-        n25("<b>shell-apps/</b><br/><i>n h · 40</i>")
+        n25("<b>shell-apps/</b><br/><i>n h · 41</i>")
         n26("<b>terminals/</b><br/><i>h · 3</i>")
         n27("<b>test-harnesses-for-polymorph/</b><br/><i>n · 3</i>")
     end
