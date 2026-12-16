@@ -93,16 +93,7 @@ let
     # than `%S` so the flags below read as ordinary paths.
     stateDir = "/var/lib/golink";
 in {
-    nixos = { pkgs, ... }: let
-        # nixpkgs' default Go (1.27) breaks golink's vendored
-        # go-json-experiment/json ("undefined: json.SkipFunc",
-        # "json.DiscardUnknownMembers"). Build with Go 1.26 until
-        # nixpkgs' golink builds on the default Go again; delete this
-        # override then. Built on nire-cube's nixpkgs, 2026-11-21.
-        golink = pkgs.golink.override {
-            buildGoModule = pkgs.buildGoModule.override { go = pkgs.go_1_26; };
-        };
-    in {
+    nixos = { pkgs, ... }: {
         # `pkgs` bound on the INNER NixOS module, not the outer
         # flake-parts function -- flake-parts injects no `pkgs` there;
         # evaluating it errors "attribute 'pkgs' missing". Same pattern
@@ -128,7 +119,7 @@ in {
                 # goes wrong quietly under DynamicUser (no $HOME). Both
                 # pinned.
                 ExecStart = lib.concatStringsSep " " [
-                    (lib.getExe golink)
+                    (lib.getExe pkgs.golink)
                     "-hostname go"                      # see header: must stay `go`
                     "-sqlitedb ${stateDir}/golink.db"   # the links themselves
                     "-config-dir ${stateDir}/tsnet"     # tsnet node key + state
@@ -201,3 +192,15 @@ in {
         # shortlink and re-registers a fresh tailnet device.
     };
 }
+
+# history
+#
+# 2026-11-21 to 2026-12-16: golink was built with Go 1.26
+# (`pkgs.golink.override` with `buildGoModule` on `go_1_26`), because
+# golink 1.0.0-unstable-2026-07-03 failed on nixpkgs' default Go 1.27 in its
+# vendored go-json-experiment/json ("undefined: json.SkipFunc",
+# "json.DiscardUnknownMembers"). nixpkgs c555305 (2026-12-01) moved golink to
+# 1.0.0-unstable-2026-10-27, whose go.mod requires go >= 1.27.3, so the
+# override failed nire-cube's switch ("go.mod requires go >= 1.27.3 (running
+# go 1.26.11; GOTOOLCHAIN=local)"). Removed; nixpkgs' golink builds on the
+# default Go and is in cache.nixos.org.
