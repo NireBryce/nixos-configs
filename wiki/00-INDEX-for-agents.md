@@ -47,7 +47,8 @@ root holds only entry points.
 - [`concepts/`](concepts/) — repo-made terms: [recent](concepts/recent.md), [glossary](concepts/glossary.md).
 - [`meta/`](meta/) — the wiki's own rules and the repo's memory:
   [style guide](meta/styleguide.md), [traps and skills](meta/traps-and-skills.md),
-  [history](meta/history.md), [open threads](meta/open-threads.md), and `scripts/`.
+  [memory tiers](meta/memory.md), [history](meta/history.md),
+  [open threads](meta/open-threads.md), and `scripts/`.
 - [`homelab/`](homelab/00-INDEX.md) (using services) and
   [`experiments/`](experiments/) (undiagnosed problems) are unchanged.
 

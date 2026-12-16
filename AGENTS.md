@@ -141,6 +141,22 @@ on them (skill `new-skill`). Under another harness, shell or tool those
 protections are off: warn the user, and run commands through `just agent
 guard-check` (skill `guards-without-hooks`).
 
+## Memory
+
+This repo keeps what past sessions learned in files that load at different
+times (detail: `wiki/meta/memory.md`). Check them before deriving anything.
+
+- **Every session:** this file and the skill listing. Match your task to a
+  skill's trigger and load it by name.
+- **On touching an area:** hooks add a one-line lesson
+  (`.agents/lessons-map.toml`, `just agent lessons <path>`). A hook's ask or
+  deny names the rule it enforces.
+- **Looked up:** the wiki (`wiki/00-INDEX-for-agents.md`), lessons, open threads
+  (`just threads "<words>"`), `_loose-ends/` (work awaiting an action).
+- **New knowledge:** config behavior goes in a wiki page (`wiki-sync`), a
+  procedure in a skill (`new-skill`), a mistake in a lesson, a waiting task in
+  `_loose-ends/`. Chat is not memory.
+
 ## Before you start
 
 - **Find the page for the task.** `wiki/00-INDEX-for-agents.md` routes by task.
