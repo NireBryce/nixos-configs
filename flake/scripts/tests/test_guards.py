@@ -1833,6 +1833,9 @@ class EditCheck(unittest.TestCase):
         (self.repo / "flake/scripts").mkdir(parents=True)
         shutil.copy(REPO / "flake/scripts/factcheck.sh",
                     self.repo / "flake/scripts/factcheck.sh")
+        # siblings is a bundled factcheck plugin that runs only when the
+        # config lists it, as the repo's own factcheck.toml does.
+        self.write("factcheck.toml", '[plugins]\nbundled = ["siblings"]\n')
         self.write("wiki/page.md", "# P\n\n_Last modified: 2026-09-29_\n\n"
                    "See [page-for-agents.md](page-for-agents.md).\n")
         self.write("wiki/page-for-agents.md",
