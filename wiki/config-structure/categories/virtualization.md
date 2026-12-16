@@ -200,9 +200,7 @@ cube's runner cycle (`forge-runner-cycle` in
 destroy`, which never presses the button. So this matters only for a
 manual `virsh shutdown`.
 
-Check in the guest (`ssh forge-runner` on cube). Added 2026-12-16 and
-evaluated only; no guest has booted it yet, so the expected output is
-unconfirmed:
+Check in the guest (`ssh forge-runner` on cube):
 
 ```sh
 ls /sys/bus/platform/drivers/tiny-power-button/
