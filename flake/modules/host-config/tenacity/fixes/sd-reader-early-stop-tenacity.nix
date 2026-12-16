@@ -31,7 +31,9 @@
 # have no subsystem of their own to match. The bus number (usb1/usb2) comes
 # from probe order, so the rule matches the PCI address and the script
 # globs the port. The attempts made at boot, before udev runs, still use
-# the default retries; the boot does not wait on them.
+# the default retries; the boot does not wait on them. A switch installs
+# the rule without re-running it, so the setting appears at the next boot
+# (2026-12-16: early_stop read "no" on both ports after a switch).
 {
     nixos = { pkgs, ... }:
     let
