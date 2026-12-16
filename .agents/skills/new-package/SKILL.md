@@ -92,4 +92,4 @@ Run `ship`: branch, PR, one combined ask covering the merge and deleting the bra
 - `new-flake-module`: the module shape, filenames, classes, collisions.
 - `wiki/config-structure/module-style-guide.md`: formatting (aligned `=`, no `nix fmt`).
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-15_

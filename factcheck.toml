@@ -34,6 +34,11 @@ justfile = ".justfile"
 [skills]
 dirs = [".agents/skills"]
 
+# Every SKILL.md ends with the date line (skill new-skill, "The last-modified
+# line"); a date older than the skill's last commit is a REVIEW.
+[skill-files]
+last-modified = true
+
 [docrefs]
 moved-dirs = { ".claude/hooks" = ".agents/hooks" }
 
