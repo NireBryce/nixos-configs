@@ -1,6 +1,6 @@
 # `virtualization` — `homelab-config/homelab/virtualization/`
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-12-16_
 
 Libvirt/QEMU VMs, and *only* those; podman and distrobox (OCI containers) are
 the separate [containers](containers.md) category. Under the `homelab`
@@ -23,6 +23,7 @@ succeeded `nire-llm-sandbox`, the category's only VM until 2026-08-28.
 - [The default network is defined but never started — and where that's fixed](#the-default-network-is-defined-but-never-started--and-where-thats-fixed)
 - [Optional inbound SSH, scoped by source IP rather than by interface](#optional-inbound-ssh-scoped-by-source-ip-rather-than-by-interface)
 - [`VMs/_lib/libvirt-vm.nix` — a generator, not a category member](#vms_liblibvirt-vmnix--a-generator-not-a-category-member)
+- [The guest's power button](#the-guests-power-button)
 - [Why this is its own category and not part of `system`](#why-this-is-its-own-category-and-not-part-of-system)
 - [Imported by](#imported-by)
 - [See also](#see-also)
@@ -172,6 +173,39 @@ names units from an instance.)
 The generator's `autostart = false` leaves a VM's unit unwanted at boot
 and never restarted by a switch, for a VM some other unit drives:
 forge-runner, which `forge-runner-cycle` restarts once per job.
+
+## The guest's power button
+
+`forge-runner`'s ACPI power button is handled by `tiny_power_button`, the
+kernel's power-button driver for VMs, not by `button`. A press, which is
+what `virsh shutdown forge-runner` sends, makes the kernel signal PID 1
+directly, and systemd powers off. logind is not in the path, so the
+shutdown works even when logind is stuck or not yet started.
+
+The guest config (`host-config/forge-runner-configuration.nix`, `boot`)
+loads it with `boot.kernelModules = [ "tiny_power_button" ]` and sets
+`boot.blacklistedKernelModules = [ "button" ]`. The blacklist is needed:
+both drivers match the same devices (`acpi*:PNP0C0C:*`,
+`acpi*:LNXPWRBN:*`), udev loads both, and the first to bind wins. The guest
+has no lid or sleep button for `button` to serve.
+
+The fleet hosts do the reverse, blacklisting `tiny_power_button` so the
+power key reaches logind and the desktop
+([boot](boot.md), `no-tiny-power-button.nix`). The guests are not in the
+`boot` category, so that blacklist never reaches them. A new guest should
+copy the two lines from `forge-runner-configuration.nix`.
+
+cube's runner cycle (`forge-runner-cycle` in
+`git-forge/forgejo/actions-runner.nix`) stops the guest with `virsh
+destroy`, which never presses the button. So this matters only for a
+manual `virsh shutdown`.
+
+Check in the guest (`ssh forge-runner` on cube):
+
+```sh
+ls /sys/bus/platform/drivers/tiny-power-button/
+# expected: PNP0C0C:00 (or LNXPWRBN:00) among bind/uevent/unbind
+```
 
 ## Why this is its own category and not part of `system`
 
