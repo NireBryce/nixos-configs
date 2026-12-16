@@ -26,7 +26,15 @@ The advance answer skips the question and nothing else. Stop, report, and leave 
 - The head commit changed after `ship-ready` printed it. `ship-land` refuses this; do not re-run the gate to get past a push you did not make.
 - The PR targets anything but `experimental`. These phrases never cover `main` promotion or a named branch (below).
 
-In the report, say that the phrase was the authorization, and give the head commit that was merged.
+The advance answer also covers removing the worktree you made for this PR's branch (skill `use-a-worktree`), without asking, once `ship-land` has printed `merged`. Do it in this order:
+
+1. If the session entered the worktree with `EnterWorktree`, run `ExitWorktree` with `action: "keep"`.
+2. From the shared checkout, run `git -C <shared checkout> worktree remove <path>` with no `--force`. `ship-land` has already detached the worktree at `origin/experimental` and deleted the branch, so a clean worktree removes without it.
+3. If `remove` refuses because the worktree has uncommitted files, stop and report them. Do not add `--force`: those files were not part of the merged PR.
+
+This covers only the one worktree made for this PR. Another worktree, even a finished-looking one, still needs its own ask.
+
+In the report, say that the phrase was the authorization, and give the head commit that was merged and whether the worktree was removed.
 
 ## Promoting to `main`
 
