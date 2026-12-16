@@ -27,9 +27,9 @@ Never hand-edit. By hand it is
 
 | What | Files |
 |---|---|
-| total `.nix` files under `flake/modules/` | 254 |
-| header comment (`# This is a dirs-as-categories module…`) | 238 |
-| `# summary:` / `# package summary:` comment | 192 |
+| total `.nix` files under `flake/modules/` | 255 |
+| header comment (`# This is a dirs-as-categories module…`) | 239 |
+| `# summary:` / `# package summary:` comment | 193 |
 | `with pkgs;` package lists | 118 |
 
 <!-- /generated -->
