@@ -1,14 +1,16 @@
 # Tenacity: SD card reader gets stuck, and the lock screen's YubiKey prompt
 
-_Last modified: 2026-12-07_
+_Last modified: 2026-12-16_
 
 On `nire-tenacity`, the internal SD card reader sometimes stops answering
 and stays stuck across reboots until a full power drain. While stuck, the
 kernel retries it for 30–45 s after every resume. Separately, the lock
 screen's YubiKey touch stopped working after any long suspend. Both made
-"slow coming out of suspend". Both have a fix in the tree since 2026-12-07
-(*builds*; not yet switched and tested on the host). What makes the reader
-get stuck is still unknown.
+"slow coming out of suspend". Both have a fix in the tree since 2026-12-07.
+Tenacity switched to them on 2026-12-16 without rebooting: the PAM change
+is live, and the `early_stop` rule is installed but does not apply until
+the next boot. The touch tests in [Fixes in the tree](#fixes-in-the-tree)
+have not been run. What makes the reader get stuck is still unknown.
 
 ## Contents
 
@@ -34,6 +36,8 @@ get stuck is still unknown.
 - Fix for the retry loop: `host-config/tenacity/fixes/sd-reader-early-stop-tenacity.nix`
   (port `early_stop=yes`). Check it applied:
   `cat /sys/bus/usb/devices/usb2/2-0:1.0/usb2-port1/early_stop` prints `yes`.
+  It takes effect at boot: a switch installs the udev rule but does not
+  re-run it, so after a switch alone the file still prints `no`.
 - Fix for the touch: `general-config/system/security/yubikey.nix` moves
   `pam_u2f` from the `kde` PAM service to `kde-fingerprint`, behind a
   wait-for-key step.
@@ -130,7 +134,8 @@ later would never be asked.
 
 To test after a switch:
 
-1. `early_stop` reads `yes` on `usb1-port1` and `usb2-port1`.
+1. After a reboot, `early_stop` reads `yes` on `usb1-port1` and
+   `usb2-port1`.
 2. Lock, wait 2 minutes, touch: unlocks. (Checks that a request that
    expires starts a new one.)
 3. Lock with the key out, wait 1 minute, plug it in, touch: unlocks.
@@ -153,3 +158,8 @@ To test after a switch:
 - 2026-12-05 to 2026-12-07: runtime PM, card, charger and kernel version
   ruled out; power drain found to recover the reader; the expired touch
   request found as a second cause of the slow unlock; both fixes added.
+- 2026-12-16: switched to generation 109, no reboot. `kde-fingerprint` in
+  the running system carries the wait step and `pam_u2f`; `early_stop`
+  read `no` on both ports. After a 14 h suspend (00:56 to 15:00) the lock
+  screen unlocked through the password authenticator; the journal does not
+  show whether a touch was tried.
