@@ -1,6 +1,6 @@
 # `virtualization`, for agents
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-12-16_
 
 Condensed from [virtualization.md](virtualization.md).
 
@@ -91,6 +91,20 @@ DHCP-reserves the guest IP, then `virsh define` + start. Shares carry
   (`networking.firewall.extraCommands`); residual: VM-root can flush it.
 - **Boot-time start is a oneshot, not crash-restart** — no `Restart=`; a
   dead guest stays dead until next boot/switch.
+
+## The guest's power button
+
+- `forge-runner-configuration.nix` `boot`: `kernelModules = [ "tiny_power_button" ]`,
+  `blacklistedKernelModules = [ "button" ]`. A press (`virsh shutdown`)
+  signals PID 1, systemd powers off, no logind in the path.
+- Both drivers match `acpi*:PNP0C0C:*`/`acpi*:LNXPWRBN:*`; first to bind
+  wins, hence the `button` blacklist.
+- Fleet hosts do the reverse (`boot` category, `no-tiny-power-button.nix`);
+  guests aren't in `boot`. A new guest copies the two lines.
+- forge-runner-cycle uses `virsh destroy`: the button only matters for a
+  manual `virsh shutdown`.
+- Check in guest: `ls /sys/bus/platform/drivers/tiny-power-button/` lists
+  the button device.
 
 ## Imported by
 
