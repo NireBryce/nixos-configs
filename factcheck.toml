@@ -50,6 +50,9 @@ sources = ["flake/modules/homelab-config/homelab/reverse-proxy/caddy/caddy.nix",
 base-domain = "ts-cube.moose-micro.ts.net"
 
 [plugins]
+# The page-convention checks became bundled plugins in factcheck on
+# 2026-12-12 and run only when listed here.
+bundled = ["contents", "dates", "siblings"]
 load = ["tools/docchecks/tree.py",
         "tools/docchecks/roster.py",
         "tools/docchecks/imports_table.py",
