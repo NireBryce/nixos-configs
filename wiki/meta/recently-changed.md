@@ -22,6 +22,7 @@ recently: [recently-created.md](recently-created.md).
 | [`boot` — `general-config/boot/`](../config-structure/categories/boot.md) | `wiki/config-structure/categories/boot.md` | 2026-12-16 |
 | [`virtualization` — `homelab-config/homelab/virtualization/`](../config-structure/categories/virtualization.md) | `wiki/config-structure/categories/virtualization.md` | 2026-12-16 |
 | [Tenacity: SD card reader gets stuck, and the lock screen's YubiKey prompt](../experiments/tenacity-sd-reader-enumeration.md) | `wiki/experiments/tenacity-sd-reader-enumeration.md` | 2026-12-16 |
+| [Monitoring the QNAP (`ts-hive`)](../homelab/qnap-monitoring.md) | `wiki/homelab/qnap-monitoring.md` | 2026-12-16 |
 | [Claude Code cloud sessions: plan and runbook](../llm-aided-dev/cloud-sessions.md) | `wiki/llm-aided-dev/cloud-sessions.md` | 2026-12-16 |
 | [Temporary patches and hacks](../upkeep-and-admin/temporary-patches-and-hacks.md) | `wiki/upkeep-and-admin/temporary-patches-and-hacks.md` | 2026-12-16 |
 | [Lessons learned](../agent-lessons-learned.md) | `wiki/agent-lessons-learned.md` | 2026-12-15 |
@@ -33,7 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [Third-party text in an agent's context](../llm-aided-dev/untrusted-text.md) | `wiki/llm-aided-dev/untrusted-text.md` | 2026-12-15 |
 | [How the repo remembers things](memory.md) | `wiki/meta/memory.md` | 2026-12-15 |
 | [56. Link a PR or issue as a markdown link with its full URL](../agent-lessons-learned/56-link-prs-as-full-urls.md) | `wiki/agent-lessons-learned/56-link-prs-as-full-urls.md` | 2026-12-14 |
-| [blesh (bash line editor)](../config-structure/categories/shell-config/blesh.md) | `wiki/config-structure/categories/shell-config/blesh.md` | 2026-12-14 |
 
 <!-- /generated -->
 

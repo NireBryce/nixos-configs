@@ -12,9 +12,13 @@
 # `diskStatus` and `raidStatus` in the exporter output, then alert on any
 # label other than the healthy one).
 {
-    nixos = {
-        services.prometheus.rules = [
-            (builtins.toJSON {
+    nixos = { pkgs, ... }: {
+        # Its own file through `ruleFiles`, not `services.prometheus.rules`:
+        # nixpkgs joins every `rules` entry into one file, and Prometheus
+        # reads only the first YAML document in it (runner-alerts.nix has
+        # the detail).
+        services.prometheus.ruleFiles = [
+            (pkgs.writeText "qnap-alerts.rules" (builtins.toJSON {
                 groups = [ {
                     name = "qnap";
                     rules = [
@@ -85,7 +89,7 @@
                         }
                     ];
                 } ];
-            })
+            }))
         ];
     };
 }
