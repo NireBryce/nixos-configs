@@ -46,8 +46,9 @@ its own once the cleanup is done.
    `just retire-old-ssh-sign` (dry run) in the shared checkout, then
    `just retire-old-ssh-sign --apply --remove-script`.
 2. Check durandal's other clones, including
-   `/home/elly/projects/nixos/nixos-configs` (the repo that `elly-git.nix`
-   lists for git maintenance), and `nire-lysithea` and `nire-cube`. On each:
+   `/home/elly/projects/nixos/nixos-configs` (which `elly-git.nix` listed for
+   git maintenance until 2026-12-16) and `~/nixos-configs`, and
+   `nire-lysithea` and `nire-cube`. On each:
 
    ```sh
    git -C <clone> config --local --get gpg.ssh.program
