@@ -3,7 +3,7 @@
 # it belongs to.
 # https://github.com/NireBryce/dirs-as-categories/wiki
 {
-    homeManager = { pkgs, ... }: let
+    homeManager = { config, pkgs, ... }: let
         # git runs this in place of ssh-keygen for every SSH signature
         # (`gpg.ssh.program`) and for verification calls (`-Y verify` etc.).
         #
@@ -89,8 +89,14 @@
                 enable       = true;
                 # Only the live config repo. The previous hand-written list also
                 # named /home/elly/nixos (a stale copy) and a fleek dir that is gone.
+                # `git for-each-repo` exits non-zero when a listed repo does not
+                # exist, so the path must hold on every host: the checkout is
+                # ~/nixos-configs, and homeDirectory is /Users/elly on
+                # lysithea. Until 2026-12-16 this was
+                # /home/elly/projects/nixos/nixos-configs, missing on tenacity,
+                # where the hourly unit failed every run from 2026-08-15.
                 repositories = [
-                    "/home/elly/projects/nixos/nixos-configs"
+                    "${config.home.homeDirectory}/nixos-configs"
                 ];
             };
         };
