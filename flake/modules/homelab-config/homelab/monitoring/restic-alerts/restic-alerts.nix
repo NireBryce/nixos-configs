@@ -11,9 +11,13 @@
 # unit would skip the whole backup), so these rules are the only place a
 # failed staged copy becomes visible.
 {
-    nixos = {
-        services.prometheus.rules = [
-            (builtins.toJSON {
+    nixos = { pkgs, ... }: {
+        # Its own file through `ruleFiles`, not `services.prometheus.rules`:
+        # nixpkgs joins every `rules` entry into one file, and Prometheus
+        # reads only the first YAML document in it (runner-alerts.nix has
+        # the detail).
+        services.prometheus.ruleFiles = [
+            (pkgs.writeText "restic-alerts.rules" (builtins.toJSON {
                 groups = [ {
                     name = "restic";
                     rules = [
@@ -46,7 +50,7 @@
                         }
                     ];
                 } ];
-            })
+            }))
         ];
     };
 }
