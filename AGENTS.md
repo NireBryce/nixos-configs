@@ -424,9 +424,12 @@ on the text.
   sweep".
 - Don't narrate your own process ("I found", "we discovered"). State the
   result; for an incident, one dated line of facts.
-- An issue body follows `wiki/llm-aided-dev/issue-style-guide.md`: the defect in
-  the first sentences, evidence as a command with its output, no section
-  that restates another, no narration of the session.
+- An issue body follows "Issue bodies" in
+  `wiki/llm-aided-dev/writing-style-guide.md`: the defect in the first
+  sentences, evidence as a command with its output, no section that restates
+  another, no narration of the session.
+- Rewrites of agent text that broke these rules, with the fixed version, are
+  in `wiki/llm-aided-dev/claude-language-examples.md`.
 - Keep chat replies short and put long detail where it isn't re-read: the PR
   body, a wiki page or a scratchpad file. Everything in chat is re-read on
   every later call. After a very large turn (a long audit, a big diff or a

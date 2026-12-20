@@ -1,0 +1,155 @@
+# Writing style guide
+
+_Last modified: 2026-12-20_
+
+Rules for text written in this repo: docs, skills, code comments, commit
+messages, PR bodies and issues. The general rules come first. Issue bodies
+have their own section after them.
+
+## Contents
+
+- [Quick facts](#quick-facts)
+- [Plain writing](#plain-writing)
+- [Read-through](#read-through)
+- [Issue bodies](#issue-bodies)
+
+## Quick facts
+
+- The general rules are AGENTS.md "Write plainly", copied under "Plain
+  writing". AGENTS.md is the source: change it there, then update the copy
+  in the same change.
+- Re-read anything you write before sending it ("Read-through").
+- Issue bodies have a fixed shape and extra word rules ("Issue bodies").
+- PR bodies: headings in `.github/PULL_REQUEST_TEMPLATE.md`, the rest in
+  skill `ship` step 1, ratings in [risk-and-impact.md](risk-and-impact.md).
+- Rewritten examples: [claude-language-examples.md](claude-language-examples.md).
+
+## Plain writing
+
+The rules below are the "Write plainly" section of AGENTS.md as written
+there; "this file" in it means AGENTS.md.
+
+**Write plainly.** This applies to everything you write here: this file, rule
+files, skills, the wiki, code comments, commit messages, PR bodies, and every
+file under `_loose-ends/`, whatever its subfolder. It
+also applies to a README or any other doc you write in another repo, which has
+no copy of this file (2026-12-14: a `hellen` README written without the
+heading rule below was rewritten after the user called it yucky). The readers
+are agents and contributors who haven't seen the history, and they need to act
+on the text.
+- Lead with the instruction or fact, then give the reason in one sentence. A
+  reader who knows why can handle the case the rule didn't anticipate.
+- Use imperatives for instructions and plain declaratives for facts. Define a
+  term at first use, and call the same thing by the same name throughout.
+- Show a command with its expected output instead of describing it with
+  adjectives.
+- Cut emphasis and filler: *deliberately, critically, importantly, notably,
+  actually, genuinely, simply*, "it's worth noting", "the key insight",
+  "turns out". If a point matters, say what breaks when it's ignored.
+- Say literally what you mean: no metaphors ("bitten", "footgun", "paper
+  over"), no rhetorical questions, no "not X, but Y" framing where a direct
+  statement works, and no triplets chosen for rhythm.
+- A heading is for navigation and the text under it is for clarity. Readers
+  skim and don't re-read the heading, so the text has to make sense without
+  its words: the heading is not the first half of a sentence. A bullet is
+  fine. Under "Before you start", write "do all work in a worktree", not "a
+  worktree". Under "Applies to", state the case itself ("a sweep of
+  `.agents/skills/` that is the whole task"), not "use this when asked to
+  sweep".
+- Don't narrate your own process ("I found", "we discovered"). State the
+  result; for an incident, one dated line of facts.
+- An issue body follows "Issue bodies" in
+  `wiki/llm-aided-dev/writing-style-guide.md`: the defect in the first
+  sentences, evidence as a command with its output, no section that restates
+  another, no narration of the session.
+- Rewrites of agent text that broke these rules, with the fixed version, are
+  in `wiki/llm-aided-dev/claude-language-examples.md`.
+- Keep chat replies short and put long detail where it isn't re-read: the PR
+  body, a wiki page or a scratchpad file. Everything in chat is re-read on
+  every later call. After a very large turn (a long audit, a big diff or a
+  long command log), have a subagent with `model: "haiku"` read the file or
+  output and return the summary, and check any claim you act on against the
+  source. Don't delegate the choices list; it needs your own judgment.
+- Existing text is fixed when you edit that passage (skill `boyscouting`),
+  not in a sweep that buries the real change.
+
+## Read-through
+
+Re-read the text once as the person who will act on it, without your
+session in mind. Rewrite or cut:
+
+- a sentence that repeats an earlier one
+- a sentence that announces the next one or sums up the last
+- a sentence that describes what you did and not what is true
+- any word on the "Plain writing" list
+
+Then check each claim against the evidence. A cause you did not read in the
+code is "likely", not stated.
+
+## Issue bodies
+
+Skills `propose-issue` and `suggest-features` file issues by these rules.
+Before filing, also cut any heading outside the ones under "Shape".
+
+- Open with one to three sentences: what is wrong and where. A reader who
+  stops there knows what the issue asks for.
+- Show evidence as a command with its output in a fenced block. Do not
+  describe it.
+- State each fact once. A fact in the opening does not return under
+  Problem, Proposal and Risk.
+- Keep provenance to one line: the date and the commit, PR or task where it
+  came up. Do not narrate the session.
+- Aim for a body a reader finishes in a minute. Move a long log or table
+  into a `<details>` block.
+- Use the headings in "Shape" below and no others. No heading for
+  "Background", "Context", "What this tracks" or "Where it came from".
+
+### Shape
+
+````
+Title: the defect or the change, plain, under about 70 characters.
+
+<One to three sentences: what is wrong, where (file:line), what it costs.>
+
+## Problem
+
+<Evidence: the command, its output, the line that is wrong. Add the
+cause only if you read it (skill propose-issue, "State the cause only if
+you read it").>
+
+## Proposal
+
+<The change, as a list of edits by file when there are several. One
+line each. Name an alternative only when choosing between them is the
+user's decision.>
+
+## Risk and impact
+
+<Ratings from risk-and-impact.md. Skip them on a bug report.>
+````
+
+Drop `## Problem` when the opening already says everything and there is no
+evidence to show. Drop `## Proposal` when the issue is a bug report and no
+fix is obvious. A tracking issue for a workaround adds one line saying what
+closes it (for example "close when upstream issue N ships; close as
+won't-fix if upstream declines").
+
+### Words
+
+- Use short sentences with one claim each. Split a sentence that carries
+  two reasons.
+- Name the thing: `golink.nix`, `just switch`, "the guard", not "the
+  mechanism" or "this behavior".
+- Say what happened, with the date: "failed on 2026-12-16", not "recently
+  failed".
+- Do not explain why a problem matters when the evidence already shows it.
+  If an impact needs a sentence, give the concrete consequence ("a session
+  reads an agent's guess as the user's decision"), not a general one.
+- Skip the words under "Plain writing", and these issue-body habits: a closing summary that repeats the opening, "This matters
+  because", "Note that", "In other words", and a sentence that only
+  announces the next section.
+- Bold is for nothing in a body, except the two lines of the ratings block.
+- Use a numbered list for steps that happen in order and a bullet list for
+  separate items. Use prose for a reason.
+- Write "the user", not a name. Backtick `@name` and `owner/repo#123` so
+  GitHub does not link or notify (skill `suggest-features` step 5).

@@ -41,7 +41,7 @@ root holds only entry points.
   [temporary patches](upkeep-and-admin/temporary-patches-and-hacks.md).
 - [`llm-aided-dev/`](llm-aided-dev/) — working with coding agents:
   [cloud sessions](llm-aided-dev/cloud-sessions.md) (plan and runbook),
-  [writing issues](llm-aided-dev/issue-style-guide.md) (how to word an issue body),
+  [writing style guide](llm-aided-dev/writing-style-guide.md) (plain-writing rules, read-through, issue bodies),
   [claude language examples](llm-aided-dev/claude-language-examples.md) (before and after rewrites of agent text),
   [risk and impact ratings](llm-aided-dev/risk-and-impact.md) (the 1-10 scale for PR bodies and issues),
   [skill locations](llm-aided-dev/skill-locations.md) (`.agents/skills`, the `.claude/skills` symlink, and loading a skill),

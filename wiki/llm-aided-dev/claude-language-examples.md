@@ -5,7 +5,7 @@ _Last modified: 2026-12-20_
 Pairs of text as an agent wrote it and as it should read. Each pair names
 the habit it shows. Add a pair when a reviewer or the user rewrites agent
 text; copy both versions as they were, and say what changed. The rules are
-in AGENTS.md "Write plainly" and [the issue style guide](issue-style-guide.md).
+in AGENTS.md "Write plainly" and [the writing style guide](writing-style-guide.md).
 
 ## Contents
 

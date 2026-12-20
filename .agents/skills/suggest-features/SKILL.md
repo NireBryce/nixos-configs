@@ -81,8 +81,8 @@ another repo, so expect that prompt on a same-owner filing and answer it.
    link it in chat instead. If a closed one does, read why it closed before
    filing again: a feature may already exist (check the tool's current
    source or `--help` before asking for something it has).
-4. **Write the body** to a file in the scratchpad, by
-   `wiki/llm-aided-dev/issue-style-guide.md`:
+4. **Write the body** to a file in the scratchpad, by "Issue bodies" in
+   `wiki/llm-aided-dev/writing-style-guide.md`:
 
    ```md
    ## Problem
