@@ -4,7 +4,7 @@ _Last modified: 2026-12-07_
 
 Every module under `flake/modules/` follows these conventions, not just
 packages. See
-[../meta/history.md](../meta/history.md) and [../meta/styleguide.md](../meta/styleguide.md) for why this file
+[../meta/history.md](../meta/history.md) and [../meta/style-guide-wiki.md](../meta/style-guide-wiki.md) for why this file
 is an exception to the wiki's "index over restatement" rule.
 
 File counts live in one table in

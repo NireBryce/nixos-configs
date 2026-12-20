@@ -14,7 +14,7 @@ rewrite" paragraph. ([../config-structure/conventions.md](../config-structure/co
 guide: Nix formatting, `just` commands, the `ship` flow.)
 
 > **Condensed version:**
-> [styleguide-for-agents.md](styleguide-for-agents.md) — the same
+> [style-guide-wiki-for-agents.md](style-guide-wiki-for-agents.md) — the same
 > ground with the narrative stripped out, for an agent (or a human in
 > a hurry) loading it mid-task. Both siblings get edited in the same
 > change.

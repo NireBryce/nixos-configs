@@ -23,11 +23,11 @@ Other skills cover neighboring asks:
 
 ## Why this exists
 
-The pattern was created in one pass (`68b99813`, 2026-09-02, six category pages) and reused once since (`5cdd8b2b`, 2026-09-06, `homelab/backup-runbook.md` rewritten as a command reference). Nothing routes to it: no check asks for it, and `wiki/meta/styleguide.md`'s "Directory hierarchy" documents it with no procedure. Issue #288.
+The pattern was created in one pass (`68b99813`, 2026-09-02, six category pages) and reused once since (`5cdd8b2b`, 2026-09-06, `homelab/backup-runbook.md` rewritten as a command reference). Nothing routes to it: no check asks for it, and `wiki/meta/style-guide-wiki.md`'s "Directory hierarchy" documents it with no procedure. Issue #288.
 
 ## The test (conservative)
 
-From `styleguide.md`:
+From `style-guide-wiki.md`:
 
 > Does understanding the **current** setting/behavior require this
 > paragraph, or only understanding how it came to be that way?
@@ -66,10 +66,10 @@ False positives (confirmed 2026-09-11; the script still scores them; do not move
 
 - The Contents block no longer matches after a heading was removed: run `factcheck fix-contents <page>`. Do not hand-edit it.
 - Contents blocks appeared on pages that should not have them: `gen-contents` was run across all pages. `-for-agents.md` siblings, `agent-lessons-learned.md` and its articles are exempt from Contents blocks, and the insert path adds one anyway (this hit about 20 pages on 2026-09-11). Revert those pages and pass only pages you changed.
-- A `-history.md` lost its Contents block: a `-history.md` needs no `-for-agents` sibling but does keep `## Contents`. factcheck.toml's `[siblings] exempt` covers `-history.md`; styleguide's Contents exception covers only `agent-lessons-learned*` and `-for-agents.md`. An earlier version of this skill had it backwards and `reverse-proxy-history.md` lost its block (2026-09-12). `check_contents` reports **MISSING CONTENTS** for a non-exempt page with headings but no block; restore it with `factcheck fix-contents <page>`.
+- A `-history.md` lost its Contents block: a `-history.md` needs no `-for-agents` sibling but does keep `## Contents`. factcheck.toml's `[siblings] exempt` covers `-history.md`; style-guide-wiki's Contents exception covers only `agent-lessons-learned*` and `-for-agents.md`. An earlier version of this skill had it backwards and `reverse-proxy-history.md` lost its block (2026-09-12). `check_contents` reports **MISSING CONTENTS** for a non-exempt page with headings but no block; restore it with `factcheck fix-contents <page>`.
 
 ## See also
 
-- `wiki/meta/styleguide.md` "Directory hierarchy"; `wiki/meta/scripts/history_candidates.py`; commit `68b99813` (best worked example); `wiki-sync`.
+- `wiki/meta/style-guide-wiki.md` "Directory hierarchy"; `wiki/meta/scripts/history_candidates.py`; commit `68b99813` (best worked example); `wiki-sync`.
 
 _Last modified: 2026-12-15_

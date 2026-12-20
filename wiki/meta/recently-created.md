@@ -19,11 +19,11 @@ original date. A page not yet committed counts as created today. A
 
 | Page | Path | Created |
 |---|---|---|
+| [Wiki style guide](style-guide-wiki.md) | `wiki/meta/style-guide-wiki.md` | 2026-12-20 |
 | [How the repo remembers things](memory.md) | `wiki/meta/memory.md` | 2026-12-15 |
 | [60. A session-start line that says a safety net is off is a finding](../agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md) | `wiki/agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md` | 2026-12-15 |
 | [59. A rule's documentation can trip its own check](../agent-lessons-learned/59-a-rules-documentation-can-trip-its-own-check.md) | `wiki/agent-lessons-learned/59-a-rules-documentation-can-trip-its-own-check.md` | 2026-12-15 |
 | [58. Look at usage before building a helper](../agent-lessons-learned/58-look-at-usage-before-building-a-helper.md) | `wiki/agent-lessons-learned/58-look-at-usage-before-building-a-helper.md` | 2026-12-15 |
-| [57. Run a new check on the real repo before wiring it in](../agent-lessons-learned/57-run-a-new-check-on-the-real-repo.md) | `wiki/agent-lessons-learned/57-run-a-new-check-on-the-real-repo.md` | 2026-12-15 |
 
 <!-- /generated -->
 

@@ -46,7 +46,7 @@ root holds only entry points.
   [third-party text](llm-aided-dev/untrusted-text.md) (what filters it).
 - [`concepts/`](concepts/) — repo-made terms: [recent](concepts/recent.md), [glossary](concepts/glossary.md).
 - [`meta/`](meta/) — the wiki's own rules and the repo's memory:
-  [style guide](meta/styleguide.md), [traps and skills](meta/traps-and-skills.md),
+  [style guide](meta/style-guide-wiki.md), [traps and skills](meta/traps-and-skills.md),
   [memory tiers](meta/memory.md), [history](meta/history.md),
   [open threads](meta/open-threads.md), and `scripts/`.
 - [`homelab/`](homelab/00-INDEX.md) (using services) and
@@ -81,7 +81,7 @@ root holds only entry points.
 | cube lockout reset, Sunshine web UI, stream | [homelab/common-commands.md § Quick facts](homelab/common-commands.md#quick-facts) |
 | cube's Claude Remote Control units | [homelab/claude-rc.md § Quick facts](homelab/claude-rc.md#quick-facts) |
 | look up a repo-specific term, or record a new one | [concepts/recent.md](concepts/recent.md), [concepts/glossary.md](concepts/glossary.md), skill `wiki-concepts` |
-| write or tighten a wiki page | [meta/styleguide-for-agents.md](meta/styleguide-for-agents.md), skills `wiki-sync`, `trim-docs`, `fact-hygiene` |
+| write or tighten a wiki page | [meta/style-guide-wiki-for-agents.md](meta/style-guide-wiki-for-agents.md), skills `wiki-sync`, `trim-docs`, `fact-hygiene` |
 | fact-check docs or the book against the code | skills `wiki-fact-check`, `book-fact-check`; `just agent book-lint` |
 | write a module | [config-structure/module-style-guide-for-agents.md](config-structure/module-style-guide-for-agents.md) |
 | pick up an open, undiagnosed problem | [experiments/](experiments/), e.g. [durandal-auto-suspend-hang-for-agents.md](experiments/durandal-auto-suspend-hang-for-agents.md) |
@@ -150,4 +150,4 @@ Whichever change makes a page stale fixes it in the same change.
 
 ## See also
 
-[00-INDEX.md](00-INDEX.md) · [meta/styleguide-for-agents.md](meta/styleguide-for-agents.md)
+[00-INDEX.md](00-INDEX.md) · [meta/style-guide-wiki-for-agents.md](meta/style-guide-wiki-for-agents.md)

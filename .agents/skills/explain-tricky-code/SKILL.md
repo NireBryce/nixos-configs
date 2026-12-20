@@ -32,7 +32,7 @@ Not this skill:
 |---|---|
 | ordinary module (package, service toggle) | `wiki/config-structure/module-style-guide.md` — dense one-line comments |
 | bottom-of-file history block | skill `trim-history`; stays compressed, never talk-style |
-| a wiki page | `wiki/meta/styleguide.md` (human half + agent half) |
+| a wiki page | `wiki/meta/style-guide-wiki.md` (human half + agent half) |
 | tightening existing prose | skill `trim-docs` |
 
 This is the opposite trade from the repo's house style (maximum density): a

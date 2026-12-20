@@ -30,7 +30,7 @@ into directly:
     `nixos/modules/services/misc/forgejo.nix` (nixpkgs' own tree, cited for
     comparison) and `akinomyoga/ble.sh` (an upstream GitHub repo, matched
     here only because it happens to end in `.sh`).
-  - **styleguide.md names illustrative example filenames** (`golink.md`,
+  - **style-guide-wiki.md names illustrative example filenames** (`golink.md`,
     `deep-dive-1.md`) that were never meant to exist.
 
 None of that is something a script can reliably tell apart from a genuine

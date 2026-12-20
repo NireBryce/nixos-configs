@@ -11,7 +11,7 @@ a tree that could only be evaluated.
 **This page is an exception to the wiki's "index over restatement" rule**,
 on the same terms as [../agent-lessons-learned.md](../agent-lessons-learned.md) and
 [module-style-guide.md](module-style-guide.md): the source it would
-otherwise link to no longer exists. See [../meta/styleguide.md](../meta/styleguide.md)'s
+otherwise link to no longer exists. See [../meta/style-guide-wiki.md](../meta/style-guide-wiki.md)'s
 Directory hierarchy section.
 
 Only what can't be reconstructed from the tree survives here: decisions with

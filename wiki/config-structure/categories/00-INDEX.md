@@ -100,4 +100,4 @@ directory rather than trusting a number here.
 `shell-config/00-INDEX.md` is the category article proper, with `blesh.md` /
 `carapace.md` as deep-dives on two specific members. If another category
 grows a deep-dive worth splitting out, that's the precedent — see
-[../../meta/styleguide.md](../../meta/styleguide.md) for the general rule.
+[../../meta/style-guide-wiki.md](../../meta/style-guide-wiki.md) for the general rule.

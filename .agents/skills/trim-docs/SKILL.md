@@ -76,7 +76,7 @@ Keep mechanisms, exact option, flag and unit names, commands, dates, host names,
 Trim a page with a `-for-agents.md` sibling from opposite directions:
 
 - **The human page** keeps its prose. Cut narration, repeated incidents and cross-reference spray, not the explanation. It may be long; length is not what a sibling exists to fix.
-- **The sibling** is trimmed toward density: only what a reader needs to act, no story. Its 50% word budget is a **REVIEW** finding, never a failure (`wiki/meta/styleguide.md` "Two audiences per page": a fact beats the number). Do not cut a command or option name to meet it.
+- **The sibling** is trimmed toward density: only what a reader needs to act, no story. Its 50% word budget is a **REVIEW** finding, never a failure (`wiki/meta/style-guide-wiki.md` "Two audiences per page": a fact beats the number). Do not cut a command or option name to meet it.
 
 **Never move a fact from the human page to the sibling to shorten the human page.** That retargets the page at the wrong reader and leaves a hole in the explanation.
 

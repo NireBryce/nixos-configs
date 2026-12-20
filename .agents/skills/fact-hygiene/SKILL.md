@@ -125,7 +125,7 @@ copied. Three incidents:
 
 - `wiki-sync` — finds and fixes every `wiki/` page (siblings included) a stale
   fact reached; it covers `wiki/` only, and cat 3 covers `flake/` comments.
-- `wiki/meta/styleguide.md` "Two audiences per page": its cut-list item ("who
+- `wiki/meta/style-guide-wiki.md` "Two audiences per page": its cut-list item ("who
   confirmed it and when") and #6 differ. Who or how it was verified is
   narration and goes; whether it was verified at all is a qualifier and stays.
 - `AGENTS.md` "State" — the narrower cat-2 rule for switch/boot status.

@@ -2,7 +2,7 @@
 
 - `wiki/meta/recently-changed.md` lists the CHANGED_LIMIT pages with the
   newest `_Last modified:` lines. That line is what a content edit bumps
-  (styleguide.md, "Content shape"), so a mechanical touch, such as a
+  (style-guide-wiki.md, "Content shape"), so a mechanical touch, such as a
   generated region being rewritten, doesn't move a page up the list.
 - `wiki/meta/recently-created.md` lists the CREATED_LIMIT pages most
   recently added under wiki/, from git history with renames followed. A

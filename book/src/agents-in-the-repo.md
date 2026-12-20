@@ -284,7 +284,7 @@ repo happens only when the repo owner asks.
 - `AGENTS.md`: header, hard rules, "State", "Before you start", "Working in
   this repo", "Docs"
 - [00-INDEX-for-agents.md](../../wiki/00-INDEX-for-agents.md)
-- [styleguide.md](../../wiki/meta/styleguide.md): "Two audiences per page",
+- [style-guide-wiki.md](../../wiki/meta/style-guide-wiki.md): "Two audiences per page",
   "Generated tables"
 - [agent-lessons-learned.md](../../wiki/agent-lessons-learned.md)
 - `.agents/lessons-map.toml`, `.agents/rules/flake-modules.md`,
