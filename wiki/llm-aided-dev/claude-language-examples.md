@@ -1,4 +1,4 @@
-# Plain writing: before and after
+# Claude language examples
 
 _Last modified: 2026-12-20_
 

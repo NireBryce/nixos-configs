@@ -92,4 +92,4 @@ session in mind. Rewrite or cut:
 Then check each claim against the evidence in the body. A cause you did not
 read in the code is "likely", not stated.
 
-Rewritten examples: [plain-writing-pairs.md](plain-writing-pairs.md).
+Rewritten examples: [claude-language-examples.md](claude-language-examples.md).

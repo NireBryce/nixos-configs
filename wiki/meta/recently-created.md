@@ -19,7 +19,7 @@ original date. A page not yet committed counts as created today. A
 
 | Page | Path | Created |
 |---|---|---|
-| [Plain writing: before and after](../llm-aided-dev/plain-writing-pairs.md) | `wiki/llm-aided-dev/plain-writing-pairs.md` | 2026-12-20 |
+| [Claude language examples](../llm-aided-dev/claude-language-examples.md) | `wiki/llm-aided-dev/claude-language-examples.md` | 2026-12-20 |
 | [Writing issues](../llm-aided-dev/issue-style-guide.md) | `wiki/llm-aided-dev/issue-style-guide.md` | 2026-12-20 |
 | [How the repo remembers things](memory.md) | `wiki/meta/memory.md` | 2026-12-15 |
 | [60. A session-start line that says a safety net is off is a finding](../agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md) | `wiki/agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md` | 2026-12-15 |
