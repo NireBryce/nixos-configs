@@ -145,4 +145,4 @@ the full run, because a `${...}` in a `''` string comment interpolates.
 - `wiki/config-structure/module-style-guide.md` — the dense default this departs from.
 - Skill `fact-hygiene`; `just ruled-heading`.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

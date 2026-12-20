@@ -39,9 +39,9 @@ The steps produce those in the order the checks need them.
 3. **Sibling decision.** Under about 1,000 words and human-facing: no
    `-for-agents.md` yet. Past 1,000 words: add a sibling if the page is long
    narrative, otherwise make `## Quick facts` the first section (runbooks,
-   how-tos, reference pages); see `wiki/meta/style-guide-wiki.md` "Two audiences per
-   page". Whenever a pair is created, each page links to the other and the
-   sibling has its own `_Last modified:`. The Contents exemptions differ: a
+   how-tos, reference pages); see `wiki/meta/style-guide-wiki.md` "Two
+   audiences per page". Whenever a pair is created, each page links to the
+   other and the sibling has its own `_Last modified:`. The Contents exemptions differ: a
    `-for-agents.md` sibling never carries Contents; a `-history.md` companion
    always does but never gets a sibling.
 4. **Category page extras**: run `just wiki-gen` (it adds the page's row to
@@ -81,8 +81,8 @@ The steps produce those in the order the checks need them.
 
 ## See also
 
-`wiki/meta/style-guide-wiki.md` (Content shape, Directory hierarchy, Two audiences
-per page) and `wiki/meta/style-guide-wiki-for-agents.md`; `wiki-sync`; `trim-docs`;
-`new-homelab-service` step 9 "docs".
+`wiki/meta/style-guide-wiki.md` (Content shape, Directory hierarchy, Two
+audiences per page) and `wiki/meta/style-guide-wiki-for-agents.md`;
+`wiki-sync`; `trim-docs`; `new-homelab-service` step 9 "docs".
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

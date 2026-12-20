@@ -85,4 +85,4 @@ Trim a page with a `-for-agents.md` sibling from opposite directions:
 - The metric is facts per sentence, not word count. Do not gut agent-lessons-learned's numbered lessons, or a skill made of real incidents, for marginal savings; trim their narration and intros.
 - Wiki pages stay human-readable prose. Skills may be terser. A `-for-agents.md` sibling is terser still; it is the one place in `wiki/` where prose readability is not the goal.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

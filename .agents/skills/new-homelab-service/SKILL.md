@@ -170,4 +170,4 @@ Run the `ship` skill.
 - `wiki/config-structure/categories/reverse-proxy.md`: routing layer, prefix asymmetry in full.
 - `flake/modules/general-config/system/networking/tailscale.nix`: tailnet device names differ from `networking.hostName`, and an ACL can block everything with perfect config.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

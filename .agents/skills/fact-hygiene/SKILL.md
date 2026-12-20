@@ -125,9 +125,10 @@ copied. Three incidents:
 
 - `wiki-sync` — finds and fixes every `wiki/` page (siblings included) a stale
   fact reached; it covers `wiki/` only, and cat 3 covers `flake/` comments.
-- `wiki/meta/style-guide-wiki.md` "Two audiences per page": its cut-list item ("who
-  confirmed it and when") and #6 differ. Who or how it was verified is
-  narration and goes; whether it was verified at all is a qualifier and stays.
+- `wiki/meta/style-guide-wiki.md` "Two audiences per page": its cut-list
+  item ("who confirmed it and when") and #6 differ. Who or how it was
+  verified is narration and goes; whether it was verified at all is a
+  qualifier and stays.
 - `AGENTS.md` "State" — the narrower cat-2 rule for switch/boot status.
 - `restic.nix` header, `wiki/config-structure/categories/backup.md`,
   `wiki/homelab/backup-runbook.md`, `wiki/homelab/pending-setup.md` — the cat
@@ -141,4 +142,4 @@ copied. Three incidents:
   moved; an empty path-scoped log usually means a rename (hit 2026-09-15
   verifying this file's examples).
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

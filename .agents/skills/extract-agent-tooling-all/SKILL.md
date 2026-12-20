@@ -101,4 +101,4 @@ Re-apply it at the mechanism level and keep only those.
 - `boyscouting-all` — the same "deliberate version of an as-you-go skill"
   split.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

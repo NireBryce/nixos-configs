@@ -152,4 +152,4 @@ that added three pages).
 - Skills `new-flake-module`, `new-host-config`, `new-wiki-page` (creating a
   page; this skill starts from an existing one).
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

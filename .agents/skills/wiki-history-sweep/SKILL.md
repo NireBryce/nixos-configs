@@ -72,4 +72,4 @@ False positives (confirmed 2026-09-11; the script still scores them; do not move
 
 - `wiki/meta/style-guide-wiki.md` "Directory hierarchy"; `wiki/meta/scripts/history_candidates.py`; commit `68b99813` (best worked example); `wiki-sync`.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_
