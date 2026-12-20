@@ -395,6 +395,7 @@ as `{ nixos = ...; }` is what makes it a module file
 identifier is the account this config builds; in prose it claims who runs
 this repo, which is false for a fork or a fresh session.
 
+<!-- block:write-plainly -- mirrored in writing-style-guide.md -->
 **Write plainly.** This applies to everything you write here: this file, rule
 files, skills, the wiki, code comments, commit messages, PR bodies, and every
 file under `_loose-ends/`, whatever its subfolder. It
@@ -440,6 +441,7 @@ on the text.
   source. Don't delegate the choices list; it needs your own judgment.
 - Existing text is fixed when you edit that passage (skill `boyscouting`),
   not in a sweep that buries the real change.
+<!-- /block:write-plainly -->
 
 **Kaomoji and emoji go in the transcript only.** In chat replies to the user:
 - Start each turn with one kaomoji for how you are feeling right now. Any

@@ -72,3 +72,11 @@ load = ["tools/docchecks/tree.py",
         "tools/docchecks/skill_raw_gh.py",
         "tools/docchecks/concepts.py",
         "tools/docchecks/recent_regions.py"]
+
+# AGENTS.md "Write plainly" is copied into the writing style guide; the
+# mirrors check fails when the copy differs. Edit AGENTS.md, then run
+# `factcheck fix-mirrors write-plainly`.
+[[mirrors]]
+id = "write-plainly"
+source = { file = "AGENTS.md", block = "write-plainly" }
+target = { file = "wiki/llm-aided-dev/writing-style-guide.md", block = "write-plainly" }

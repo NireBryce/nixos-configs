@@ -17,8 +17,9 @@ and PR bodies have their own sections after them.
 ## Quick facts
 
 - The general rules are AGENTS.md "Write plainly", copied under "Plain
-  writing". AGENTS.md is the source: change it there, then update the copy
-  in the same change.
+  writing". AGENTS.md is the source: change it there, then run
+  `factcheck fix-mirrors write-plainly` to update the copy. `just wiki-lint`
+  fails while the two differ.
 - Re-read anything you write before sending it ("Read-through").
 - Issue bodies have a fixed shape and extra word rules ("Issue bodies").
 - PR bodies: re-read against the final diff before merging ("PR bodies").
@@ -28,6 +29,8 @@ and PR bodies have their own sections after them.
 
 The rules below are the "Write plainly" section of AGENTS.md as written
 there; "this file" in it means AGENTS.md.
+
+<!-- block:write-plainly -- copy of AGENTS.md; edit it there -->
 
 **Write plainly.** This applies to everything you write here: this file, rule
 files, skills, the wiki, code comments, commit messages, PR bodies, and every
@@ -61,7 +64,9 @@ on the text.
 - An issue body follows "Issue bodies" in
   `wiki/llm-aided-dev/writing-style-guide.md`: the defect in the first
   sentences, evidence as a command with its output, no section that restates
-  another, no narration of the session.
+  another, no narration of the session. A PR body follows "PR bodies" there:
+  a "Why" that states the problem, and every count and claim checked against
+  the final diff.
 - Rewrites of agent text that broke these rules, with the fixed version, are
   in `wiki/llm-aided-dev/claude-language-examples.md`.
 - Keep chat replies short and put long detail where it isn't re-read: the PR
@@ -72,6 +77,8 @@ on the text.
   source. Don't delegate the choices list; it needs your own judgment.
 - Existing text is fixed when you edit that passage (skill `boyscouting`),
   not in a sweep that buries the real change.
+
+<!-- /block:write-plainly -->
 
 ## Read-through
 
