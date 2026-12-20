@@ -4,7 +4,7 @@ _Last modified: 2026-12-20_
 
 Rules for text written in this repo: docs, skills, code comments, commit
 messages, PR bodies and issues. The general rules come first. Issue bodies
-have their own section after them.
+and PR bodies have their own sections after them.
 
 ## Contents
 
@@ -12,6 +12,7 @@ have their own section after them.
 - [Plain writing](#plain-writing)
 - [Read-through](#read-through)
 - [Issue bodies](#issue-bodies)
+- [PR bodies](#pr-bodies)
 
 ## Quick facts
 
@@ -20,8 +21,7 @@ have their own section after them.
   in the same change.
 - Re-read anything you write before sending it ("Read-through").
 - Issue bodies have a fixed shape and extra word rules ("Issue bodies").
-- PR bodies: headings in `.github/PULL_REQUEST_TEMPLATE.md`, the rest in
-  skill `ship` step 1, ratings in [risk-and-impact.md](risk-and-impact.md).
+- PR bodies: re-read against the final diff before merging ("PR bodies").
 - Rewritten examples: [claude-language-examples.md](claude-language-examples.md).
 
 ## Plain writing
@@ -153,3 +153,28 @@ won't-fix if upstream declines").
   separate items. Use prose for a reason.
 - Write "the user", not a name. Backtick `@name` and `owner/repo#123` so
   GitHub does not link or notify (skill `suggest-features` step 5).
+
+## PR bodies
+
+The headings are in `.github/PULL_REQUEST_TEMPLATE.md`, the rest of the
+shape is in skill `ship` step 1, and the ratings scale is in
+[risk-and-impact.md](risk-and-impact.md). The rules under "Plain writing"
+and "Read-through" apply. These mistakes recur in agent-written PR bodies:
+
+- A "Why" section that describes the feature. State what was wrong or
+  missing before the change, then how the change answers it. A sentence
+  that only says what the change adds belongs under "What changed".
+- A claim the final diff contradicts. A count, a file name or a comparison
+  ("the name matches the other pages") written with the first commit goes
+  stale when later commits land. Check each one against
+  `git diff --stat origin/experimental...HEAD` after the last commit, or
+  leave the count out.
+- A body that describes an earlier version of the branch. After a commit
+  that changes what the PR does, rewrite the body with
+  `just agent pr <file> --edit <n>`.
+- A choices list in the first person. Write "Prose mentions were renamed
+  too", not "I replaced every occurrence".
+
+Skill `ship` step 2 re-reads the body against the diff before asking to
+merge. Examples of rewritten "Why" sections are in
+[claude-language-examples.md](claude-language-examples.md).

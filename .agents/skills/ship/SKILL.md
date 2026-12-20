@@ -92,7 +92,7 @@ The script pushes with `-u` when the branch has no `origin/<branch>` upstream (a
 
 When you report the PR, write it as a markdown link with the full URL the script printed, `[PR 714](https://github.com/<owner>/<repo>/pull/714)`. A bare `#714`, `<owner>/<repo>#714` and a hand-built `vscode://` URI do not open in the user's editor; the `https` link does (§56).
 
-The PR body covers what changed, why, what was verified, and what was left alone, under `.github/PULL_REQUEST_TEMPLATE.md`'s headings. At the end of the body, below the "Choices I made that the user didn't ask for" list if there is one (that is the heading in a PR body; a chat report says "you"; AGENTS.md, "Before calling it done"), add a "Related documents, concepts and research" section for anything relevant you already ran into; don't search for it or summarize it (AGENTS.md, "Before calling it done"). For a security-relevant change, the PR body and commit messages state what is now enforced, never what got past the old version or what it could reach; that goes to `elly/infra-notes` (AGENTS.md, Working in this repo).
+The PR body covers what changed, why, what was verified, and what was left alone, under `.github/PULL_REQUEST_TEMPLATE.md`'s headings, worded by "PR bodies" in `wiki/llm-aided-dev/writing-style-guide.md`. At the end of the body, below the "Choices I made that the user didn't ask for" list if there is one (that is the heading in a PR body; a chat report says "you"; AGENTS.md, "Before calling it done"), add a "Related documents, concepts and research" section for anything relevant you already ran into; don't search for it or summarize it (AGENTS.md, "Before calling it done"). For a security-relevant change, the PR body and commit messages state what is now enforced, never what got past the old version or what it could reach; that goes to `elly/infra-notes` (AGENTS.md, Working in this repo).
 
 If the branch adds a skill, hook, checker or script (not a test), put an `Extraction:` line in the body: `Extraction: recorded in <path>`, naming a file under `_loose-ends/extraction-candidates/`, or `Extraction: none: <reason of at least three words>` (skill `extract-agent-tooling` has the generality test). `just agent pr` refuses the body without it, for `--edit` too when the checkout is on the PR's branch.
 
@@ -101,6 +101,8 @@ End the body with `## Risk and impact`: a risk and an impact out of 10, one line
 Put the LLM-disclosure line at the top (before "What changed"): `🤖 Co-written by an LLM agent` (`propose-issue`'s reasoning: an agent cannot verify its model or harness). A harness footer at the bottom is fine, but an agent's email address (some signatures end with one) stays out of the body.
 
 ## 2. Preview, then ask
+
+Re-read the PR body against the final diff (`git diff --stat origin/experimental...HEAD`). Fix any count, file name or claim that a later commit made false, and any "Why" that describes the change without the problem, with `just agent pr <file> --edit <n>`. Bodies written with the first commit went stale this way on 2026-12-20.
 
 Read back what landed instead of recalling it. `just agent where <n>` is the quick look: state and `mergeStateStatus` without waiting for CI. The gate is `ship-ready`:
 
@@ -153,4 +155,4 @@ Promotion to `main`, branch rulesets, one-tree-two-PRs traps, named-branch excep
 
 A merge conflict in `.claude/settings.local.json` is the user's local allowlist, not shipped config. Take the simplest resolution and move on (§42).
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

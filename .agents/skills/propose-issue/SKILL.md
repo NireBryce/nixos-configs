@@ -79,12 +79,14 @@ costs nothing.
      --body "..."
    ```
 
-   Write the body by "Issue bodies" in `wiki/llm-aided-dev/writing-style-guide.md`: the defect in the
-   first sentences, evidence as a command with its output, one line of
+   Write the body by "Issue bodies" in
+   `wiki/llm-aided-dev/writing-style-guide.md`: the defect in the first
+   sentences, evidence as a command with its output, one line of
    provenance, no narration of your session. The body gives what is wrong,
-   where (`file:line`), how you noticed, and a fix sketch if one is obvious. Then a `## Risk and impact` section: a risk
-   and an impact out of 10 for the fix the issue asks for, one line of reason
-   each, on the scale in `wiki/llm-aided-dev/risk-and-impact.md`:
+   where (`file:line`), how you noticed, and a fix sketch if one is
+   obvious. Then a `## Risk and impact` section: a risk and an impact out of
+   10 for the fix the issue asks for, one line of reason each, on the scale
+   in `wiki/llm-aided-dev/risk-and-impact.md`:
 
    ```
    ## Risk and impact

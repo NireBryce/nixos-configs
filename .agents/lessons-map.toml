@@ -201,3 +201,9 @@ id      = "issue-style"
 command = '\bgh\s+issue\s+(create|edit|comment)\b'
 see     = "wiki/llm-aided-dev/writing-style-guide.md#issue-bodies"
 remind  = "Issue body: defect in the first sentences, evidence as a command with its output, one line of provenance, no scaffold headings or session narration -- \"Issue bodies\" in wiki/llm-aided-dev/writing-style-guide.md."
+
+[[topic]]
+id      = "pr-style"
+command = '\bgh\s+pr\s+(create|edit)\b|\bjust\s+agent\s+pr\b'
+see     = "wiki/llm-aided-dev/writing-style-guide.md#pr-bodies"
+remind  = "PR body: \"Why\" states the problem, not the feature; check every count, file name and claim against the final diff; rewrite the body after a commit that changes the PR -- \"PR bodies\" in wiki/llm-aided-dev/writing-style-guide.md."
