@@ -1,6 +1,6 @@
 # Recently introduced concepts
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_
 
 Terms, conventions and mechanisms this repo introduced recently, newest
 first, so a reader who meets one without a definition can look it up. The
@@ -12,6 +12,19 @@ relevance pass: skill `wiki-concepts`.
 _Last swept for new concepts: 2026-12-05_
 
 ## Entries
+
+### Mirror
+_Introduced: 2026-12-20 · Checked: 2026-12-20_
+
+A mirror is a `[[mirrors]]` entry in `factcheck.toml` that names a source
+region and a target region, each a marked block (`<!-- block:name -->` to
+`<!-- /block:name -->`). `just wiki-lint` fails with `MIRROR DRIFT` when the
+target's text differs from the source's. AGENTS.md "Write plainly" is the
+source for the copy in the writing style guide; edit AGENTS.md, then run
+`factcheck fix-mirrors write-plainly`.
+
+Where: `factcheck.toml`, `wiki/llm-aided-dev/writing-style-guide.md`
+Anchor: `[[mirrors]]`
 
 ### Owner's-account rule
 _Introduced: 2026-12-15 · Checked: 2026-12-15_
