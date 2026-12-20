@@ -82,7 +82,7 @@ another repo, so expect that prompt on a same-owner filing and answer it.
    filing again: a feature may already exist (check the tool's current
    source or `--help` before asking for something it has).
 4. **Write the body** to a file in the scratchpad, by
-   `wiki/llm-aided-dev/issue-style.md`:
+   `wiki/llm-aided-dev/issue-style-guide.md`:
 
    ```md
    ## Problem

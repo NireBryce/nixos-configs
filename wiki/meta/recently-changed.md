@@ -19,7 +19,7 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
-| [Writing issues](../llm-aided-dev/issue-style.md) | `wiki/llm-aided-dev/issue-style.md` | 2026-12-20 |
+| [Writing issues](../llm-aided-dev/issue-style-guide.md) | `wiki/llm-aided-dev/issue-style-guide.md` | 2026-12-20 |
 | [`boot` — `general-config/boot/`](../config-structure/categories/boot.md) | `wiki/config-structure/categories/boot.md` | 2026-12-16 |
 | [`virtualization` — `homelab-config/homelab/virtualization/`](../config-structure/categories/virtualization.md) | `wiki/config-structure/categories/virtualization.md` | 2026-12-16 |
 | [Tenacity: SD card reader gets stuck, and the lock screen's YubiKey prompt](../experiments/tenacity-sd-reader-enumeration.md) | `wiki/experiments/tenacity-sd-reader-enumeration.md` | 2026-12-16 |

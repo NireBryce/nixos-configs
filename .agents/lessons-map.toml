@@ -195,3 +195,9 @@ lessons = [1, 57, 59]
 see     = ".agents/rules/scripts.md"
 remind_on = "create"
 remind  = "A new checker: test it against a case it should catch (§1), run it on the real repo and count what it flags before wiring it into lint (§57), and run it on the page that documents the rule, which it may flag too (§59)."
+
+[[topic]]
+id      = "issue-style"
+command = '\bgh\s+issue\s+(create|edit|comment)\b'
+see     = "wiki/llm-aided-dev/issue-style-guide.md#quick-facts"
+remind  = "Issue body: defect in the first sentences, evidence as a command with its output, one line of provenance, no scaffold headings or session narration -- wiki/llm-aided-dev/issue-style-guide.md."

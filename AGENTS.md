@@ -424,7 +424,7 @@ on the text.
   sweep".
 - Don't narrate your own process ("I found", "we discovered"). State the
   result; for an incident, one dated line of facts.
-- An issue body follows `wiki/llm-aided-dev/issue-style.md`: the defect in
+- An issue body follows `wiki/llm-aided-dev/issue-style-guide.md`: the defect in
   the first sentences, evidence as a command with its output, no section
   that restates another, no narration of the session.
 - Keep chat replies short and put long detail where it isn't re-read: the PR
