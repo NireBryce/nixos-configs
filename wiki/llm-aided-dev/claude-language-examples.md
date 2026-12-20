@@ -125,3 +125,20 @@ copy still matches is to write a plugin that registers a generated region
 and hard-codes both paths. A mirror names the two regions in the config,
 so any repo can check a copy without writing Python.
 ```
+
+Before, from a second factcheck PR body, with the same fault: the reason
+describes the feature and leaves out the problem it solves.
+
+```
+A mirror links two places. A library lets one passage appear in any
+number of files, with one file to edit.
+```
+
+After:
+
+```
+A passage repeated in three or more files needs one mirror per copy,
+each pointing at whichever file holds the original. With a library, the
+passage lives in a file of its own, and every copy is checked against
+that file.
+```
