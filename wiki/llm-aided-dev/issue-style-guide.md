@@ -2,14 +2,11 @@
 
 _Last modified: 2026-12-20_
 
-How to write the body of a GitHub issue in this repo. Skills `propose-issue`
-and `suggest-features` point here; this page owns the style. The general
-rules are in AGENTS.md "Write plainly". This page adds what an issue needs on
-top of them.
-
-An issue is read by a person deciding whether to do the work, and later by an
-agent that has none of the filing session's context. Both need the defect,
-the evidence and the fix, and little else.
+An issue body is read by a person deciding whether to do the work, and
+later by an agent with none of the filing session's context. Both need the
+defect, the evidence and the fix, and nothing else. These rules add to
+AGENTS.md "Write plainly". Skills `propose-issue` and `suggest-features` link
+here.
 
 ## Contents
 
@@ -20,18 +17,18 @@ the evidence and the fix, and little else.
 
 ## Quick facts
 
-- Open with one to three sentences: what is wrong and where. A reader who
-  stops there knows what the issue asks for.
-- Show evidence as a command with its output in a fenced block. Do not
-  describe it.
-- State each fact once. A fact in the opening does not return under
-  Problem, Proposal and Risk.
-- Keep provenance to one line: the date and the commit, PR or task where it
+- Open with one to three sentences saying what is wrong and where. A reader
+  who stops there knows what the issue asks for.
+- Show evidence as a command and its output in a fenced block, not as a
+  description.
+- State each fact once. Do not repeat the opening under Problem, Proposal or
+  Risk.
+- Give provenance in one line: the date, and the commit, PR or task where it
   came up. Do not narrate the session.
-- Aim for a body a reader finishes in a minute. Move a long log or table
-  into a `<details>` block.
-- Use the headings in "Shape" below and no others. No heading for
-  "Background", "Context", "What this tracks" or "Where it came from".
+- Keep the body short enough to read in a minute. Put a long log or table in
+  a `<details>` block.
+- Use only the headings under "Shape". Do not add "Background", "Context",
+  "What this tracks" or "Where it came from".
 
 ## Shape
 
