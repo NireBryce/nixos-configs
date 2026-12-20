@@ -10,7 +10,7 @@ Rules for the body of an issue filed in this repo, on top of AGENTS.md
 - [Quick facts](#quick-facts)
 - [Shape](#shape)
 - [Words](#words)
-- [Before and after](#before-and-after)
+- [Before you file](#before-you-file)
 
 ## Quick facts
 
@@ -78,36 +78,18 @@ won't-fix if upstream declines").
 - Write "the user", not a name. Backtick `@name` and `owner/repo#123` so
   GitHub does not link or notify (skill `suggest-features` step 5).
 
-## Before and after
+## Before you file
 
-Before (from the wording this page is meant to prevent):
+Re-read the body once as the person who will act on it, without your
+session in mind. Rewrite or cut:
 
-```
-## Where it came from
+- a sentence that repeats an earlier one
+- a sentence that announces the next one or sums up the last
+- a sentence that describes what you did and not what is wrong
+- a heading outside the ones under "Shape"
+- any word on the AGENTS.md "Write plainly" list
 
-The skills work on 2026-12-15, where the command was moved to pass
-`skill-files`.
-```
+Then check each claim against the evidence in the body. A cause you did not
+read in the code is "likely", not stated.
 
-After, as one line in the opening or under Problem:
-
-```
-Moved out of the fence on 2026-12-15 to pass `skill-files`.
-```
-
-Before:
-
-```
-To clear it, the agent had to check by hand that no git process was
-running, read the lock's mtime, delete it, run the export again (it
-committed but the push was rejected because the remote had moved), and
-run it a third time to pull, rebase and push.
-```
-
-After:
-
-```
-Clearing it took three steps: confirm no git process is running
-(`pgrep -a git`), delete the lock, run the export twice (the first push
-was rejected because the remote had moved).
-```
+Rewritten examples: [plain-writing-pairs.md](plain-writing-pairs.md).

@@ -88,6 +88,7 @@ root holds only entry points.
 - [`llm-aided-dev/`](llm-aided-dev/) — working with coding agents:
   [cloud sessions](llm-aided-dev/cloud-sessions.md) (plan and runbook),
   [writing issues](llm-aided-dev/issue-style-guide.md) (how to word an issue body),
+  [plain writing pairs](llm-aided-dev/plain-writing-pairs.md) (before and after rewrites of agent text),
   [risk and impact ratings](llm-aided-dev/risk-and-impact.md) (the 1-10 scale for PR bodies and issues),
   [skill locations](llm-aided-dev/skill-locations.md) (`.agents/skills`, the `.claude/skills` symlink, and loading a skill),
   [third-party text](llm-aided-dev/untrusted-text.md) (issue titles, journal lines and device strings that reach an agent, and what filters them).

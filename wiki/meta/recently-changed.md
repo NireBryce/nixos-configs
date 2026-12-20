@@ -20,6 +20,7 @@ recently: [recently-created.md](recently-created.md).
 | Page | Path | Last modified |
 |---|---|---|
 | [Writing issues](../llm-aided-dev/issue-style-guide.md) | `wiki/llm-aided-dev/issue-style-guide.md` | 2026-12-20 |
+| [Plain writing: before and after](../llm-aided-dev/plain-writing-pairs.md) | `wiki/llm-aided-dev/plain-writing-pairs.md` | 2026-12-20 |
 | [`boot` — `general-config/boot/`](../config-structure/categories/boot.md) | `wiki/config-structure/categories/boot.md` | 2026-12-16 |
 | [`virtualization` — `homelab-config/homelab/virtualization/`](../config-structure/categories/virtualization.md) | `wiki/config-structure/categories/virtualization.md` | 2026-12-16 |
 | [Tenacity: SD card reader gets stuck, and the lock screen's YubiKey prompt](../experiments/tenacity-sd-reader-enumeration.md) | `wiki/experiments/tenacity-sd-reader-enumeration.md` | 2026-12-16 |
@@ -33,7 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [60. A session-start line that says a safety net is off is a finding](../agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md) | `wiki/agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md` | 2026-12-15 |
 | [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-15 |
 | [Third-party text in an agent's context](../llm-aided-dev/untrusted-text.md) | `wiki/llm-aided-dev/untrusted-text.md` | 2026-12-15 |
-| [How the repo remembers things](memory.md) | `wiki/meta/memory.md` | 2026-12-15 |
 
 <!-- /generated -->
 
