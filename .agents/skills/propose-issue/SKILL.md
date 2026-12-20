@@ -79,10 +79,14 @@ costs nothing.
      --body "..."
    ```
 
-   The body gives what is wrong, where (`file:line`), how you noticed, and a
-   fix sketch if one is obvious. Then a `## Risk and impact` section: a risk
-   and an impact out of 10 for the fix the issue asks for, one line of reason
-   each, on the scale in `wiki/llm-aided-dev/risk-and-impact.md`:
+   Write the body by "Issue bodies" in
+   `wiki/llm-aided-dev/writing-style-guide.md`: the defect in the first
+   sentences, evidence as a command with its output, one line of
+   provenance, no narration of your session. The body gives what is wrong,
+   where (`file:line`), how you noticed, and a fix sketch if one is
+   obvious. Then a `## Risk and impact` section: a risk and an impact out of
+   10 for the fix the issue asks for, one line of reason each, on the scale
+   in `wiki/llm-aided-dev/risk-and-impact.md`:
 
    ```
    ## Risk and impact
@@ -110,4 +114,4 @@ This is a homelab, not production, and the repo has gone six months between
 commits. Propose only what would break the next session or boot; mention minor
 warts in your reply.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_
