@@ -3,8 +3,8 @@
 _Last modified: 2026-12-20_
 
 Rules for text written in this repo: docs, skills, code comments, commit
-messages, PR bodies and issues. The general rules come first. Issue bodies
-and PR bodies have their own sections after them.
+messages, PR bodies and issues. The general rules come first. Issue bodies,
+PR bodies and commit messages have their own sections after them.
 
 ## Contents
 
@@ -13,6 +13,7 @@ and PR bodies have their own sections after them.
 - [Read-through](#read-through)
 - [Issue bodies](#issue-bodies)
 - [PR bodies](#pr-bodies)
+- [Commit messages](#commit-messages)
 
 ## Quick facts
 
@@ -23,6 +24,9 @@ and PR bodies have their own sections after them.
 - Re-read anything you write before sending it ("Read-through").
 - Issue bodies have a fixed shape and extra word rules ("Issue bodies").
 - PR bodies: re-read against the final diff before merging ("PR bodies").
+- Commit messages: a subject under 72 characters, a body that says why and
+  how it was verified, nothing the commit does not contain ("Commit
+  messages").
 - Rewritten examples: [claude-language-examples.md](claude-language-examples.md).
 
 ## Plain writing
@@ -185,3 +189,53 @@ and "Read-through" apply. These mistakes recur in agent-written PR bodies:
 Skill `ship` step 2 re-reads the body against the diff before asking to
 merge. Examples of rewritten "Why" sections are in
 [claude-language-examples.md](claude-language-examples.md).
+
+## Commit messages
+
+The prefix rule is in skill `ship` step 1 and the `Co-Authored-By:`
+trailer in AGENTS.md "Conventions"; `.githooks/commit-msg` fixes a
+malformed Claude trailer and refuses text faces. The rules under "Plain
+writing" apply. For the rest:
+
+- Write the subject as a Conventional Commits prefix, an optional scope,
+  and what the commit does in the imperative: `fix(rust): install rustc
+  without its doc output`. Keep it under 72 characters, where GitHub cuts
+  a commit title short.
+- Open the body with why the change was needed, unless the subject already
+  says it. Then say what changed where the diff does not show it plainly,
+  such as a rename's reason or a behavior that moved. Do not list the
+  files the diff already lists.
+- End the body with how the change was verified and the rung reached:
+  "`just wiki-lint` reported `MIRROR DRIFT`, then no findings after
+  `fix-mirrors`", not "tested".
+- Describe only what this commit contains, not the rest of the PR and not
+  work still to come.
+- Leave out the session: no "I tried", no attempts that did not land. A
+  past incident the change answers is one dated line.
+- For a security change, say what is now enforced, never what got past
+  the old version (AGENTS.md, "Security and threat-model analysis").
+
+Before, a constructed example of the habits above (session narration, no
+reason, no verification):
+
+```
+docs: rename styleguide to style-guide-wiki
+
+I renamed the wiki style guide and then also went through and fixed all
+the places that mentioned it, including some comments in scripts I found
+along the way.
+```
+
+After:
+
+```
+docs(wiki): rename styleguide to style-guide-wiki
+
+The wiki now has more than one style guide, so the name says which area
+this one covers. Links were rewritten with `just agent move-refs`; prose
+and script comments that named the old file were renamed too.
+
+Verified: `just agent preflight-brief` passes; a grep finds no remaining
+`styleguide`.
+```
+
