@@ -274,14 +274,14 @@ wiki-churn *args:
 
 # Deliberately not a factcheck check and not in `wiki-lint`: most
 # candidates are a deliberately-kept historical name, an upstream reference,
-# or a styleguide.md example, not an actual bug -- read the script's own
+# or a style-guide-wiki.md example, not an actual bug -- read the script's own
 # docstring before treating any hit as one.
 # Reporting only, never fails -- backtick file/path mentions with no matching tracked file, heuristic
 wiki-stale-refs:
     python3 wiki/meta/scripts/wiki_stale_refs.py
 
 # Sections that read like resolved-incident narrative and may belong in a
-# <name>-history.md companion (styleguide.md, Directory hierarchy).
+# <name>-history.md companion (style-guide-wiki.md, Directory hierarchy).
 # Deliberately not in wiki-lint and never fails: what qualifies is a
 # judgement no regex makes -- mechanism explained through its discovery
 # looks identical and must stay. Expect most hits to be wrong; read the

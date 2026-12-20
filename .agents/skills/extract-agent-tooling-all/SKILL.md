@@ -37,7 +37,7 @@ will find.
 |---|---|
 | `AGENTS.md` | Structure and framing (written-by-agents header, canonical file + `CLAUDE.md` symlink, Traps-as-pointers-to-skills, prose conventions) |
 | `.agents/skills/` | Skills whose description survives losing "in this repo"; the `.claude/skills` symlink layout itself |
-| `wiki/meta/styleguide.md`, `wiki/00-INDEX.md` | Two-audience page pairs, routing index, `-history.md` companions, date lines |
+| `wiki/meta/style-guide-wiki.md`, `wiki/00-INDEX.md` | Two-audience page pairs, routing index, `-history.md` companions, date lines |
 | `wiki/agent-lessons-learned.md` + `wiki/agent-lessons-learned/` | § numbering with per-§ articles; individual lessons whose rule outlives the incident |
 | `wiki/meta/scripts/` | Doc linters (`check_restatement.py`, `history_candidates.py`; the generic checker was extracted upstream as [factcheck](https://github.com/NireBryce/factcheck), and this repo's checkers are now its plugins) |
 | `flake/scripts/`, `.agents/scripts/` | Non-Nix scripts (`branches.py`, `threads.sh`-style tooling; the `just agent` helpers) |
@@ -101,4 +101,4 @@ Re-apply it at the mechanism level and keep only those.
 - `boyscouting-all` — the same "deliberate version of an as-you-go skill"
   split.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

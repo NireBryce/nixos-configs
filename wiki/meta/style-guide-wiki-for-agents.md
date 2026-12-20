@@ -2,7 +2,7 @@
 
 _Last modified: 2026-12-14_
 
-Condensed from [styleguide.md](styleguide.md). Rules only here. The *repo's* style guide is
+Condensed from [style-guide-wiki.md](style-guide-wiki.md). Rules only here. The *repo's* style guide is
 [../config-structure/conventions.md](../config-structure/conventions.md); module formatting is
 [../config-structure/module-style-guide.md](../config-structure/module-style-guide.md).
 
@@ -15,7 +15,7 @@ Condensed from [styleguide.md](styleguide.md). Rules only here. The *repo's* sty
 | `wiki/fleet/` | the machines: hosts, disk formatting, name resolution, durandal gaming |
 | `wiki/upkeep-and-admin/` | recurring chores: maintenance, expiry schedule, flake.lock bump, temporary patches |
 | `wiki/llm-aided-dev/` | working with coding agents: cloud-sessions (plan and runbook) |
-| `wiki/meta/` | the wiki's own rules and the repo's memory: styleguide, traps-and-skills, history, open-threads, `scripts/` |
+| `wiki/meta/` | the wiki's own rules and the repo's memory: style-guide-wiki, traps-and-skills, history, open-threads, `scripts/` |
 | `wiki/config-structure/categories/<name>.md` | one page per real category — a folder under `flake/modules/` that is a category ([../config-structure/module-files.md](../config-structure/module-files.md)). Indexed in [../config-structure/categories/00-INDEX.md](../config-structure/categories/00-INDEX.md)'s table. |
 | `wiki/config-structure/categories/<name>/` | escape hatch (`shell-config`). Triggered by one *member* accumulating an investigation, not by length. `00-INDEX.md` becomes the category article; each deep-dive is named after its subject. **No third tier under it.** |
 | `wiki/config-structure/categories/<name>-history.md` | resolved incidents whose *outcome* matters but whose blow-by-blow shouldn't load every read. **Not the default** — the test is whether understanding the *current* behavior needs the paragraph. One companion per **category**, not per page. Procedure: skill `wiki-history-sweep`; candidates: `just wiki-history-candidates`. |
@@ -162,4 +162,4 @@ region: no check reads it; `just module-diagram` and rebuild.sh redraw it (`wiki
 
 ## See also
 
-[styleguide.md](styleguide.md) · [../00-INDEX.md](../00-INDEX.md)
+[style-guide-wiki.md](style-guide-wiki.md) · [../00-INDEX.md](../00-INDEX.md)

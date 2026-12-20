@@ -37,7 +37,7 @@ whatever checked them before (the Imported-by membership checks) still
 does -- only the derived columns moved here.
 
 Generated regions are a mechanical touch: rewriting one does not bump the
-page's `_Last modified:_` (styleguide.md, "Required on every page"), which
+page's `_Last modified:_` (style-guide-wiki.md, "Required on every page"), which
 also keeps a region update from tripping the `siblings` check.
 
 Parsing is reused from nixtree.py (hosts.nix, category shims, host import
@@ -85,7 +85,7 @@ CELL_SPLIT = re.compile(r'(?<!\\)\|')
 
 def _unfenced(text):
     """`text` with every fenced code block blanked to spaces, newlines and
-    length kept -- so a marker shown as an example in a fence (styleguide.md
+    length kept -- so a marker shown as an example in a fence (style-guide-wiki.md
     has one) is not a region, and match offsets still index the original."""
     return mdfence.blank_fences(text)
 

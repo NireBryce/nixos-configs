@@ -17,7 +17,7 @@ carry the scar tissue ("this paragraph said N until..."). Copying content into
 wiki pages would add a third and fourth place. The exceptions are pages with
 no other source to link to: the working-notes files moved in from
 `claude cave/` (retired 2026-09-02), the `wiki/homelab/` pages, and
-`categories/shell-config/`'s deep-dives. [meta/styleguide.md](meta/styleguide.md)'s
+`categories/shell-config/`'s deep-dives. [meta/style-guide-wiki.md](meta/style-guide-wiki.md)'s
 Directory hierarchy section says which tiers may hold synthesized content.
 
 **This wiki doesn't replace `CLAUDE.md`**, the agent-facing entry point and
@@ -31,8 +31,8 @@ anyone) loading it to get one thing done rather than to read it. Where a
 condensed copy would only restate the page, there is one page that opens
 with a `## Quick facts` section instead. The rule, and the lint check that
 keeps a pair in step, is
-[meta/styleguide.md](meta/styleguide.md)'s
-[Two audiences per page](meta/styleguide.md#two-audiences-per-page).
+[meta/style-guide-wiki.md](meta/style-guide-wiki.md)'s
+[Two audiences per page](meta/style-guide-wiki.md#two-audiences-per-page).
 
 **Many agent skills and safeguards only trigger under bash.** The guard
 hooks match the harness's `Bash` tool (the secrets read guard matches
@@ -96,7 +96,7 @@ root holds only entry points.
   [recently introduced](concepts/recent.md) (newest first, capped at 1,000 words)
   and the [glossary](concepts/glossary.md) (older ones, alphabetical); skill `wiki-concepts`.
 - [`meta/`](meta/) — the wiki's own rules and the repo's memory:
-  [style guide](meta/styleguide.md), [traps and skills](meta/traps-and-skills.md),
+  [style guide](meta/style-guide-wiki.md), [traps and skills](meta/traps-and-skills.md),
   [how the repo remembers things](meta/memory.md), [history](meta/history.md),
   [open threads](meta/open-threads.md), and `scripts/`.
 - [`homelab/`](homelab/00-INDEX.md) (using services) and
@@ -265,7 +265,7 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
   out to [config-structure/module-style-guide.md](config-structure/module-style-guide.md) for the full
   `flake/modules/` conventions doc (aligned `=` columns, the module header,
   why `nix fmt` isn't wired up) — moved in from `claude cave/` 2026-09-02.
-- [Wiki style guide](meta/styleguide.md) — this wiki's *own* house style: the
+- [Wiki style guide](meta/style-guide-wiki.md) — this wiki's *own* house style: the
   directory hierarchy above in full (when a category page earns its own
   subdirectory, like `shell-config` did), naming, linking, and how pages
   here are meant to stay index-shaped instead of drifting into a second
@@ -274,7 +274,7 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
 ## Keeping this from rotting
 
 If a linked file moves or is renamed, this wiki's links break silently —
-there's no CI check tying the two together. [meta/styleguide.md](meta/styleguide.md)
+there's no CI check tying the two together. [meta/style-guide-wiki.md](meta/style-guide-wiki.md)
 has the full rule; the short version is the same one `CLAUDE.md` holds
 itself to: whichever change makes a page stale corrects it in the same
 change, not as a follow-up.

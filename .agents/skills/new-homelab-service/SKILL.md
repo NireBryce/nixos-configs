@@ -150,7 +150,7 @@ Run `wiki-sync`. For a new service:
 - add the URL in `wiki/homelab/00-INDEX.md`;
 - leave `AGENTS.md` alone unless the homelab umbrella note changes; it has no per-category list.
 
-A changed reach makes the service's page and module header stale too. Long pages touched here have a `-for-agents.md` sibling, the half an agent loads (`wiki/meta/styleguide.md` "Two audiences per page"). `wiki-sync` step 5 covers it, and `just wiki-lint` fails a date bump without it. A new category page needs a sibling only past 1,000 words.
+A changed reach makes the service's page and module header stale too. Long pages touched here have a `-for-agents.md` sibling, the half an agent loads (`wiki/meta/style-guide-wiki.md` "Two audiences per page"). `wiki-sync` step 5 covers it, and `just wiki-lint` fails a date bump without it. A new category page needs a sibling only past 1,000 words.
 
 ### 10. Ship
 
@@ -170,4 +170,4 @@ Run the `ship` skill.
 - `wiki/config-structure/categories/reverse-proxy.md`: routing layer, prefix asymmetry in full.
 - `flake/modules/general-config/system/networking/tailscale.nix`: tailnet device names differ from `networking.hostName`, and an ACL can block everything with perfect config.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

@@ -89,5 +89,5 @@ the repo are not memory for the repo either.
 
 - [Traps and skills](traps-and-skills.md): which skill covers which task.
 - [Skills index](skills-index.md): every skill, generated from its frontmatter.
-- [Style guide](styleguide.md): how wiki pages are written.
+- [Style guide](style-guide-wiki.md): how wiki pages are written.
 - [History](history.md) and [open threads](open-threads.md).

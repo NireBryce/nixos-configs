@@ -11,7 +11,7 @@ when_to_use: At the end of any change that could make something the wiki states 
 ## Applies to
 
 Use this skill at the end of any change that could make something `wiki/`
-states no longer true. The rule (`wiki/00-INDEX.md`, `styleguide.md`): the
+states no longer true. The rule (`wiki/00-INDEX.md`, `style-guide-wiki.md`): the
 session whose change makes a page stale corrects it in the same change, not in
 a follow-up. Skip it when the change touches nothing the wiki describes (most
 small single-module internal edits). Grep first instead of opening every page.
@@ -58,7 +58,7 @@ source by `just wiki-gen`. Change the source the marker names, then run it.
 Only the columns the marker calls hand-written are yours to edit.
 `wiki-lint`'s `generated` check names a stale region, and the fix is always
 `just wiki-gen`. Do not bump the date for a regeneration
-(`wiki/meta/styleguide.md`, "Generated tables").
+(`wiki/meta/style-guide-wiki.md`, "Generated tables").
 
 **Bumping a page's `_Last modified:` line, or adding, moving or deleting a
 page, makes the recent-pages tables stale** (`wiki/meta/recently-changed.md`,
@@ -86,7 +86,7 @@ that added three pages).
    `wiki/meta/open-threads.md` for anything tracked as pending.
 3. **Read each page against the new state, not memory.** Re-derive the state
    (`just modules`, `hostname`, the file itself).
-4. **Edit stale pages in the same change**, per `wiki/meta/styleguide.md`:
+4. **Edit stale pages in the same change**, per `wiki/meta/style-guide-wiki.md`:
    - Write dates as absolute dates (`2026-08-23`).
    - Recompute relative links for the file's depth and verify each resolves.
    - Use kebab-case names; `00-INDEX.md` is reserved for a directory's own
@@ -98,13 +98,13 @@ that added three pages).
      `just wiki-lint`) catches only a missing or malformed line, never a stale
      date left behind.
 5. **Edit the `-for-agents` sibling of every page you touched, in the same
-   change.** Long narrative pages are pairs (`wiki/meta/styleguide.md` "Two
+   change.** Long narrative pages are pairs (`wiki/meta/style-guide-wiki.md` "Two
    audiences per page"). The sibling is the copy an agent reads, so staleness
    there does more harm. A page with no sibling that opens with
    `## Quick facts` is the folded shape: update that section in place if your
    edit changes a fact it states. If a pair's sibling restates the page
    near-verbatim, or the two churn in lockstep, it is a fold candidate
-   (styleguide's tests). Do that in a separate change.
+   (style-guide-wiki's tests). Do that in a separate change.
 
    `factcheck siblings` (in `just wiki-lint`) fails when a sibling's
    `_Last modified:_` predates its source's. **Do not satisfy it by bumping
@@ -146,10 +146,10 @@ that added three pages).
 
 ## See also
 
-- `wiki/meta/styleguide.md` (house rules; "Two audiences per page"),
-  `wiki/meta/styleguide-for-agents.md` (checklist), `wiki/00-INDEX.md`
+- `wiki/meta/style-guide-wiki.md` (house rules; "Two audiences per page"),
+  `wiki/meta/style-guide-wiki-for-agents.md` (checklist), `wiki/00-INDEX.md`
   ("keeping this from rotting").
 - Skills `new-flake-module`, `new-host-config`, `new-wiki-page` (creating a
   page; this skill starts from an existing one).
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

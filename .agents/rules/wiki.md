@@ -39,7 +39,7 @@ nothing to sync (a reorder, a typo), add a dated `_Sibling reviewed:_` line
 with the reason to the sibling.
 
 Full rule and the cut list: "Two audiences per page" in
-`wiki/meta/styleguide.md`.
+`wiki/meta/style-guide-wiki.md`.
 
 ## Other pages
 
