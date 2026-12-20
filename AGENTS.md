@@ -395,7 +395,7 @@ as `{ nixos = ...; }` is what makes it a module file
 identifier is the account this config builds; in prose it claims who runs
 this repo, which is false for a fork or a fresh session.
 
-<!-- block:write-plainly -- wiki/llm-aided-dev/writing-style-guide.md mirrors this; run `factcheck fix-mirrors write-plainly` after editing -->
+<!-- block:write-plainly -- mirrored in writing-style-guide.md -->
 **Write plainly.** This applies to everything you write here: this file, rule
 files, skills, the wiki, code comments, commit messages, PR bodies, and every
 file under `_loose-ends/`, whatever its subfolder. It

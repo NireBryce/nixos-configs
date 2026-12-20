@@ -30,7 +30,7 @@ and PR bodies have their own sections after them.
 The rules below are the "Write plainly" section of AGENTS.md as written
 there; "this file" in it means AGENTS.md.
 
-<!-- block:write-plainly -- copied from AGENTS.md by `factcheck fix-mirrors write-plainly`; edit AGENTS.md, not this copy -->
+<!-- block:write-plainly -- copy of AGENTS.md; edit it there -->
 
 **Write plainly.** This applies to everything you write here: this file, rule
 files, skills, the wiki, code comments, commit messages, PR bodies, and every
