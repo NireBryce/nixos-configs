@@ -19,6 +19,7 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
+| [Writing issues](../llm-aided-dev/issue-style.md) | `wiki/llm-aided-dev/issue-style.md` | 2026-12-20 |
 | [`boot` — `general-config/boot/`](../config-structure/categories/boot.md) | `wiki/config-structure/categories/boot.md` | 2026-12-16 |
 | [`virtualization` — `homelab-config/homelab/virtualization/`](../config-structure/categories/virtualization.md) | `wiki/config-structure/categories/virtualization.md` | 2026-12-16 |
 | [Tenacity: SD card reader gets stuck, and the lock screen's YubiKey prompt](../experiments/tenacity-sd-reader-enumeration.md) | `wiki/experiments/tenacity-sd-reader-enumeration.md` | 2026-12-16 |
@@ -33,7 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-15 |
 | [Third-party text in an agent's context](../llm-aided-dev/untrusted-text.md) | `wiki/llm-aided-dev/untrusted-text.md` | 2026-12-15 |
 | [How the repo remembers things](memory.md) | `wiki/meta/memory.md` | 2026-12-15 |
-| [56. Link a PR or issue as a markdown link with its full URL](../agent-lessons-learned/56-link-prs-as-full-urls.md) | `wiki/agent-lessons-learned/56-link-prs-as-full-urls.md` | 2026-12-14 |
 
 <!-- /generated -->
 

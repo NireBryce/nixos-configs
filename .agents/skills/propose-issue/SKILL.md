@@ -79,8 +79,10 @@ costs nothing.
      --body "..."
    ```
 
-   The body gives what is wrong, where (`file:line`), how you noticed, and a
-   fix sketch if one is obvious. Then a `## Risk and impact` section: a risk
+   Write the body by `wiki/llm-aided-dev/issue-style.md`: the defect in the
+   first sentences, evidence as a command with its output, one line of
+   provenance, no narration of your session. The body gives what is wrong,
+   where (`file:line`), how you noticed, and a fix sketch if one is obvious. Then a `## Risk and impact` section: a risk
    and an impact out of 10 for the fix the issue asks for, one line of reason
    each, on the scale in `wiki/llm-aided-dev/risk-and-impact.md`:
 

@@ -81,7 +81,8 @@ another repo, so expect that prompt on a same-owner filing and answer it.
    link it in chat instead. If a closed one does, read why it closed before
    filing again: a feature may already exist (check the tool's current
    source or `--help` before asking for something it has).
-4. **Write the body** to a file in the scratchpad:
+4. **Write the body** to a file in the scratchpad, by
+   `wiki/llm-aided-dev/issue-style.md`:
 
    ```md
    ## Problem
@@ -91,8 +92,7 @@ another repo, so expect that prompt on a same-owner filing and answer it.
    <the feature: interface first (flag, config key, function), then
    behavior; an example>
 
-   ## Where it came from
-   <repo and file that carry the workaround today>
+   <one line: the repo and file that carry the workaround today>
 
    🤖 Co-written by an LLM agent
    ```
