@@ -128,4 +128,4 @@ Skill `propose-issue` (bugs in this repo); `agent-scripts` (recurring
 commands as helpers here); `extract-agent-tooling` (recording a mechanism
 for reuse elsewhere, not a request).
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_

@@ -112,4 +112,4 @@ This is a homelab, not production, and the repo has gone six months between
 commits. Propose only what would break the next session or boot; mention minor
 warts in your reply.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-20_
