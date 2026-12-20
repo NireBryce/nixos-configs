@@ -14,6 +14,7 @@ in AGENTS.md "Write plainly" and [the writing style guide](writing-style-guide.m
 - [A heading that names the issue's own purpose](#a-heading-that-names-the-issues-own-purpose)
 - [A sentence that explains why the evidence matters](#a-sentence-that-explains-why-the-evidence-matters)
 - [A vague time and a vague noun](#a-vague-time-and-a-vague-noun)
+- [A reason told as one consumer's wish](#a-reason-told-as-one-consumers-wish)
 
 ## A section that only gives provenance
 
@@ -97,4 +98,30 @@ After:
 
 ```
 `just switch` failed on nire-cube on 2026-12-16.
+```
+
+## A reason told as one consumer's wish
+
+From a factcheck PR body's "Why" section. The reader maintains factcheck,
+not the consumer, and has not met the consumer's plan or the term
+"generated region" in this context. The last sentence leaves out what "it"
+and "from config" refer to.
+
+Before:
+
+```
+nixos-configs wants its AGENTS.md "Write plainly" section copied into a
+wiki style guide, with AGENTS.md staying the source. A generated region
+can do that only through a repo plugin that hard-codes both files. A
+mirror does it from config.
+```
+
+After, the general problem first, the consumer as the example:
+
+```
+A repo can keep the same passage in two files, such as a rule in
+AGENTS.md that a wiki page repeats. Today the only way to check that the
+copy still matches is to write a plugin that registers a generated region
+and hard-codes both paths. A mirror names the two regions in the config,
+so any repo can check a copy without writing Python.
 ```
