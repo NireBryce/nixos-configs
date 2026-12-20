@@ -2,14 +2,8 @@
 
 _Last modified: 2026-12-20_
 
-How to write the body of a GitHub issue in this repo. Skills `propose-issue`
-and `suggest-features` point here; this page owns the style. The general
-rules are in AGENTS.md "Write plainly". This page adds what an issue needs on
-top of them.
-
-An issue is read by a person deciding whether to do the work, and later by an
-agent that has none of the filing session's context. Both need the defect,
-the evidence and the fix, and little else.
+Rules for the body of an issue filed in this repo, on top of AGENTS.md
+"Write plainly". Linked from skills `propose-issue` and `suggest-features`.
 
 ## Contents
 
