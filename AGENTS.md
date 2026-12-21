@@ -346,7 +346,9 @@ repos this repo's owner owns. Skip it when the task needed no workaround.
 checker or script, apply the generality test in skill `extract-agent-tooling`
 and, if it passes, record a candidate in the same change. The PR body carries
 `Extraction: recorded in <path>` or `Extraction: none: <reason>`, and `just
-agent pr` refuses a body without one when the branch adds such a file.
+agent pr` refuses a body without one when the branch adds such a file. Name
+the same decision in the chat report, with the candidate's full path, so the
+user sees it without opening the PR.
 
 **Surface related research you already hit.** At the end of the report, below the choices list if there is one, add
 a "Related documents, concepts and research" section when a document, concept

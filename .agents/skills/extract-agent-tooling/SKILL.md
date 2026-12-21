@@ -66,7 +66,7 @@ _Last modified: YYYY-MM-DD_
 2. Apply the generality test. If it fails, stop; there is nothing to record.
 3. Run `grep -rln '<source path>' _loose-ends/extraction-candidates/` and update an existing file rather than adding a duplicate.
 4. Write the file in plain prose (`AGENTS.md`, "Write plainly"), and update its `_Last modified:` line whenever you change it later. Keep the "General kernel" line free of secrets, tailnet/host names, and the user's email. The folder is committed, and the secrets guard hooks flag the obvious cases.
-5. Mention it as a trailing clause in your report and in the commit message ("also recorded X as an extraction candidate").
+5. Name it in your chat report, with the candidate file's full path, and in the commit message ("also recorded X as an extraction candidate"). AGENTS.md carries the same rule, because this skill is not loaded in every session that records one.
 6. Put the decision in the PR body when the branch adds a skill, hook, checker or script: `Extraction: recorded in <path>`, or `Extraction: none: <reason>` when the generality test failed. `just agent pr` refuses the body without one.
 
 ## If something fails
@@ -84,4 +84,4 @@ _Last modified: YYYY-MM-DD_
 - `boyscouting`: the same ride-along discipline for code fixes.
 - `fact-hygiene`: dated facts in the file follow its rules.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-21_
