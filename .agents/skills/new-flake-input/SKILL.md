@@ -63,9 +63,22 @@ check that gates nothing.
 
 ## Bumping later
 
-Run `nix flake update <name>`, read the lock diff, rerun the recipe from step
-6, and state in the PR what the new upstream commits change for this repo.
-Make it its own small change unless a feature needs it.
+Make a bump its own small change unless a feature needs it.
+
+1. Run `nix flake update <name>` from `flake/` and read the lock diff: only
+   `<name>` moves, from the old rev to the new one.
+2. Read the upstream commits between the two revs (`git log <old>..<new>` in
+   a clone). Note every commit that changes output a consumer here parses:
+   a finding's wording, a path's form, an exit status, a flag.
+3. Grep for the consumers of each changed output: hooks, scripts and recipes
+   that read it (`rg -l '<name>' .agents flake/scripts .justfile`). Read how
+   each one matches the output, and confirm the new form still matches.
+   Example: `edit-check-posttooluse.sh` greps `factcheck siblings` output
+   for a page name, so a change to how findings print paths reaches it.
+4. Rerun the recipe from step 6 and the input's own tests. For `factcheck`,
+   that is `just wiki-lint` and `just factcheck-test`.
+5. State in the PR what the new upstream commits change for this repo, with
+   each consumer from step 3 and what was checked about it.
 
 ## If something fails
 
@@ -75,4 +88,4 @@ Make it its own small change unless a feature needs it.
 - The check passes after step 7 broke the guarded thing: it never ran. Go back
   to step 6, and read the exit status unpiped (§20).
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-21_
