@@ -731,6 +731,43 @@ class GitGuardPreToolUse(GuardCase):
         self.assertAsk(self.script, 'cd "$W" && git reset --hard',
                        "git status --short", cwd=self.repo())
 
+    def test_a_leading_assignment_is_followed(self):
+        # shell_vars.py: a plain path the command assigns at its start is
+        # the repo the shell uses, so the guard checks that repo.
+        clean, dirty = self.repo(), self.repo()
+        (dirty / "tracked.txt").write_text("changed\n")
+        for cmd in (f"set -e\nrepo={clean}\ngit -C \"$repo\" checkout -- .",
+                    f"repo={clean}; git -C $repo reset --hard",
+                    f"top={clean.parent}\nrepo=$top/{clean.name}\n"
+                    f"git -C ${{repo}} clean -fd"):
+            self.assertIsNone(run_guard(self.script, bash_payload(cmd, dirty)),
+                              cmd)
+        self.assertDeny(self.script,
+                        f"repo={dirty}\ngit -C \"$repo\" reset --hard",
+                        "tracked.txt", cwd=clean)
+
+    def test_an_assignment_that_is_not_certain_still_asks(self):
+        # Each shape leaves the variable's value open (rebound, assigned
+        # later, uppercase, single-quoted use, a heredoc), so the
+        # command's repo stays unknown and the guard asks or denies.
+        clean, dirty = self.repo(), self.repo()
+        (dirty / "tracked.txt").write_text("changed\n")
+        for cmd in (
+                f"repo={clean}; repo={dirty}x; git -C $repo reset --hard",
+                f"repo={clean}; for repo in {dirty}; do git -C $repo reset --hard; done",
+                f"cd {clean}; repo={clean}; git -C $repo reset --hard",
+                f"REPO={clean}; git -C $REPO reset --hard",
+                f"repo={clean}; bash -c 'git -C $repo reset --hard'",
+                f"repo={clean}; bash <<'EOF'\ngit -C $repo reset --hard\nEOF",
+                f"repo={clean}; unset repo; git -C $repo reset --hard",
+                f"repo=$(echo {clean}); git -C $repo reset --hard",
+                f"repo={clean} git -C $repo reset --hard"):
+            out = run_guard(self.script, bash_payload(cmd, dirty))
+            decision = (out or {}).get("hookSpecificOutput", {}).get(
+                "permissionDecision")
+            self.assertIn(decision, ("ask", "deny"),
+                          f"allowed silently: {cmd!r}\nstdout was: {out}")
+
     def test_not_a_repo_asks(self):
         directory = pathlib.Path(tempfile.mkdtemp(prefix="git-guard-norepo-"))
         self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
@@ -1863,6 +1900,71 @@ class EditCheck(unittest.TestCase):
     def test_other_files_are_silent(self):
         self.write("README.md", "x\n")
         self.assertEqual(self.edit("README.md"), "")
+
+
+class ShellVars(unittest.TestCase):
+    """shell_vars.py, which git-guard uses to follow a path the command
+    assigns at its start. Wrong output there makes the guard check the
+    wrong repo, so every uncertain shape must come back unchanged."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(HOOKS))
+        try:
+            import shell_vars
+        finally:
+            sys.path.remove(str(HOOKS))
+        cls.mod = shell_vars
+
+    def test_resolves_a_leading_assignment(self):
+        self.assertEqual(
+            self.mod.resolve('set -e\nrepo=/a/b\ngit -C "$repo" status'),
+            "set -e\ngit -C /a/b status")
+        self.assertEqual(
+            self.mod.resolve("top=/a; repo=$top/b && git -C ${repo} status"),
+            "git -C /a/b status")
+
+    def test_a_reference_inside_a_longer_double_quoted_word_keeps_quotes(self):
+        self.assertEqual(self.mod.resolve('repo=/a; echo "in $repo now"'),
+                         'echo "in /a now"')
+
+    def test_leading_tilde_expands(self):
+        home = os.path.expanduser("~")
+        self.assertEqual(self.mod.resolve("repo=~/x; git -C $repo status"),
+                         f"git -C {home}/x status")
+
+    def test_uncertain_shapes_come_back_unchanged(self):
+        for command in (
+                "git status",
+                "cd /x; repo=/a; git -C $repo status",
+                "REPO=/a; git -C $REPO status",
+                "repo=/a git -C $repo status",
+                "repo=$(pwd); git -C $repo status",
+                "repo='/a'; git -C $repo status",
+                "repo=/a/*; git -C $repo status",
+                "repo=$other/a; git -C $repo status",
+                "repo=/a~b; git -C $repo status",
+                "repo=/a; repo=/b; x=1; repo=/c; read repo; git -C $repo status",
+                "repo=/a; unset repo; git -C $repo status",
+                "repo=/a; export repo=/b; git -C $repo status",
+                "repo=/a; for repo in /b; do git -C $repo status; done",
+                "repo=/a; echo ${repo:=/b}; git -C $repo status",
+                "repo=/a; eval 'repo=/b'; git -C $repo status",
+                "repo=/a; bash <<'EOF'\ngit -C $repo status\nEOF",
+                "repo=/a; echo `pwd`; git -C $repo status",
+                "repo=/a || git -C $repo status"):
+            self.assertEqual(self.mod.resolve(command), command, command)
+
+    def test_single_quotes_and_escapes_are_not_substituted(self):
+        self.assertEqual(
+            self.mod.resolve("repo=/a; bash -c 'git -C $repo status'; echo \\$repo"),
+            "bash -c 'git -C $repo status'; echo \\$repo")
+
+    def test_reads_stdin_and_writes_stdout(self):
+        result = subprocess.run([sys.executable, str(HOOKS / "shell_vars.py")],
+                                input="repo=/a; git -C $repo status",
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout, "git -C /a status")
 
 
 class NixShellInterp(unittest.TestCase):

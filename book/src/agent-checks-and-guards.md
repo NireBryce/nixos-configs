@@ -85,7 +85,10 @@ The guard works in two tiers.
   the user.
   When the guard cannot tell which repository the command acts on (anything
   beyond plain `cd <path>` and `git [-C <path>] <subcommand> <args>`
-  segments), it asks.
+  segments), it asks. A path held in a variable counts as known only when
+  the command assigns the variable a plain path at its start, before
+  anything else runs (`.agents/hooks/shell_vars.py` substitutes it in);
+  any other variable leaves the repository unknown.
 - Ask tier: a force push without `--force-with-lease`, a remote branch
   deletion, `push --mirror`, `branch -D`, `filter-branch` or `filter-repo`,
   `stash drop` or `clear`, `restore` onto the worktree, `read-tree -u`,

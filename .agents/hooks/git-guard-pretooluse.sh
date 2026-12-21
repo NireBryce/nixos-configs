@@ -63,8 +63,10 @@
 # Known limits: pattern-matching on the command string, not a git parser.
 # The tier-1 (state-checked) ops fail safe -- anything outside a plain
 # cd/git grammar asks rather than trusting the cwd (see the whitelist
-# comment below). The tier-2 asks are plain patterns: shell variables and
-# aliases aren't followed and an unanticipated option cluster can slip
+# comment below). A variable is followed only when the command assigns it
+# a plain path at its start (shell_vars.py). The tier-2 asks are plain
+# patterns: other shell variables and aliases aren't followed and an
+# unanticipated option cluster can slip
 # through. Extend the patterns rather than assuming every shape is covered. Fixture tests: flake/scripts/tests/test_guards.py.
 set -euo pipefail
 
@@ -75,6 +77,17 @@ input=$(cat)
 command=$(jq -r '.tool_input.command // empty' <<<"$input")
 cwd=$(jq -r '.cwd // empty' <<<"$input")
 [ -n "$cwd" ] || cwd="${CLAUDE_PROJECT_DIR:-$PWD}"
+
+# A path held in a variable the command assigns at its start
+# (`t=/abs/path` then `git -C "$t" ...`) is substituted in, so the checks
+# below see the repo the shell will use. shell_vars.py's header says which
+# assignments count; anything else is left as written and asks as before.
+# Without python3, or on any error, the command stays unchanged.
+if [[ $command == *'$'* && $command =~ (^|[[:space:]\;\&])[a-z_][a-z0-9_]*= ]]; then
+    if resolved=$(python3 "${BASH_SOURCE[0]%/*}/shell_vars.py" <<<"$command" 2>/dev/null); then
+        command=$resolved
+    fi
+fi
 
 # A short-option cluster or long flag carrying -f/--force (e.g. -f, -uf,
 # -fd, --force), but not the safe long forms that refuse to overwrite work
@@ -416,7 +429,7 @@ while IFS= read -r seg; do
         continue
     fi
     if [ -z "$gdir" ]; then
-        unverified="couldn't tell which repo '$seg' runs in (a variable, substitution or 'cd -' in the path)"
+        unverified="couldn't tell which repo '$seg' runs in (a variable, substitution or 'cd -' in the path; a variable is followed only when the command assigns it a plain path at its start)"
         continue
     fi
     g=("${gitq[@]}" -C "$gdir" --no-optional-locks)
