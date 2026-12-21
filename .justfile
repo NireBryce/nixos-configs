@@ -33,7 +33,7 @@ user    := "elly"
 #     just host=nire-durandal build
 # `just build host=nire-durandal` is not a variant of that; just reads it as a
 # second recipe name and errors.
-host := `h=$(hostname); [ -e "flake/modules/host-config/${h#nire-}-configuration.nix" ] && echo "$h" || echo nire-durandal`
+host := `machine=$(hostname); [ -e "flake/modules/host-config/${machine#nire-}-configuration.nix" ] && echo "$machine" || echo nire-durandal`
 
 _default:
     @just --list
