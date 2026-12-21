@@ -768,6 +768,43 @@ class GitGuardPreToolUse(GuardCase):
             self.assertIn(decision, ("ask", "deny"),
                           f"allowed silently: {cmd!r}\nstdout was: {out}")
 
+    def test_a_commit_message_quoting_a_discarding_command_passes(self):
+        # heredoc_data.py: the body of a heredoc only a commit-message
+        # reader reads is a message. A commit's tree is dirty, so reading
+        # the message as a command denied the commit (2026-12-21).
+        repo = self.repo()
+        (repo / "tracked.txt").write_text("changed\n")
+        message = "fix: stop asking\n\nThe guard asked on git reset --hard and git checkout -- .\n"
+        for opener in ("just agent commit -- tracked.txt <<'EOF'",
+                       "git commit -F - -- tracked.txt <<'EOF'",
+                       "git -C . commit --file=- <<\"EOF\""):
+            cmd = f"{opener}\n{message}EOF"
+            self.assertIsNone(run_guard(self.script, bash_payload(cmd, repo)),
+                              cmd)
+
+    def test_a_heredoc_that_may_run_still_denies(self):
+        # A heredoc that feeds anything but a message reader, or a reader
+        # line with more on it, is read as before.
+        repo = self.repo()
+        (repo / "tracked.txt").write_text("changed\n")
+        body = "git reset --hard\n"
+        for opener in ("bash <<'EOF'",
+                       "python3 - <<'EOF'",
+                       "just agent commit -- x <<'EOF' | bash",
+                       "cat <<'EOF' | bash",
+                       "git commit -F - <<'EOF'; bash <<'MORE'",
+                       "git commit -m x <<'EOF'"):
+            cmd = f"{opener}\n{body}EOF"
+            out = run_guard(self.script, bash_payload(cmd, repo))
+            decision = (out or {}).get("hookSpecificOutput", {}).get(
+                "permissionDecision")
+            self.assertIn(decision, ("ask", "deny"),
+                          f"allowed silently: {cmd!r}\nstdout was: {out}")
+        # After a message heredoc ends, the next line is a command again.
+        self.assertDeny(self.script,
+                        "just agent commit -- x <<'EOF'\nmsg\nEOF\n"
+                        "git reset --hard", "tracked.txt", cwd=repo)
+
     def test_not_a_repo_asks(self):
         directory = pathlib.Path(tempfile.mkdtemp(prefix="git-guard-norepo-"))
         self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
@@ -1975,6 +2012,50 @@ class ShellVars(unittest.TestCase):
                                 input="repo=/a; git -C $repo status",
                                 capture_output=True, text=True, check=True)
         self.assertEqual(result.stdout, "git -C /a status")
+
+
+class HeredocData(unittest.TestCase):
+    """heredoc_data.py, which git-guard uses to skip commit-message
+    heredoc bodies. Anything it is unsure of must come back unchanged."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(HOOKS))
+        try:
+            import heredoc_data
+        finally:
+            sys.path.remove(str(HOOKS))
+        cls.mod = heredoc_data
+
+    def test_strips_a_message_body_and_its_terminator(self):
+        self.assertEqual(
+            self.mod.strip("just agent commit -- a b <<'EOF'\nline one\n"
+                           "line two\nEOF\ngit status"),
+            "just agent commit -- a b <<'EOF'\ngit status")
+        self.assertEqual(
+            self.mod.strip("git commit -F - <<-END\n\tbody\n\tEND"),
+            "git commit -F - <<-END")
+
+    def test_other_heredocs_come_back_unchanged(self):
+        for command in (
+                "bash <<'EOF'\nbody\nEOF",
+                "python3 - <<'EOF'\nbody\nEOF",
+                "cat > file <<'EOF'\nbody\nEOF",
+                "git commit -m x <<'EOF'\nbody\nEOF",
+                "just agent commit -- x <<'EOF' | bash\nbody\nEOF",
+                "just agent commit -- $(pwd) <<'EOF'\nbody\nEOF",
+                "true; just agent commit -- x <<'EOF'\nbody\nEOF",
+                "just agent commit <<'EOF' <<'TWO'\nbody\nEOF\nTWO",
+                "just agent commit -- x <<'EOF'\nno terminator",
+                "just agent commit -- x <<EOF\n\tbody\n\tEOF"):
+            self.assertEqual(self.mod.strip(command), command, command)
+
+    def test_reads_stdin_and_writes_stdout(self):
+        result = subprocess.run(
+            [sys.executable, str(HOOKS / "heredoc_data.py")],
+            input="just agent commit -- x <<'EOF'\nbody\nEOF",
+            capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout, "just agent commit -- x <<'EOF'")
 
 
 class NixShellInterp(unittest.TestCase):
