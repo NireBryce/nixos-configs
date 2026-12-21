@@ -39,6 +39,13 @@ paths:
   repo's `ship` and no `ship-local`.
 - Guard fixtures live in `flake/scripts/tests/test_guards.py` (`just guards-test`);
   a guard's path patterns and its fixtures change together.
+- `git-guard-pretooluse.sh` runs a command through `shell_vars.py` (a module
+  beside the hooks, not a hook) before reading it: a lowercase variable the
+  command assigns a plain path at its start is substituted in, so `t=/abs`
+  then `git -C "$t" ...` is checked against `/abs`. Any shape it is unsure
+  of comes back unchanged and asks as before; its header lists them, and
+  `ShellVars` in `test_guards.py` holds one fixture per shape. Widen it
+  only with a fixture for the new shape.
 
 - ZCode hook support was removed on 2026-12-15 and shelved in
   `_loose-ends/shelved/zcode/`. Hooks are wired in `.agents/settings.json`

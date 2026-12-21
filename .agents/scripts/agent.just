@@ -75,6 +75,7 @@ pr *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/ship.py" pr "$@"
 
 # Per-task worktrees: new <branch> [<base>] [--root D] | prune [--yes] [--root D]
+# Throwaway detached worktrees: scratch <ref> [--root D] [--repo R] | reset <path> | drop <path>
 worktree *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/worktree.py" "$@"
 

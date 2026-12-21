@@ -7,6 +7,9 @@ a linked worktree detached (it can't remove the directory it runs in).
 
   worktree.py new <branch> [<base>] [--root DIR]
   worktree.py prune [--yes] [--root DIR] [--min-age MIN] [--depth N]
+  worktree.py scratch <ref> [--root DIR] [--name NAME] [--repo DIR]
+  worktree.py reset <path>
+  worktree.py drop <path>
 
 ROOT is where agent worktrees live: --root, else $AGENT_SCRATCH, else
 /tmp (the skill's convention: the harness scratchpad when the system
@@ -45,8 +48,31 @@ the upstream, which is arbitrary from wherever this runs and refuses every
 rebase-landed branch; the verdict above is the safety check. A dirty
 worktree is never removed. Exit: 0; 1 on a refusal or a failed removal;
 2 on usage.
+
+`scratch`, `reset` and `drop` manage throwaway worktrees: a detached
+checkout of a commit, for planting defects, running another branch's
+checker or testing a commit on its own, whose edits and commits nobody
+keeps. Doing that with `git worktree add`, `checkout -- .`, `clean -fd`
+and `worktree remove --force` by hand makes the git guard ask on every
+reset; these do the same steps inside the script, and act only on a
+worktree `scratch` made.
+
+`scratch`: `git worktree add --detach ROOT/scratch-<name> <commit of
+ref>` in the repository at --repo (default: the one this runs in), where
+<name> is --name or the ref, less a leading `scratch-`, with every
+character outside [A-Za-z0-9._-] as `-`. It writes the marker `agent-scratch.json` (the
+commit, the ref, the worktree's real path) into the worktree's git admin
+directory, outside its tree, so no checker in the tree reads it. Prints
+only the path. Refuses when the path exists or the ref names no commit.
+
+`reset <path>`: a hard reset to the marked commit and `git clean -fdx` in
+it, so it is again a clean checkout of that commit; commits made there are
+dropped. `drop <path>`: `git worktree remove --force` on it. Both refuse,
+changing nothing, unless <path> is a linked worktree whose marker names
+that same path, and `drop` refuses the worktree it runs in.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -236,6 +262,90 @@ def cmd_prune(args):
     return 1 if failed else 0
 
 
+# ---- scratch, reset, drop ---------------------------------------------
+
+MARKER = "agent-scratch.json"
+
+
+def scratch_name(name):
+    """`scratch-<name>`, with every character but letters, digits, `.`, `_`
+    and `-` replaced, so the result is one directory directly under the
+    root. A name that already starts with `scratch-` is not prefixed twice."""
+    name = name.removeprefix("scratch-")
+    return "scratch-" + re.sub(r"[^A-Za-z0-9._-]", "-", name)
+
+
+def cmd_scratch(args):
+    repo = os.path.realpath(args.repo or git("rev-parse", "--show-toplevel"))
+    root = root_of(args)
+    path = root / scratch_name(args.name or args.ref)
+    found = git("rev-parse", "-q", "--verify", f"{args.ref}^{{commit}}",
+                cwd=repo, check=False)
+    if found.returncode != 0:
+        sys.exit(f"refusing: {args.ref!r} names no commit in {repo}")
+    commit = found.stdout.strip()
+    if path.exists() or path.is_symlink():
+        sys.exit(f"refusing: {path} already exists")
+    root.mkdir(parents=True, exist_ok=True)
+    result = git("worktree", "add", "-q", "--detach", str(path), commit,
+                 cwd=repo, check=False)
+    if result.returncode != 0:
+        sys.exit(f"git worktree add failed:\n{result.stderr.strip()}")
+    admin = Path(git("rev-parse", "--absolute-git-dir", cwd=path))
+    real = os.path.realpath(path)
+    (admin / MARKER).write_text(json.dumps(
+        {"commit": commit, "ref": args.ref, "path": real}) + "\n")
+    print(real)
+    return 0
+
+
+def scratch_marker(path_arg):
+    """(real path, marker, the repository's common git dir) of a scratch
+    worktree, or exit refusing when <path_arg> is not one."""
+    real = os.path.realpath(path_arg)
+    if not os.path.isdir(real):
+        sys.exit(f"refusing: {path_arg} is not a directory")
+    top = git("rev-parse", "--show-toplevel", cwd=real, check=False)
+    if top.returncode != 0 or os.path.realpath(top.stdout.strip()) != real:
+        sys.exit(f"refusing: {path_arg} is not the top of a git worktree")
+    admin = Path(git("rev-parse", "--absolute-git-dir", cwd=real))
+    common = Path(git("rev-parse", "--path-format=absolute",
+                      "--git-common-dir", cwd=real))
+    if admin == common:
+        sys.exit(f"refusing: {path_arg} is a main checkout, not a scratch "
+                 f"worktree")
+    try:
+        marker = json.loads((admin / MARKER).read_text())
+    except (OSError, ValueError):
+        sys.exit(f"refusing: {path_arg} has no {MARKER}; `scratch` did not "
+                 f"make it")
+    if not isinstance(marker, dict) or marker.get("path") != real:
+        sys.exit(f"refusing: the {MARKER} of {path_arg} names another path")
+    return real, marker, common
+
+
+def cmd_reset(args):
+    real, marker, _common = scratch_marker(args.path)
+    git("reset", "-q", "--hard", marker["commit"], cwd=real)
+    git("clean", "-fdxq", cwd=real)
+    print(f"reset {real} to {marker['commit'][:12]}")
+    return 0
+
+
+def cmd_drop(args):
+    real, _marker, common = scratch_marker(args.path)
+    here = git("rev-parse", "--show-toplevel", check=False)
+    if here.returncode == 0 and os.path.realpath(here.stdout.strip()) == real:
+        sys.exit(f"refusing: {args.path} is the worktree this runs in")
+    result = subprocess.run(["git", f"--git-dir={common}", "worktree",
+                             "remove", "--force", real],
+                            capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        sys.exit(f"git worktree remove failed:\n{result.stderr.strip()}")
+    print(f"removed {real}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="worktree.py",
                                  description=__doc__.split("\n")[0])
@@ -251,6 +361,18 @@ def main(argv=None):
     subparser.add_argument("--min-age", type=float, default=60, metavar="MIN")
     subparser.add_argument("--depth", type=int, default=400)
     subparser.set_defaults(fn=cmd_prune)
+    subparser = sub.add_parser("scratch")
+    subparser.add_argument("ref")
+    subparser.add_argument("--root")
+    subparser.add_argument("--name")
+    subparser.add_argument("--repo")
+    subparser.set_defaults(fn=cmd_scratch)
+    subparser = sub.add_parser("reset")
+    subparser.add_argument("path")
+    subparser.set_defaults(fn=cmd_reset)
+    subparser = sub.add_parser("drop")
+    subparser.add_argument("path")
+    subparser.set_defaults(fn=cmd_drop)
     args = ap.parse_args(argv)
     return args.fn(args)
 

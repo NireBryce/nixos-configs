@@ -113,6 +113,23 @@ of a multi-commit PR): use `--detach` instead of `-b`:
 git worktree add -q --detach <scratchpad>/wt-check <sha-or-ref>
 ```
 
+**A throwaway checkout you will edit, reset and remove** (planting defects,
+running another branch's checker on this tree, testing a commit with new
+tests copied in): use `just agent worktree scratch`, not hand-typed git. The
+hand-typed reset (`checkout -- .`, `clean -fd`) and `worktree remove
+--force` make the git guard ask on every use; the script runs the same git
+steps itself, and acts only on a worktree it marked.
+
+```sh
+just agent worktree scratch <ref> --root <scratchpad> [--name N] [--repo R]   # prints the path
+just agent worktree reset <path>    # back to <ref>'s commit: edits, untracked files and commits dropped
+just agent worktree drop <path>     # remove it
+```
+
+`reset` and `drop` refuse a worktree `scratch` did not make, the main
+checkout, and (for `drop`) the worktree they run in. `--repo` makes the
+scratch worktree in another clone (a factcheck checkout, say).
+
 **Hooks caveat** (`just install-hooks`, `.githooks/`): a hook that runs `git`
 from a cwd other than the worktree top (e.g. `cd flake && git add <path>`) must
 use `git -C "$repo_root" add <repo-root-relative-path>`. `cd` plus an absolute
@@ -153,4 +170,4 @@ checkout, or the worktree it runs in.
 `AGENTS.md` "Working in this repo"; skill `ship` step 0 (throwaway worktree,
 narrower use); `wiki/agent-lessons-learned.md` §44 (the `GIT_DIR` hook bug in full).
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-21_

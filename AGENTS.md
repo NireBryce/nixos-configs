@@ -281,7 +281,8 @@ command string verbatim and wrapped:
 - One step per line, not an `&&` chain (`set -e` first if a failure should
   stop the rest).
 - `git -C <path>` and absolute paths, not a `cd <path> &&` prefix (a `cd
-  "$VAR"` also makes git-guard and just-guard ask).
+  "$VAR"` also makes git-guard and just-guard ask). git-guard follows a
+  variable only when the command assigns it a plain path at its start.
 - Unrelated steps as separate calls.
 - A recurring multi-step command is a `just agent` candidate (`show`,
   `where`, `commit` exist): skill `agent-scripts`.

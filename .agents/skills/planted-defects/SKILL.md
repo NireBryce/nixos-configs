@@ -35,7 +35,10 @@ this repo relies on, which a clean run could not show.
 
 - Work in a throwaway detached worktree. The defects are edits nobody may
   ship, so never plant them in the shared checkout or in a branch's worktree:
-  `git worktree add -q --detach <scratchpad>/wt-defects origin/experimental`.
+  `just agent worktree scratch origin/experimental --name defects --root
+  <scratchpad>` prints its path. It is made, reset and removed by the
+  script, so the git guard does not ask at each step (skill
+  `use-a-worktree`).
 - Have both checker versions runnable. For `factcheck`, check out each rev
   (the old pin and the new one) in a clone and run it against the worktree
   with `python3 <clone>/bin/factcheck --root <worktree>`.
@@ -79,8 +82,10 @@ this repo relies on, which a clean run could not show.
    to match, apart from changes the upstream commits announce (a reworded
    finding, a path printed relative). Every other difference is a change in
    behavior to explain in the PR.
-7. **Remove the worktree**: `git worktree remove --force <worktree>`. The
-   staged defects go with it; nothing was committed.
+7. **Remove the worktree**: `just agent worktree drop <worktree>`. The
+   staged defects go with it; nothing was committed. To plant a second set
+   first, `just agent worktree reset <worktree>` returns it to the commit it
+   was made from, staged edits included.
 8. **Say which rung you reached.** All defects reported by both versions,
    with matching output, means the checker still catches each class of
    defect planted, on this repo's config. It says nothing about a class not
@@ -96,8 +101,8 @@ this repo relies on, which a clean run could not show.
 - Both versions miss the same defect: the check never caught it here. Record
   it in the PR as a gap, not as a regression.
 - The unmodified worktree reports findings: the worktree is not a copy of
-  what CI checks (an untracked file, a different base). Recreate it from
-  `origin/experimental` and go back to "Before you start".
+  what CI checks (an untracked file, a different base). Drop it, make it
+  again from `origin/experimental`, and go back to "Before you start".
 - The run hangs or takes far longer than on the real tree: the checker may
   be walking `.git` or a symlinked directory. Compare its runtime on the
   unmodified worktree with the other version's.
