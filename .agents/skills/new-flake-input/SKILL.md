@@ -71,10 +71,14 @@ Make a bump its own small change unless a feature needs it.
    a clone). Note every commit that changes output a consumer here parses:
    a finding's wording, a path's form, an exit status, a flag.
 3. Grep for the consumers of each changed output: hooks, scripts and recipes
-   that read it (`rg -l '<name>' .agents flake/scripts .justfile`). Read how
-   each one matches the output, and confirm the new form still matches.
-   Example: `edit-check-posttooluse.sh` greps `factcheck siblings` output
-   for a page name, so a change to how findings print paths reaches it.
+   that read it (`rg -l '<name>' .agents .githooks .github flake/scripts
+   tools .justfile`). Read how each one matches the output, and confirm the
+   new form still matches. Example: `edit-check-posttooluse.sh` greps
+   `factcheck siblings` output for a page name, so a change to how findings
+   print paths reaches it. A plugin the repo loads into the input (for
+   `factcheck`, `tools/docchecks/` through `factcheck.toml`'s `[plugins]`)
+   is a consumer of its plugin interface: read the upstream commits for
+   changes to that too.
 4. Rerun the recipe from step 6 and the input's own tests. For `factcheck`,
    that is `just wiki-lint` and `just factcheck-test`.
 5. State in the PR what the new upstream commits change for this repo, with

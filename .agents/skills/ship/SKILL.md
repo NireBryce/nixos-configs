@@ -78,7 +78,7 @@ EOF
 
 The script requires a pathspec (a bare commit or `--amend` takes whatever is staged now). It reads the message on stdin (a quoted heredoc, so backticks and `$(...)` are not executed), refuses `experimental` and `main`, and appends `Co-Authored-By: <agent>` (default `Claude`; name only, no model, no email) unless the message already has one. If you committed the wrong paths, run `git reset --soft HEAD~1`, check `git status --short`, and recommit. `--amend` is not wrapped: use `git commit --amend -F - -- <paths...> <<'EOF'`.
 
-- Give the branch name and the first commit line the same Conventional Commits type, as `<type>/<name>` and `<type>: ...`. The types in use are `feat`, `fix`, `docs`, `refactor`, `perf`, `chore`, and `book` for a change only to `book/`. The prefix goes on the first line only; the body stays what/why/verified narrative, worded by "Commit messages" in `wiki/llm-aided-dev/writing-style-guide.md`.
+- Give the branch name and the first commit line the same Conventional Commits type, as `<type>/<name>` and `<type>: ...`. The types in use are `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `chore`, and `book` for a change only to `book/`. The prefix goes on the first line only; the body stays what/why/verified narrative, worded by "Commit messages" in `wiki/llm-aided-dev/writing-style-guide.md`.
 - Keep each commit green (§15). One coherent commit beats two artificial ones.
 - Describe only what the commit contains, never a note or fix still to come.
 
