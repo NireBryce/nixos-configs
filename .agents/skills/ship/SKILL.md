@@ -137,7 +137,7 @@ just agent ship-land <n> --head <oid> [--feedback <key>]   # the command ship-re
 
 1. re-runs the gate, and refuses if it fails, if the PR head is no longer `<oid>`, or if the PR's feedback is no longer the set `<key>` names
 2. merges with the computed method (never `--delete-branch`, pinned with `--match-head-commit <oid>`) and confirms `MERGED`
-3. pulls `experimental` where this checkout has it, or checks it out first when no checkout has it and this one is on the PR branch. A checkout on any other branch is not switched; the script prints how to update `experimental` instead. From a linked worktree whose shared checkout holds `experimental`, it leaves that checkout alone and detaches this worktree.
+3. pulls `experimental` where this checkout has it, or checks it out first when no checkout has it and this one is on the PR branch. A checkout on any other branch is not switched; the script prints how to update `experimental` instead. From a linked worktree whose shared checkout holds `experimental`, it detaches this worktree and fast-forwards the shared checkout when that checkout has no changes, untracked files included. A dirty or diverged shared checkout is not moved; the script prints the `pull --ff-only` to run later. The `just agent` scripts run from the shared checkout, so a landed change to them is missing until it moves.
 4. deletes the local branch, and `refs/heads/<branch>` on origin if still there (by full ref name, so a tag of the same name is never the target; a failed `ls-remote` is reported, not read as "gone")
 5. runs `just close-fixed <n>` (#177: closing keywords silently not closing)
 

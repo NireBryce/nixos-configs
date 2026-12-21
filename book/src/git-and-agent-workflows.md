@@ -192,8 +192,8 @@ the merge and the branch deletion.
    re-runs the gate, refuses if the PR head is no longer `<oid>` or the
    feedback has changed, merges (rebase for one commit, a merge commit for
    several) pinned to that commit, confirms the PR is `MERGED`, updates `experimental`
-   (from a linked worktree it detaches that worktree and leaves the shared
-   checkout alone), deletes the local and remote branch and
+   (from a linked worktree it detaches that worktree and fast-forwards the
+   shared checkout when it has no changes), deletes the local and remote branch and
    runs `just close-fixed <n>` (closes issues the PR's closing keywords missed). A failed merge deletes nothing.
 
 On a no, the PR stays open and nothing is cleaned up.
