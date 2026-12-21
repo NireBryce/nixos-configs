@@ -27,9 +27,10 @@ It resolves only what is certain from the text alone:
 - Nothing after the prefix can rebind a name it assigned: a later `name=`,
   `for name`, `read`, `unset`, `export`, `local`, `declare`, `typeset` or
   `readonly` naming it, or `${name` followed by an operator, leaves the
-  whole command unresolved.
-- The command has no heredoc, backtick, `eval` or `source` after the
-  prefix. Those run text the substitution would misread, so nothing is
+  whole command unresolved. So does `printf`, `mapfile`, `readarray`,
+  `getopts`, `let`, `wait` or `coproc` naming it.
+- The command has no heredoc, backtick, `((`, `eval`, `source` or `.`
+  (a `.` word on its own) after the prefix. Those run text the substitution would misread, so nothing is
   resolved.
 
 The rest of the command is copied as written, with `$name`, `${name}`,
@@ -52,9 +53,11 @@ SEPARATOR = re.compile(r"[ \t]*(?:;|&&|\n)[ \t\n]*")
 ASSIGNMENT = re.compile(rf"(?P<name>{NAME})=(?P<value>(?:{PLAIN_CHARS}|~|\$\{{?{NAME}\}}?)+)")
 SET_LINE = re.compile(r"set(?:[ \t]+(?:[-+][a-zA-Z]*o[ \t]+[a-z]+|[-+][a-zA-Z]+))+")
 REFERENCE = re.compile(rf"\$(?:\{{(?P<braced>{NAME})\}}|(?P<bare>{NAME}))")
-UNSAFE_REST = re.compile(r"<<|`|(?<![\w-])(?:eval|source)(?![\w-])")
+UNSAFE_REST = re.compile(
+    r"<<|`|\(\(|(?<![\w-])(?:eval|source)(?![\w-])|(?<![^\s;&|(){}])\.(?=[ \t])")
 REBINDING_WORDS = ("for", "read", "unset", "export", "local", "declare",
-                   "typeset", "readonly")
+                   "typeset", "readonly", "printf", "mapfile", "readarray",
+                   "getopts", "let", "wait", "coproc")
 
 
 def expand_value(raw, known):

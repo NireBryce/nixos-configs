@@ -1952,6 +1952,16 @@ class ShellVars(unittest.TestCase):
                 "repo=/a; eval 'repo=/b'; git -C $repo status",
                 "repo=/a; bash <<'EOF'\ngit -C $repo status\nEOF",
                 "repo=/a; echo `pwd`; git -C $repo status",
+                "repo=/a; printf -v repo %s /b; git -C $repo status",
+                "repo=/a; mapfile -t repo < f; git -C $repo status",
+                "repo=/a; readarray repo < f; git -C $repo status",
+                "repo=/a; getopts ab repo; git -C $repo status",
+                "repo=/a; (( repo = 1 )); git -C $repo status",
+                "repo=/a; let 'repo = 1'; git -C $repo status",
+                "repo=/a; wait -p repo; git -C $repo status",
+                "repo=/a; coproc repo { true; }; git -C $repo status",
+                "repo=/a; . ./f.sh; git -C $repo status",
+                "repo=/a; if true; then . ./f.sh; fi; git -C $repo status",
                 "repo=/a || git -C $repo status"):
             self.assertEqual(self.mod.resolve(command), command, command)
 
