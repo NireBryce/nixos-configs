@@ -21,7 +21,8 @@ __pycache__/
 # symlink farm into .claude/skills for the #448 parity check, removed with
 # #458 -- ZCode scans .agents/skills/ itself, so the farm only duplicated
 # every skill in its list. Ignored so a recreated farm can't show as
-# untracked noise; .zcode/config.json stays tracked (the mirror test).
+# untracked noise. ZCode hook support is shelved (_loose-ends/shelved/zcode/),
+# so no file under .zcode/ is tracked.
 /.zcode/skills/
 
 # mdBook output (book/book.toml builds into book/book)

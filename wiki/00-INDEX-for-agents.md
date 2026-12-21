@@ -1,6 +1,6 @@
 # Wiki index, for agents
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-07_
 
 Condensed from [00-INDEX.md](00-INDEX.md). Routing only.
 
@@ -26,6 +26,7 @@ root holds only entry points.
   [module files](config-structure/module-files.md),
   [where modules go](config-structure/where-modules-go.md), the style guides,
   [impermanence and secrets](config-structure/impermanence-and-secrets.md),
+  [plasma-manager](config-structure/plasma-manager.md),
   and [`categories/`](config-structure/categories/00-INDEX.md), one page per category.
 - [`fleet/`](fleet/) — the machines: [hosts](fleet/hosts.md),
   [disk formatting](fleet/disk-formatting.md),
@@ -40,12 +41,16 @@ root holds only entry points.
   [temporary patches](upkeep-and-admin/temporary-patches-and-hacks.md).
 - [`llm-aided-dev/`](llm-aided-dev/) — working with coding agents:
   [cloud sessions](llm-aided-dev/cloud-sessions.md) (plan and runbook),
+  [writing style guide](llm-aided-dev/writing-style-guide.md) (plain-writing rules, read-through, issue bodies),
+  [claude language examples](llm-aided-dev/claude-language-examples.md) (before and after rewrites of agent text),
   [risk and impact ratings](llm-aided-dev/risk-and-impact.md) (the 1-10 scale for PR bodies and issues),
   [skill locations](llm-aided-dev/skill-locations.md) (`.agents/skills`, the `.claude/skills` symlink, and loading a skill),
   [third-party text](llm-aided-dev/untrusted-text.md) (what filters it).
+- [`concepts/`](concepts/) — repo-made terms: [recent](concepts/recent.md), [glossary](concepts/glossary.md).
 - [`meta/`](meta/) — the wiki's own rules and the repo's memory:
-  [style guide](meta/styleguide.md), [traps and skills](meta/traps-and-skills.md),
-  [history](meta/history.md), [open threads](meta/open-threads.md), and `scripts/`.
+  [style guide](meta/style-guide-wiki.md), [traps and skills](meta/traps-and-skills.md),
+  [memory tiers](meta/memory.md), [history](meta/history.md),
+  [open threads](meta/open-threads.md), and `scripts/`.
 - [`homelab/`](homelab/00-INDEX.md) (using services) and
   [`experiments/`](experiments/) (undiagnosed problems) are unchanged.
 
@@ -78,7 +83,8 @@ root holds only entry points.
 | cube lockout reset, Sunshine web UI, stream | [homelab/common-commands.md § Quick facts](homelab/common-commands.md#quick-facts) |
 | cube's Claude Remote Control units | [homelab/claude-rc.md § Quick facts](homelab/claude-rc.md#quick-facts) |
 | run or restore a restic backup, browse the repository | [homelab/backup-runbook.md](homelab/backup-runbook.md), [homelab/rustic.md](homelab/rustic.md) |
-| write or tighten a wiki page | [meta/styleguide-for-agents.md](meta/styleguide-for-agents.md), skills `wiki-sync`, `trim-docs`, `fact-hygiene` |
+| look up a repo-specific term, or record a new one | [concepts/recent.md](concepts/recent.md), [concepts/glossary.md](concepts/glossary.md), skill `wiki-concepts` |
+| write or tighten a wiki page | [meta/style-guide-wiki-for-agents.md](meta/style-guide-wiki-for-agents.md), skills `wiki-sync`, `trim-docs`, `fact-hygiene` |
 | fact-check docs or the book against the code | skills `wiki-fact-check`, `book-fact-check`; `just agent book-lint` |
 | write a module | [config-structure/module-style-guide-for-agents.md](config-structure/module-style-guide-for-agents.md) |
 | pick up an open, undiagnosed problem | [experiments/](experiments/), e.g. [durandal-auto-suspend-hang-for-agents.md](experiments/durandal-auto-suspend-hang-for-agents.md) |
@@ -95,6 +101,7 @@ root holds only entry points.
   (names from filenames, categories from folders).
 - [meta/traps-and-skills.md](meta/traps-and-skills.md) — real past mistakes, and which skill holds each.
 - [meta/skills-index.md](meta/skills-index.md) — every skill: what it does, when it fires (generated).
+- [meta/recently-changed.md](meta/recently-changed.md), [meta/recently-created.md](meta/recently-created.md) — newest 15 edited, newest 5 added (generated).
 - [agent-lessons-learned.md](agent-lessons-learned.md) — every § as one line (rule,
   Home, Enforced), grouped by when it applies: read your task's group. By
   number: `ls wiki/agent-lessons-learned/43-*`. By file or area: `just agent
@@ -130,9 +137,10 @@ sleeps into S3 and will not wake without a PSU power cut. `suspend_stats`
 reports those as `success`; s2idle and the BIOS are ruled out; `amdgpu.runpm=0`
 tried 2026-09-14, failed; nothing under test, cause not found.
 [tenacity-sd-reader-enumeration.md](experiments/tenacity-sd-reader-enumeration.md) —
-reader `05e3:0764` on `usb2` port 1 fails to enumerate (error -62) on ~half of
-6.18.57 boots and delays `pam_u2f` on the lock screen; suspect 6.18.56's 120ms
-SS root hub hold; tabled, recheck on the next kernel bump. Also in `experiments/`: [durandal-suspend-instrumentation-state.md](experiments/durandal-suspend-instrumentation-state.md)
+reader `05e3:0764` stays stuck (error -62) until a power drain, retrying
+30–45 s per resume; the lock-screen touch expired over long suspends. Fixed
+in the tree 2026-12-07 (`early_stop`, touch in `kde-fingerprint`), untested
+on the host; the reader's trigger is unknown. Also in `experiments/`: [durandal-suspend-instrumentation-state.md](experiments/durandal-suspend-instrumentation-state.md)
 (what is running on durandal for the hang, each row with its check command) and
 [a 2026-09-16 probe transcript](experiments/durandal-superio-probe-runbook-2026-09-16.md)
 (historical, do not follow). On resolution the outcome moves to
@@ -145,4 +153,4 @@ Whichever change makes a page stale fixes it in the same change.
 
 ## See also
 
-[00-INDEX.md](00-INDEX.md) · [meta/styleguide-for-agents.md](meta/styleguide-for-agents.md)
+[00-INDEX.md](00-INDEX.md) · [meta/style-guide-wiki-for-agents.md](meta/style-guide-wiki-for-agents.md)

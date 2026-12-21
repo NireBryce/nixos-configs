@@ -6,6 +6,8 @@ when_to_use: Before adding a package module, adding an isDarwin or platform guar
 
 # Adding or platform-gating a package
 
+**Form:** reference
+
 ## Applies to
 
 Packages in `elly-home-manager` (`packages-config/`, `users-config/`) are shared verbatim by every host (`host-config/hosts.nix`), including `nire-lysithea` (aarch64-darwin), so everything in it must survive darwin. Use this skill before adding a package module, adding an `isDarwin`/platform guard, or deciding whether a cask duplicates a nixpkgs package. Two separate questions look identical in config, and only one is answered automatically.
@@ -43,3 +45,5 @@ lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
 This is the one legitimate restatement of `meta.platforms`: for darwin-only packages the filter provably does nothing on the hosts that need protection. Full workflow: skill `new-package`.
 
 This skill was `nirepackages-platform-support` until 2026-09-29 (the `nirePackages/` area is now `packages-config/`).
+
+_Last modified: 2026-12-15_

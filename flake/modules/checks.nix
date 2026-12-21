@@ -10,15 +10,15 @@
 # A function asking for `config`, so dirs-as-categories loads it as a plain
 # flake-parts module rather than a module file
 # (wiki/config-structure/module-files.md).
-{ config, lib, self, ... }:
+{ config, lib, ... }:
 {
     # checks.<system>.module-orphans: fails naming any module inside a
-    # category that no `includes`/`enables` reaches (wiki/config-structure/module-files.md).
-    # "eval" throws while the check is evaluated, so `just check`
-    # (--no-build) fails on it; "build" would fail only when built, which
-    # --no-build never does. The throw comes from the check attribute, not
-    # from flake.moduleGraph, so `modules.py` can still read the graph of a
-    # tree that has an orphan.
+    # category that no `includes`/`enables` reaches
+    # (wiki/config-structure/module-files.md). "eval" throws while the check
+    # is evaluated, so `just check` (--no-build) fails on it; "build" would
+    # fail only when built, which `--no-build` never does. The throw comes
+    # from the check attribute, not from flake.moduleGraph, so `modules.py`
+    # can still read the graph of a tree that has an orphan.
     dirsAsCategories.checkOrphans = "eval";
 
     # checks.<system>.module-class-contents: names a class part that sets a
@@ -26,7 +26,7 @@
     # same --no-build reason as orphans.
     dirsAsCategories.checkClassContents = "eval";
 
-    perSystem = { system, pkgs, inputs', ... }:
+    perSystem = { system, pkgs, ... }:
     let
         # Both host classes, each filtered to the system it evaluates under.
         # nix-darwin sets nixpkgs.hostPlatform the same way NixOS does, so one
@@ -112,17 +112,6 @@
             lib-helpers =
                 if libTestFailures == [ ] then pkgs.runCommand "lib-helpers" { } "touch $out"
                 else throw "lib-helpers: ${builtins.toJSON libTestFailures}";
-
-            # Static check of the agent hook configs (.polymorph/basecamp/): the
-            # generated .zcode/config.json matches what the canonical
-            # .agents/settings.json produces, mappings are valid, hooks live
-            # under .agents/hooks/. It runs no hook and no harness, so a clean
-            # result means consistent, not that a guard works. The repo root
-            # is `sourceInfo`, since this flake sits in flake/ and the
-            # config in .agents/ beside it.
-            polymorph = pkgs.runCommand "polymorph-check"
-                { nativeBuildInputs = [ inputs'.polymorph.packages.default ]; }
-                "polymorph check --repo ${self.sourceInfo.outPath} && touch $out";
         };
     };
 }

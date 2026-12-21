@@ -37,13 +37,26 @@ whatever checked them before (the Imported-by membership checks) still
 does -- only the derived columns moved here.
 
 Generated regions are a mechanical touch: rewriting one does not bump the
-page's `_Last modified:_` (styleguide.md, "Required on every page"), which
+page's `_Last modified:_` (style-guide-wiki.md, "Required on every page"), which
 also keeps a region update from tripping the `siblings` check.
 
 Parsing is reused from nixtree.py (hosts.nix, category shims, host import
 lists, class declarations), never restated here.
 
-    wiki_gen.py [--check] [repo-root]
+    wiki_gen.py [--check] [--recent | --diagram] [repo-root]
+
+`--recent` limits the run to the two recent-pages regions
+(recent_pages.py), for the pre-commit hook: they are the ones a wiki page
+edit makes stale.
+
+The module-layout diagram on architecture.md is not a region. Drawing it
+runs `nix run` against this checkout's flake, which the checks and CI do
+not do, so `just wiki-gen`, `--check` and `just wiki-lint` neither write
+nor compare it. `--diagram` rewrites it, and nothing else; rebuild.sh does
+that on every build, boot and switch, and `just module-diagram` by hand.
+Its delimiters are `<!-- diagram:module-layout ... -->` and
+`<!-- /diagram -->`, a pair no check reads. A rewrite does not bump the
+page's `_Last modified:_`, like a region's.
 
 Pure stdlib; fixture tests in test_wiki_gen.py (`just wiki-gen-test`, part
 of `just preflight` and so of CI).
@@ -57,6 +70,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mdfence  # noqa: E402
 import nixtree  # noqa: E402
+import recent_pages  # noqa: E402
 import wikicore  # noqa: E402
 
 START = re.compile(r'(?m)^<!-- generated:([\w-]+)\b[^\n]*-->[ \t]*$')
@@ -70,7 +84,7 @@ CELL_SPLIT = re.compile(r'(?<!\\)\|')
 
 def _unfenced(text):
     """`text` with every fenced code block blanked to spaces, newlines and
-    length kept -- so a marker shown as an example in a fence (styleguide.md
+    length kept -- so a marker shown as an example in a fence (style-guide-wiki.md
     has one) is not a region, and match offsets still index the original."""
     return mdfence.blank_fences(text)
 
@@ -145,18 +159,6 @@ class Region:
         text = (self.marker() + '\n\n' + render_table(self.headers, out)
                 + '\n\n' + END)
         return text, empty, dropped
-
-
-class Block(Region):
-    """A generated region that is not a table: `body(root)` is the whole
-    text, rewritten as a unit. No hand-written cells, so no dropped rows."""
-
-    def __init__(self, name, page, source, body):
-        super().__init__(name, page, source, [], None, [], None)
-        self.body = body
-
-    def render(self, root, old_body):
-        return self.marker() + '\n\n' + self.body(root) + '\n\n' + END, [], []
 
 
 def host_rows(root):
@@ -266,7 +268,7 @@ def module_layout(root):
     file-only reading of `root` (static_document; `just modules` keeps it in
     step with the evaluated graph), drawn by the flake-module-graph input
     through this checkout's own flake -- not `root`'s, so a fixture tree
-    needs no flake. Never evaluates `root`: wiki-lint runs on fixture trees."""
+    needs no flake. Never evaluates `root`, so a fixture tree works."""
     modules = root / 'flake' / 'modules'
     if not modules.is_dir():
         raise GenError('no flake/modules/ directory')
@@ -284,6 +286,33 @@ def module_layout(root):
         lines = result.stderr.strip().splitlines()
         raise GenError(f'module-graph failed: {lines[-1] if lines else result.returncode}')
     return '```mermaid\n' + result.stdout.rstrip('\n') + '\n```'
+
+
+DIAGRAM_PAGE = 'wiki/config-structure/architecture.md'
+DIAGRAM_START = re.compile(r'^<!-- diagram:module-layout\b.*?-->[ \t]*$', re.M)
+DIAGRAM_END = '<!-- /diagram -->'
+
+
+def write_diagram(root):
+    """Redraws the module-layout diagram on DIAGRAM_PAGE between its
+    delimiters. Returns True when the page changed. Raises GenError when
+    the page or a delimiter is missing, or the diagram cannot be drawn;
+    the page is then left as it was."""
+    page = root / DIAGRAM_PAGE
+    if not page.is_file():
+        raise GenError(f'no {DIAGRAM_PAGE}')
+    text = page.read_text()
+    start = DIAGRAM_START.search(text)
+    if start is None:
+        raise GenError(f'{DIAGRAM_PAGE} has no `<!-- diagram:module-layout ... -->` line')
+    end = text.find(DIAGRAM_END, start.end())
+    if end < 0:
+        raise GenError(f'{DIAGRAM_PAGE}: no `{DIAGRAM_END}` after the diagram start line')
+    fresh = text[:start.end()] + '\n\n' + module_layout(root) + '\n\n' + text[end:]
+    if fresh == text:
+        return False
+    page.write_text(fresh)
+    return True
 
 
 SKILLS_DIR = '.agents/skills'
@@ -317,6 +346,17 @@ def skill_rows(root):
         }
 
 
+def recent_rows(rows_fn):
+    """A recent_pages.py row function with its HistoryError reported as a
+    GenError, so a missing git history is a finding, not a traceback."""
+    def rows(root):
+        try:
+            yield from rows_fn(root)
+        except recent_pages.HistoryError as error:
+            raise GenError(str(error)) from error
+    return rows
+
+
 REGIONS = {region.name: region for region in [
     Region('skills-index', 'wiki/meta/skills-index.md',
            f'the frontmatter of each {SKILLS_DIR}/*/SKILL.md',
@@ -336,18 +376,26 @@ REGIONS = {region.name: region for region in [
     Region('module-counts', 'wiki/config-structure/module-style-guide-for-agents.md',
            'a count of the .nix files under flake/modules/',
            ['What', 'Files'], 'What', [], count_rows),
-    Block('module-layout', 'wiki/config-structure/architecture.md',
-          'the categories under flake/modules/, drawn by the flake-module-graph input',
-          module_layout),
+    Region('recently-changed', recent_pages.CHANGED_PAGE,
+           recent_pages.CHANGED_SOURCE, recent_pages.CHANGED_HEADERS,
+           'Path', [], recent_rows(recent_pages.changed_rows)),
+    Region('recently-created', recent_pages.CREATED_PAGE,
+           recent_pages.CREATED_SOURCE, recent_pages.CREATED_HEADERS,
+           'Path', [], recent_rows(recent_pages.created_rows)),
 ]}
+
+# The regions a wiki page edit can make stale, which the pre-commit hook
+# regenerates with `--only` (the others change with their sources).
+RECENT_REGIONS = ('recently-changed', 'recently-created')
 
 
 # --- driving it -----------------------------------------------------------
 
-def run(root, write):
+def run(root, write, only=None):
     """Walks every wiki page's regions. Returns (findings, notes): findings
     are what --check fails on; notes are what a write run reports (dropped
-    rows' hand text). With `write`, stale regions are rewritten in place."""
+    rows' hand text). With `write`, stale regions are rewritten in place.
+    `only`, a set of region names, limits the run to those regions."""
     findings, notes, seen = [], [], {}
     for page in wikicore.wiki_md(root):
         text = page.read_text()
@@ -366,6 +414,8 @@ def run(root, write):
         for match in regions:
             name = match.group('name')
             seen.setdefault(name, []).append(rel)
+            if only is not None and name in REGIONS and name not in only:
+                continue  # a known region this run wasn't asked for
             region = REGIONS.get(name)
             if region is None:
                 findings.append(
@@ -404,6 +454,8 @@ def run(root, write):
             page.write_text(''.join(new_text) + text[pos:])
             notes.append(f"updated  {rel}")
     for name, region in REGIONS.items():
+        if only is not None and name not in only:
+            continue
         where = seen.get(name, [])
         if region.page not in where:
             findings.append(
@@ -426,10 +478,20 @@ def check(root):
 def main(argv):
     args = argv[1:]
     write = '--check' not in args
-    args = [arg for arg in args if arg != '--check']
+    only = set(RECENT_REGIONS) if '--recent' in args else None
+    diagram = '--diagram' in args
+    args = [arg for arg in args if arg not in ('--check', '--recent', '--diagram')]
     root = (pathlib.Path(args[0]).resolve() if args
             else pathlib.Path(__file__).resolve().parents[3])
-    findings, notes = run(root, write)
+    if diagram:
+        try:
+            changed = write_diagram(root)
+        except GenError as error:
+            print(f'wiki-gen --diagram: {error}', file=sys.stderr)
+            return 1
+        print(f'updated  {DIAGRAM_PAGE}' if changed else 'wiki-gen: module diagram current')
+        return 0
+    findings, notes = run(root, write, only)
     for note in notes:
         print(note)
     for finding in findings:

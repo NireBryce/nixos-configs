@@ -6,6 +6,8 @@ when_to_use: Asked when something was removed, git log on a file's current path 
 
 # Finding a change in git history despite renames
 
+**Form:** procedure
+
 ## Applies to
 
 Use this skill when you need the commit behind a date or claim you are
@@ -16,7 +18,7 @@ Examples: hashes for skill `trim-history`'s keep-list and skill
 it before concluding "no commit ever touched this": an empty result usually
 means the pathspec is wrong, not that the history is empty.
 
-## The issue
+## Why this exists
 
 This repo renames areas wholesale (`modules/system` -> `modules/config-system`
 in `e03027a0`, 2026-09-14; `modules/config-system` -> `modules/general-config`
@@ -31,6 +33,11 @@ misread as "never happened".
 log on the current paths of `forgejo.nix`, `golink.nix` and `bash.nix` found
 nothing (all had moved). The pickaxe over wildcard pathspecs found the sweep
 commit on the first try.
+
+## Before you start
+
+- Read-only work: no worktree needed.
+- Know the line or phrase you expect the change to have added or removed.
 
 ## Steps
 
@@ -59,9 +66,18 @@ commit on the first try.
    `449d158f`/2024-01-29), not a date plus a confidence note. The hash keeps
    the claim checkable after the next rename.
 
+## If something fails
+
+- The search still returns nothing: the needle never existed verbatim. Go back
+  to step 1 and choose a different line.
+- Several hits, and none removes the line: the pickaxe matched a commit that
+  moved it. Go back to step 4 and read each hit.
+
 ## See also
 
 - `fact-hygiene`: where these hashes get recorded.
 - `trim-history`: "keep, always: dates and commit hashes".
 - `triage-flagged-secrets`: the same archaeology in reverse (commit/path
   provenance).
+
+_Last modified: 2026-12-15_

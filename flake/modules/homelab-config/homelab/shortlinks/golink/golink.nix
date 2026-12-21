@@ -192,3 +192,15 @@ in {
         # shortlink and re-registers a fresh tailnet device.
     };
 }
+
+# history
+#
+# 2026-11-21 to 2026-12-16: golink was built with Go 1.26
+# (`pkgs.golink.override` with `buildGoModule` on `go_1_26`), because
+# golink 1.0.0-unstable-2026-07-03 failed on nixpkgs' default Go 1.27 in its
+# vendored go-json-experiment/json ("undefined: json.SkipFunc",
+# "json.DiscardUnknownMembers"). nixpkgs c555305 (2026-12-01) moved golink to
+# 1.0.0-unstable-2026-10-27, whose go.mod requires go >= 1.27.3, so the
+# override failed nire-cube's switch ("go.mod requires go >= 1.27.3 (running
+# go 1.26.11; GOTOOLCHAIN=local)"). Removed; nixpkgs' golink builds on the
+# default Go and is in cache.nixos.org.

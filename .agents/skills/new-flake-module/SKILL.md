@@ -7,17 +7,18 @@ when_to_use: Adding, renaming or moving a .nix file under the flake modules tree
 # Writing a module in this repo
 
 **Needs:** bash-guards
+**Form:** reference
 
 ## Applies to
 
-Use this before adding, renaming or moving a `.nix` file under `flake/modules/`, changing which folders are categories, or debugging a module that does not seem to apply.
+Adding, renaming or moving a `.nix` file under `flake/modules/`, changing which folders are categories, or debugging a module that does not seem to apply. Read it before the change. The sections below are independent traps, not a sequence, so read the ones that match the task.
 
 `wiki/config-structure/module-files.md` explains why modules look the way they do. The dirs-as-categories input's `doc/convention.md` lists every rule and error. Every trap below has happened here.
 
 ## Scaffolder
 
 ```sh
-just add-module <class> <category>/<subdir>/<name> ["one-line description"]
+just add-module <class> <category>/<subdir>/<name>.nix ["one-line description"]
 ```
 
 This writes the file in the module shape (header comment, `# summary:`, `wiki/config-structure/module-style-guide.md` formatting), runs `git add` (flakes ignore untracked files), and runs the checks (`flake/scripts/modules.py add`; #293). It refuses a class dirs-as-categories does not know, a target outside every category, `default.nix`/`defaults.nix`, and a name already taken by a module or a category. It cannot decide what the module says.
@@ -80,6 +81,12 @@ Raw `nixos-generate-config` output dropped into `modules/` is not a module file.
 
 ## Wiki sync
 
-When you add, remove or rename a module in a category with an article under `wiki/config-structure/categories/`, or change which folders are categories, update that article and run `just wiki-gen` in the same change. `just wiki-gen` regenerates `wiki/config-structure/categories/00-INDEX.md`'s tables, the module counts and `wiki/config-structure/architecture.md`'s diagram. `just check` fails on an orphan (a module nothing reaches; `checkOrphans = "eval"`, so `--no-build` fails too). `just modules` checks untracked files and that wiki-lint's file-only reading still matches the evaluated graph.
+When you add, remove or rename a module in a category with an article under `wiki/config-structure/categories/`, or change which folders are categories, update that article and run `just wiki-gen` in the same change. `just wiki-gen` regenerates `wiki/config-structure/categories/00-INDEX.md`'s tables and the module counts.
+
+When you add, remove, rename or move a module file, or change which folders are categories, also run `just module-diagram` and commit what it changes in `wiki/config-structure/architecture.md`. That diagram shows each category's module count, and since 2026-12-11 no check redraws it or fails when it is out of date. `rebuild.sh` redraws it on the next build, boot or switch and leaves the change uncommitted in whichever checkout ran the rebuild (2026-12-16: a move of `herdr.nix` left it in the shared checkout).
+
+`just check` fails on an orphan (a module nothing reaches; `checkOrphans = "eval"`, so `--no-build` fails too). `just modules` checks untracked files and that wiki-lint's file-only reading still matches the evaluated graph.
 
 Further reading: `wiki/config-structure/module-files.md`, `wiki/config-structure/module-style-guide.md` (aligned `=` columns are deliberate; `nix fmt` is deliberately not wired up).
+
+_Last modified: 2026-12-16_

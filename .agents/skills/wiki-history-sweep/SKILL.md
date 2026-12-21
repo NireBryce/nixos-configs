@@ -6,6 +6,8 @@ when_to_use: A wiki page carries narrative about fully resolved problems, or run
 
 # Sweeping resolved narrative into a `-history.md` companion
 
+**Form:** procedure
+
 ## Applies to
 
 Use when a `wiki/` page holds narrative about things that are now **fully resolved** (a fixed first-switch failure, a superseded plan, a retired design, a done checklist item), where the outcome matters but the blow-by-blow no longer informs current use. Use it for a deliberate sweep (`just wiki-history-candidates`) or when you are editing such a page and the section is in the way.
@@ -21,11 +23,11 @@ Other skills cover neighboring asks:
 
 ## Why this exists
 
-The pattern was created in one pass (`68b99813`, 2026-09-02, six category pages) and reused once since (`5cdd8b2b`, 2026-09-06, `homelab/backup-runbook.md` rewritten as a command reference). Nothing routes to it: no check asks for it, and `wiki/meta/styleguide.md`'s "Directory hierarchy" documents it with no procedure. Issue #288.
+The pattern was created in one pass (`68b99813`, 2026-09-02, six category pages) and reused once since (`5cdd8b2b`, 2026-09-06, `homelab/backup-runbook.md` rewritten as a command reference). Nothing routes to it: no check asks for it, and `wiki/meta/style-guide-wiki.md`'s "Directory hierarchy" documents it with no procedure. Issue #288.
 
 ## The test (conservative)
 
-From `styleguide.md`:
+From `style-guide-wiki.md`:
 
 > Does understanding the **current** setting/behavior require this
 > paragraph, or only understanding how it came to be that way?
@@ -39,6 +41,10 @@ False positives (confirmed 2026-09-11; the script still scores them; do not move
 - `categories/system.md` "Containers vs. virtualization — no longer filed here": the trap is live, and it is where someone remembering the old location looks.
 
 **A section's justification can expire.** Check for this during a sweep. `reverse-proxy.md`'s `handle`-vs-`handle_path` section was kept on 2026-09-02 because it explained a live setting. Path-prefix routes were retired on 2026-09-07 (each app got its own vhost), so no shared prefix remains and the same words are no longer load-bearing. The script cannot see this because it scores words; only reading the current config does.
+
+## Before you start
+
+- Do all the work in a worktree (`use-a-worktree`).
 
 ## Steps
 
@@ -56,12 +62,14 @@ False positives (confirmed 2026-09-11; the script still scores them; do not move
 6. **Give both pages today's `_Last modified:_` date.** Update the `-for-agents` sibling in the same change or `siblings` fails (`wiki-sync` step 5). A sweep usually changes the sibling, since it carries the conclusion that the summary-plus-link replaces.
 7. **Run `just wiki-lint`**, then re-run `just wiki-history-candidates` on the swept page to confirm the section stopped scoring.
 
-## Traps
+## If something fails
 
-- **After removing a heading, run `factcheck fix-contents <page>`.** Do not hand-edit the Contents block.
-- **Never run `gen-contents` across all pages.** `-for-agents.md` siblings, `agent-lessons-learned.md` and its articles are exempt from Contents blocks, and the insert path adds one anyway (this hit about 20 pages on 2026-09-11). Pass only pages you changed.
-- **A `-history.md` needs no `-for-agents` sibling but does keep `## Contents`.** factcheck.toml's `[siblings] exempt` covers `-history.md`; styleguide's Contents exception covers only `agent-lessons-learned*` and `-for-agents.md`. An earlier version of this skill had it backwards and `reverse-proxy-history.md` lost its block (2026-09-12). `check_contents` now reports **MISSING CONTENTS** for a non-exempt page with headings but no block.
+- The Contents block no longer matches after a heading was removed: run `factcheck fix-contents <page>`. Do not hand-edit it.
+- Contents blocks appeared on pages that should not have them: `gen-contents` was run across all pages. `-for-agents.md` siblings, `agent-lessons-learned.md` and its articles are exempt from Contents blocks, and the insert path adds one anyway (this hit about 20 pages on 2026-09-11). Revert those pages and pass only pages you changed.
+- A `-history.md` lost its Contents block: a `-history.md` needs no `-for-agents` sibling but does keep `## Contents`. factcheck.toml's `[siblings] exempt` covers `-history.md`; style-guide-wiki's Contents exception covers only `agent-lessons-learned*` and `-for-agents.md`. An earlier version of this skill had it backwards and `reverse-proxy-history.md` lost its block (2026-09-12). `check_contents` reports **MISSING CONTENTS** for a non-exempt page with headings but no block; restore it with `factcheck fix-contents <page>`.
 
 ## See also
 
-- `wiki/meta/styleguide.md` "Directory hierarchy"; `wiki/meta/scripts/history_candidates.py`; commit `68b99813` (best worked example); `wiki-sync`.
+- `wiki/meta/style-guide-wiki.md` "Directory hierarchy"; `wiki/meta/scripts/history_candidates.py`; commit `68b99813` (best worked example); `wiki-sync`.
+
+_Last modified: 2026-12-20_

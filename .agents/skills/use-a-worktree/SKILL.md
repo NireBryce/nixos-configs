@@ -7,6 +7,7 @@ when_to_use: Before any task that will branch, commit, merge or check out, at th
 # Working in your own worktree
 
 **Needs:** bash-guards
+**Form:** reference
 
 ## Applies to
 
@@ -24,6 +25,11 @@ Stay on the shared checkout when:
   conversation).
 - You already made a worktree this conversation for the branch you are
   continuing (one per logical task or branch, not per tool call).
+
+`workflow-guard-pretooluse.py` asks before `git commit`, `merge`, `rebase`,
+`cherry-pick`, `revert`, `am` and branch creation in the shared checkout. When
+the user has told you to work there, that ask is the place to approve it;
+otherwise create the worktree instead.
 
 ## Why
 
@@ -82,7 +88,7 @@ worktree. Do not use `EnterWorktree name=...` for shipping work: it creates a
 `ExitWorktree`: call it with `action: "keep"`, then remove the worktree and
 branch as under Clean up. Checked 2026-11-20: after entering, `pwd` and `git
 status -sb` showed the worktree and its `origin/experimental` tracking branch.
-Other harnesses: use `git -C <path>` and absolute paths.
+Other harnesses: use `git -C <path>` and absolute paths. A Claude Code session entered in one worktree is refused when it runs git against another checkout (observed 2026-12-15, with `git -C <shared checkout>` and with a `cd` there): create the next worktree with `just agent worktree new` from inside the current one, and remove a finished one after `ExitWorktree` with `action: "keep"`, from the shared checkout.
 
 **Already edited in the shared checkout?** Move the edits instead of committing
 there. Do this only when every dirty path is yours: run `git status --short`
@@ -107,6 +113,23 @@ of a multi-commit PR): use `--detach` instead of `-b`:
 git worktree add -q --detach <scratchpad>/wt-check <sha-or-ref>
 ```
 
+**A throwaway checkout you will edit, reset and remove** (planting defects,
+running another branch's checker on this tree, testing a commit with new
+tests copied in): use `just agent worktree scratch`, not hand-typed git. The
+hand-typed reset (`checkout -- .`, `clean -fd`) and `worktree remove
+--force` make the git guard ask on every use; the script runs the same git
+steps itself, and acts only on a worktree it marked.
+
+```sh
+just agent worktree scratch <ref> --root <scratchpad> [--name N] [--repo R]   # prints the path
+just agent worktree reset <path>    # back to <ref>'s commit: edits, untracked files and commits dropped
+just agent worktree drop <path>     # remove it
+```
+
+`reset` and `drop` refuse a worktree `scratch` did not make, the main
+checkout, and (for `drop`) the worktree they run in. `--repo` makes the
+scratch worktree in another clone (a factcheck checkout, say).
+
 **Hooks caveat** (`just install-hooks`, `.githooks/`): a hook that runs `git`
 from a cwd other than the worktree top (e.g. `cd flake && git add <path>`) must
 use `git -C "$repo_root" add <repo-root-relative-path>`. `cd` plus an absolute
@@ -124,7 +147,8 @@ git worktree remove --force <path>
 `git branch -d` fails ("used by worktree at ...") until the worktree is removed,
 so remove the worktree first, then the branch. `just agent ship-land` does this
 from inside the worktree: it detaches the worktree at `origin/experimental`
-(leaving the shared checkout's `experimental` alone) and deletes the branch;
+(and fast-forwards the shared checkout's `experimental` when it has no
+changes) and deletes the branch;
 you then remove the detached worktree. `-d` also refuses branches whose PR was
 merged by rebase (new SHAs upstream); `just branches` settles that by patch-id,
 and `just branches prune` deletes only provably landed ones.
@@ -135,11 +159,16 @@ unrecognized one without checking (`git -C <path> status`, mtime), because it
 may belong to a live session. `just agent worktree prune --root <dir>` reports
 each linked worktree under `<dir>` (clean or dirty, branch, landed on
 `origin/experimental` by patch-id, on origin or not). With `--yes` it removes
-only clean worktrees that landed, or that were never pushed with nothing ahead
-and untouched for an hour (`--min-age`). It never removes dirty ones, the main
+only clean worktrees that landed, or that were never pushed with nothing ahead.
+A branch with nothing ahead counts as landed only through a merged PR whose
+head commit is exactly the worktree's tip (a reused branch name is not
+enough), and any worktree with nothing ahead is kept until it has been
+untouched for an hour (`--min-age`). It never removes dirty ones, the main
 checkout, or the worktree it runs in.
 
 ## See also
 
 `AGENTS.md` "Working in this repo"; skill `ship` step 0 (throwaway worktree,
 narrower use); `wiki/agent-lessons-learned.md` §44 (the `GIT_DIR` hook bug in full).
+
+_Last modified: 2026-12-21_

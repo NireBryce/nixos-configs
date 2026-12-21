@@ -7,10 +7,13 @@ when_to_use: Periodic sweep for recurring commands, or mid-task when you're asse
 # Agent scripts
 
 **Needs:** bash-guards
+**Form:** reference
 
 ## Applies to
 
-Use this skill in an occasional sweep (the user asks, or a scheduled run), or
+Use this skill in an occasional sweep (the user asks, or a scheduled run), when
+a skill step is a fixed command sequence that recurs (the step should run a
+script and say what it does; skill `new-skill`), or
 mid-task when you are hand-assembling the same pieces again or writing a
 command too long to read in a permission prompt. Do not run it on every ship;
 the patterns change over months. Scripts that humans run are out of scope:
@@ -59,11 +62,16 @@ Each section gets its own verdict:
   while its SEQUENCES row keeps growing, is not being found. Name it where
   agents look (the SessionStart hook lists the helper names).
 
+Read these sections before proposing a helper (§58). A sequence that already
+has a recipe but no JUST count means the docs teach the raw command: fix the
+doc that teaches it and build nothing. A step nobody repeats gets no script.
+
 ## Worked examples (2026-09-29)
 
 - `show`: the BATCH READS habit as one reader over N specs.
-- `preflight-brief`: replaces `just preflight | grep | tail`. It reads its
-  steps from the preflight recipe so it cannot drift.
+- `preflight-brief`: replaces `just preflight | grep | tail`. Since
+  2026-12-11 it is also what `just preflight` runs, so the two cannot
+  drift: both read `flake/scripts/preflight-steps.toml`.
 - `commit`, `ship-ready`, `ship-land` (`ship.py`): skill `ship`'s commit
   conventions (pathspec, stdin message, trailer, no trunk commits), its step-2
   preview and gate, and the post-merge cleanup (31 sessions), including the
@@ -158,3 +166,5 @@ host, and `test_recurring.py`'s `Export` case checks it against the same
 vocabulary. Commands whose quoting shlex cannot follow (escaped or nested
 quotes) are dropped whole, about 4% at 2026-09-29; before that, prose in
 `gh ... --body "..."` leaked as commands.
+
+_Last modified: 2026-12-15_

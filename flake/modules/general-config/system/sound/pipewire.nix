@@ -13,16 +13,9 @@
             alsa.support32Bit = true;
             pulse.enable = true;
         };
-        services.pipewire.wireplumber.configPackages = [
-            (pkgs.writeTextDir "wireplumber/bluetooth.lua.d/51-bluez-config.lua" ''
-                bluez_monitor.properties = {
-                    ["bluez6.enable-sbc-xq"]    = true,
-                    ["bluez6.enable-msbc"]      = true,
-                    ["bluez6.enable-hw-volume"] = true,
-                    ["bluez6.headset-roles"]    = "[ hsp_hs hsp_ag hfp_hf hfp_ag ]"
-                }
-            '')
-        ];
+        # No Bluetooth settings: WirePlumber's defaults pick the roles and
+        # codecs. Setting `bluez5.roles` replaces the whole default list
+        # (see history below).
 
         # from https://github.com/jpas/etc-nixos/blob/365e5301e559af29eafec7f7c391f1c84b6c6477/profiles/hardware/sound.nix#L18
         systemd.user.services.pipewire-pulse = {
@@ -33,3 +26,15 @@
         # audio
     };
 }
+
+# history
+#
+# Until 2026-12-16 this module set Bluetooth properties: first in a
+# WirePlumber 0.4 Lua file with misspelled `bluez6.*` keys, which WirePlumber
+# 0.5 never read (issue #674), then (#677, 2026-12-16) in
+# `services.pipewire.wireplumber.extraConfig."51-bluez-config"` as
+# `bluez5.enable-sbc-xq`, `bluez5.enable-msbc`, `bluez5.enable-hw-volume` and
+# `bluez5.roles = [ hsp_hs hsp_ag hfp_hf hfp_ag ]`. Once the keys applied,
+# the roles list left a WH-1000XM5 on nire-tenacity with only `off` and the
+# `headset-head-unit` profiles and no A2DP sink. Removed the whole block in
+# favor of WirePlumber's defaults.

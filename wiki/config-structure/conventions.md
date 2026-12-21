@@ -34,7 +34,7 @@ Skill `ship` (`.agents/skills/ship/SKILL.md`) — branch → PR → one
 confirmation covering both → merge → delete-branch (two asks until
 2026-09-05). The mechanical steps are `just agent commit`, `just agent
 preflight-each`, `just agent pr <body-file>`, `just agent ship-ready <pr>`
-and `just agent ship-land <pr>`. Only for work
+and `just agent ship-land <pr> --head <oid>`. Only for work
 headed to `experimental`; pushing a topic branch is just a push. "Push" in
 conversation means this flow, not a direct trunk push. Redirected from
 `main` to `experimental` 2026-08-25; on 2026-09-03 `experimental` became

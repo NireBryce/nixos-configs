@@ -403,7 +403,7 @@ Checked before removing it:
   a nested category's top-level files are in its own aggregate and reach
   the parent through that, so `bareModulesOf` has nothing left to do.
 - **Only seven files were affected**, all directly in nested categories:
-  `virtualization-cube.nix`, `terminal-multiplexer/tmux.nix`, and five in
+  `virtualization-cube.nix`, `terminal-multiplexers/tmux/tmux.nix`, and five in
   `shell-apps/text-tools/`. Found by running the old and new collector
   over all 40 category directories and diffing the collected names.
 - **No host imports a parent category together with one nested under it,**

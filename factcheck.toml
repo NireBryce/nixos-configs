@@ -13,20 +13,31 @@ pages = ["wiki/**/*.md"]
 line = '_Last modified: {date}_'
 
 [contents]
-exempt = ['^wiki/agent-lessons-learned(\.md|/)', '-for-agents\.md$']
+# The concept pages hold one `## Entries` section; a Contents block
+# listing only that heading would add nothing.
+exempt = ['^wiki/agent-lessons-learned(\.md|/)', '-for-agents\.md$',
+          '^wiki/concepts/']
 
 [siblings]
 suffix = "-for-agents"
 required-words = 1000
 budget = 0.5
 fold-heading = "Quick facts"
-exempt = ['^wiki/agent-lessons-learned(\.md|/)', '-history\.md$']
+# The glossary is a lookup list that grows without bound (its recent.md
+# feeder is capped instead; tools/docchecks/concepts.py).
+exempt = ['^wiki/agent-lessons-learned(\.md|/)', '-history\.md$',
+          '^wiki/concepts/glossary\.md$']
 
 [recipes]
 justfile = ".justfile"
 
 [skills]
 dirs = [".agents/skills"]
+
+# Every SKILL.md ends with the date line (skill new-skill, "The last-modified
+# line"); a date older than the skill's last commit is a REVIEW.
+[skill-files]
+last-modified = true
 
 [docrefs]
 moved-dirs = { ".claude/hooks" = ".agents/hooks" }
@@ -49,6 +60,9 @@ files = "*-configuration.nix"
 skip-prefixes = ["nire-", "ts-"]
 
 [plugins]
+# The page-convention checks became bundled plugins in factcheck on
+# 2026-12-12 and run only when listed here.
+bundled = ["contents", "dates", "siblings"]
 load = ["tools/docchecks/tree.py",
         "tools/docchecks/roster.py",
         "tools/docchecks/imports_table.py",
@@ -57,4 +71,18 @@ load = ["tools/docchecks/tree.py",
         "tools/docchecks/lessons.py",
         "tools/docchecks/nixos_regions.py",
         "tools/docchecks/skills_index.py",
+        "tools/docchecks/skill_form.py",
+        "tools/docchecks/skill_lessons.py",
+        "tools/docchecks/skill_refs.py",
+        "tools/docchecks/skill_raw_gh.py",
+        "tools/docchecks/concepts.py",
+        "tools/docchecks/recent_regions.py",
         "tools/docchecks/host_files.py"]
+
+# AGENTS.md "Write plainly" is copied into the writing style guide; the
+# mirrors check fails when the copy differs. Edit AGENTS.md, then run
+# `factcheck fix-mirrors write-plainly`.
+[[mirrors]]
+id = "write-plainly"
+source = { file = "AGENTS.md", block = "write-plainly" }
+target = { file = "wiki/llm-aided-dev/writing-style-guide.md", block = "write-plainly" }

@@ -10,12 +10,6 @@
 # pre-approval, so the dev-shells justfiles and the like still run after a
 # prompt.
 #
-# Under ZCode (detected from the hook payload, below) this guard
-# does nothing: its only job is to keep Claude Code's `Bash(just ...)` allow
-# rules meaning this repo's recipes, and ZCode reads no allow rules. A deny
-# there would block ordinary piped or redirected recipes this guard can't
-# parse, with nothing to protect.
-#
 # Parsing: redirections are dropped first (they can't change which justfile
 # runs, and the `&` in `2>&1` isn't a separator), then the command is split
 # on `&& || ; | &`, `$(`, backticks and parentheses. In each segment, leading
@@ -40,20 +34,10 @@
 # Fixture tests: flake/scripts/tests/test_guards.py.
 set -euo pipefail
 
-if ! command -v jq >/dev/null 2>&1; then
-    cat >/dev/null
-    printf '%s\n' '{"systemMessage":"just-guard: jq not on PATH, so this Bash command was NOT checked for a foreign justfile. Install jq (packages-config/shell-apps/json-yaml-tools/jq.nix) to re-arm the guard."}'
-    exit 0
-fi
+. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
+require_jq just-guard "this Bash command was NOT checked for a foreign justfile."
 
 input=$(cat)
-# Running under ZCode? Read from the payload, not the environment: ZCode
-# builds the hook input as {...its own event, snake_case copies}, so its
-# camelCase fields (hookEventName, transcriptPath) ride along; Claude Code's
-# input is snake_case only. An inherited ZCODE_PROJECT_DIR (Claude Code
-# started from a ZCode terminal) can't flip this.
-zcode=$(jq -r 'if has("hookEventName") or has("transcriptPath") then "1" else empty end' <<<"$input")
-[ -n "$zcode" ] && exit 0
 command=$(jq -r '.tool_input.command // empty' <<<"$input")
 cwd=$(jq -r '.cwd // empty' <<<"$input")
 [ -n "$cwd" ] || cwd="${CLAUDE_PROJECT_DIR:-$PWD}"

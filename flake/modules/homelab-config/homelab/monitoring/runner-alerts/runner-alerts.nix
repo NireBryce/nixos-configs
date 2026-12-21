@@ -4,6 +4,8 @@
 # https://github.com/NireBryce/dirs-as-categories/wiki
 { lib, ... }:
 let
+    # The collector flag and the directory's tmpfiles rule are in
+    # node-exporter.nix; keep this string equal to its `textfileDir`.
     textfileDir = "/var/lib/node-exporter-textfile";
 in {
     nixos = { pkgs, config, ... }: let
@@ -38,7 +40,6 @@ in {
         services.prometheus.exporters.node = {
             enabledCollectors = [ "systemd" ];
             extraFlags = [
-                "--collector.textfile.directory=${textfileDir}"
                 # Only the units the rules below watch; the collector
                 # otherwise exports every unit on the host.
                 "--collector.systemd.unit-include=(forge-runner-cycle|vm-egress-dns|libvirt-vm-forge-runner)[.]service"
@@ -46,10 +47,6 @@ in {
         };
 
         systemd = {
-            # Written by root (the timer below, and actions-runner.nix's
-            # cycle); read by node-exporter, which runs as its own user.
-            tmpfiles.rules = [ "d ${textfileDir} 0755 root root -" ];
-
             services.forge-runner-egress-metrics = {
                 description = "Write forge-runner egress metrics for node-exporter";
                 serviceConfig = { Type = "oneshot"; ExecStart = egressMetrics; };
@@ -65,8 +62,23 @@ in {
         # its Alertmanager datasource (grafana.nix). `absent()` terms keep
         # the old Grafana rules' "no data is an alert" behaviour where they
         # had it.
-        services.prometheus.rules = [
-            (builtins.toJSON {
+        #
+        # Each alert module writes its own rules file through `ruleFiles`.
+        # `services.prometheus.rules` joins every entry into one file, one
+        # JSON document per line, and Prometheus reads only the first
+        # document of a rules file ("Multiple document yaml rules files are
+        # not supported, only the first document is processed"). `promtool
+        # check rules` warns and still passes, so the build does not catch
+        # it. Until 2026-12-16 all three modules used `rules`, and only this
+        # file's groups (`forge-runner`, `cube`) loaded on nire-cube: the
+        # `qnap` and `restic` groups never did. The assertion stops a module
+        # from going back to `rules`.
+        assertions = [ {
+            assertion = config.services.prometheus.rules == [ ];
+            message   = "services.prometheus.rules is set, but Prometheus loads only the first document of that joined file: write the rules to their own file in services.prometheus.ruleFiles (runner-alerts.nix explains).";
+        } ];
+        services.prometheus.ruleFiles = [
+            (pkgs.writeText "runner-alerts.rules" (builtins.toJSON {
                 groups = [
                     {
                         name     = "forge-runner";
@@ -141,7 +153,7 @@ in {
                         ];
                     }
                 ];
-            })
+            }))
         ];
     };
 }

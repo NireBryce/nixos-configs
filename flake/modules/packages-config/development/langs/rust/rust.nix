@@ -7,7 +7,13 @@
         # package summary: rust -- Rust toolchain (rustc, cargo, rustup, clippy, LSP)
         environment.systemPackages = with pkgs; [
             cargo
-            rustc
+            # Without its `doc` output: the standard library's HTML docs, about
+            # 0.7 GiB. `documentation.doc.enable` (on by default) adds `doc` to
+            # environment.extraOutputsToInstall, and buildEnv installs every
+            # extra output the package has, even when one output is picked
+            # with `rustc.out`. Removing the attribute is what keeps it out.
+            # `rustup doc` serves docs for rustup's own toolchains.
+            (builtins.removeAttrs rustc [ "doc" ])
             rustup
             rustfmt
             clippy

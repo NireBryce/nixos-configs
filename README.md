@@ -10,7 +10,8 @@ by coding agents, with human review before it lands.
 [wiki/00-INDEX.md](wiki/00-INDEX.md) is the topic index for the docs spread
 around the repo. Start there to find something specific. The wiki is
 machine-generated, human-vetted descriptions of how each component behaves
-and how it got that way.
+and how it got that way. [wiki/meta/memory.md](wiki/meta/memory.md) explains how
+the repo stores what agents learn, and where agents look and write.
 
 Do not install this as-is
 -------------------------

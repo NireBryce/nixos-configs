@@ -4,7 +4,8 @@
 # Read by .agents/hooks/lessons_map.py for three consumers:
 #   - lesson-reminder-pretooluse.py: before an Edit/Write (path topics) or a
 #     Bash command (command topics), adds `remind` to the model's context --
-#     once per topic per session, model-only (no systemMessage)
+#     once per topic per session and again after compaction,
+#     model-only (no systemMessage)
 #   - `just agent lessons [<path>...]`: every topic a path matches, with the
 #     index lines of its lessons; no argument = this branch's changed files
 #   - `factcheck lessons` (tools/docchecks/lessons.py): validates this file
@@ -96,11 +97,17 @@ remind_on = "create"
 remind    = "New script: no Python buried in bash (a real .py instead); a checker is tested against a case it should catch, in the same commit (§1); name variables for what they hold, never one letter (§54)."
 
 [[topic]]
+id      = "test-git-config"
+paths   = ["**/test_*.py"]
+lessons = [55]
+remind  = "Test that runs `git commit`: give its git calls GIT_CONFIG_GLOBAL=os.devnull with GIT_CONFIG_NOSYSTEM=1 (or -c commit.gpgsign=false) and its own user.name/email; the user's global config signs commits through an agent that prompts (§55)."
+
+[[topic]]
 id      = "agent-config"
-paths   = [".agents/settings.json", ".zcode/config.json", ".agents/hooks/**", ".githooks/**", "flake/scripts/tests/test_guards.py"]
+paths   = [".agents/settings.json", ".agents/hooks/**", ".githooks/**", "flake/scripts/tests/test_guards.py"]
 rules   = "agent-config.md"
 lessons = [44]
-remind  = "Agent config: a hook added or re-matched in .agents/settings.json goes in .zcode/config.json too; a guard's patterns and its test_guards.py fixtures change together; what the model must read goes in additionalContext, not only systemMessage."
+remind  = "Agent config: a guard's patterns and its test_guards.py fixtures change together; what the model must read goes in additionalContext, not only systemMessage."
 
 [[topic]]
 id        = "wiki-pages"
@@ -130,6 +137,12 @@ id      = "lessons-index"
 paths   = ["wiki/agent-lessons-learned.md", "wiki/agent-lessons-learned/**", ".agents/lessons-map.toml"]
 see     = "wiki/agent-lessons-learned.md"
 remind  = "Lessons: a new lesson goes in its Home too, and here in .agents/lessons-map.toml when it applies to a path or a command; an entry whose lesson gained a mechanism names it under Enforced. `factcheck lessons` checks the shape."
+
+[[topic]]
+id      = "wiki-concepts"
+paths   = ["wiki/concepts/**"]
+skill   = "wiki-concepts"
+remind  = "Concept pages: new entries go at the top of recent.md with a git-derived Introduced date; make room with `just wiki-concepts rotate`, not by trimming. The CONCEPTS check parses the date, Where and Anchor lines."
 
 # -- commands ---------------------------------------------------------------
 
@@ -162,8 +175,35 @@ lessons = [50]
 remind  = "ble.sh/carapace/cod completion code: a check with ble.sh's functions stubbed passed three bugs here that a real Tab press found -- run `just completion-live-test` (or terminal-puppeteer) before saying it works."
 
 [[topic]]
+id      = "link-prs"
+paths   = [".agents/skills/ship/**", ".agents/skills/propose-issue/**"]
+skill   = "ship"
+lessons = [56]
+remind  = "Report a PR or issue as a markdown link with its full https URL, [PR 714](https://github.com/<owner>/<repo>/pull/714): `#714`, owner/repo#714 and a guessed vscode:// URI did not open in the user's editor (§56)."
+
+[[topic]]
 id      = "delete-by-name"
 paths   = [".agents/scripts/ship.py", ".agents/scripts/worktree.py", ".agents/skills/ship/**"]
 skill   = "ship"
 lessons = [52]
 remind  = "Landing deletes the PR's head branch by name: read isCrossRepository/headRefName/headRefOid from the PR, refuse protected and base-equal heads before merging, `-d` unless the tip is the verified head (§52)."
+
+[[topic]]
+id      = "new-checker"
+paths   = ["tools/docchecks/**"]
+lessons = [1, 57, 59]
+see     = ".agents/rules/scripts.md"
+remind_on = "create"
+remind  = "A new checker: test it against a case it should catch (§1), run it on the real repo and count what it flags before wiring it into lint (§57), and run it on the page that documents the rule, which it may flag too (§59)."
+
+[[topic]]
+id      = "issue-style"
+command = '\bgh\s+issue\s+(create|edit|comment)\b'
+see     = "wiki/llm-aided-dev/writing-style-guide.md#issue-bodies"
+remind  = "Issue body: defect in the first sentences, evidence as a command with its output, one line of provenance, no scaffold headings or session narration -- \"Issue bodies\" in wiki/llm-aided-dev/writing-style-guide.md."
+
+[[topic]]
+id      = "pr-style"
+command = '\bgh\s+pr\s+(create|edit)\b|\bjust\s+agent\s+pr\b'
+see     = "wiki/llm-aided-dev/writing-style-guide.md#pr-bodies"
+remind  = "PR body: \"Why\" states the problem, not the feature; check every count, file name and claim against the final diff; rewrite the body after a commit that changes the PR -- \"PR bodies\" in wiki/llm-aided-dev/writing-style-guide.md."

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Report prose restated across this repo's agent-facing docs.
 
-The repo's compression rule (trim-docs, styleguide "index over
+The repo's compression rule (trim-docs, style-guide-wiki "index over
 restatement") is one pointer per fact: AGENTS.md carries the always-loaded
 summary, skills the on-invocation detail, wiki/ the deep account, and no
 fact should be stated twice in prose across those layers -- a restatement
@@ -20,7 +20,7 @@ Excluded from matching by design: fenced code blocks (commands legitimately
 repeat) and H1 lines (article titles deliberately repeat their § heading).
 
 Ranked separately, not excluded: a `<page>.md` / `<page>-for-agents.md`
-pair (wiki/meta/styleguide.md, "Two audiences per page"). That overlap is the
+pair (wiki/meta/style-guide-wiki.md, "Two audiences per page"). That overlap is the
 whole point of the split -- the sibling restates its source on purpose,
 densely -- so counting it as a finding would bury every real one; all 19
 pairs outranked the top genuine hit when the split landed. They are held

@@ -33,11 +33,8 @@
 # reason: a crash surfaces as a hook error instead of vanishing.
 set -euo pipefail
 
-if ! command -v jq >/dev/null 2>&1; then
-    cat >/dev/null
-    printf '%s\n' '{"systemMessage":"secrets-guard-pretooluse: jq not on PATH, so this Bash command was NOT checked for sops -d / /run/secrets leaks. Install jq (packages-config/shell-apps/json-yaml-tools/jq.nix) to re-arm the guard."}'
-    exit 0
-fi
+. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
+require_jq secrets-guard-pretooluse "this Bash command was NOT checked for sops -d / /run/secrets leaks."
 
 input=$(cat)
 command=$(jq -r '.tool_input.command // empty' <<<"$input")
@@ -146,7 +143,8 @@ if [ -n "$reason" ]; then
         hookSpecificOutput: {
             hookEventName: "PreToolUse",
             permissionDecision: "deny",
-            permissionDecisionReason: $reason
+            permissionDecisionReason: $reason,
+            additionalContext: $reason
         }
     }'
 fi

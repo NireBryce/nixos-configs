@@ -47,12 +47,6 @@ mod agent '.agents/scripts/agent.just'
 check:
     @{{scripts}}/flake-check.sh {{flake}}
 
-# `check` only evaluates (--no-build), and the polymorph check is a derivation
-# that does its work when built, so it needs its own step: drift between
-# .agents/settings.json and the generated .zcode/config.json fails here.
-polymorph-check:
-    nix build "{{flake}}#checks.$(nix eval --raw --impure --expr builtins.currentSystem).polymorph" --no-link
-
 # Checks the evaluation cannot report: untracked .nix
 # files, option declarations outside a -options.nix file, and drift between the file-only reading wiki-lint uses and the
 # evaluated graph (flake/scripts/modules.py says why each exists; orphans are `just check`).
@@ -75,9 +69,9 @@ ssh-key-check *args:
 orphan-gate-test:
     # Every other test here uses canned graphs or a stub nix, so none could
     # tell "build" (passes under --no-build) from "eval" (fails). This runs
-    # the real flake check on a copy of the tree with an orphan added, and on
-    # an unmodified copy as control. ~30s; skips without nix; runs in
-    # preflight and CI.
+    # the real flake check on a copy of the tree with an orphan added (no
+    # control run: the test's header says why). Skips the nix half without
+    # nix; runs in preflight and CI.
     python3 {{scripts}}/tests/test_orphan_gate.py
 
 # Generates a real unencrypted keypair and a passphrase-protected one in a
@@ -123,6 +117,30 @@ py-style *args='check':
 py-style-test:
     python3 {{scripts}}/tests/test_py_style.py
 
+# Every package in packages-config/ with its one-line description, name first:
+# just package-summaries [words...] [--tsv] [--check]. Words keep matching rows;
+# --tsv tab-separates; --check fails on a summary that breaks the standard
+# (wiki/config-structure/module-style-guide.md "# summary:"). --check is in preflight and CI
+package-summaries *args:
+    python3 {{scripts}}/package_summaries.py {{args}}
+
+# Fixture test for package_summaries.py: each way a summary can break the
+# standard, the output shapes, and the real tree. Pure stdlib; runs in
+# preflight and CI
+package-summaries-test:
+    python3 {{scripts}}/tests/test_package_summaries.py
+
+# Fails when a tracked file has a kaomoji or text face; `message <file>` checks
+# a commit message or PR body instead. Faces go in the chat transcript only
+# (AGENTS.md, Conventions). In preflight and CI, and in .githooks/commit-msg
+no-faces *args:
+    python3 {{scripts}}/no_faces.py {{args}}
+
+# Fixture test for no_faces.py: the faces it must catch and the code it must
+# leave alone. Pure stdlib; runs in preflight and CI
+no-faces-test:
+    python3 {{scripts}}/tests/test_no_faces.py
+
 # Draw the module tree: just module-graph tree|hosts|dot|html [--category X] [--depth N]
 # [--categories-only] [--wrap N]. tree/hosts print Mermaid, dot prints Graphviz
 # (`just module-graph dot --view hosts | nix shell nixpkgs#graphviz -c dot -Tsvg`).
@@ -131,6 +149,11 @@ py-style-test:
 # goes is flake/module-graph.toml.
 module-graph cmd *args:
     cd {{flake}} && nix run .#module-graph -- {{cmd}} --flake 'path:.' --config module-graph.toml {{args}}
+
+# Redraw the committed module-layout diagram on wiki/config-structure/architecture.md.
+# No check draws it; rebuild.sh (just build/boot/switch) does this too, best-effort.
+module-diagram:
+    python3 wiki/meta/scripts/wiki_gen.py --diagram
 
 # Scaffold a new module: just add-module <class> <category>/<subdir>/<name> ["one-line description"]
 # Class is nixos/homeManager/darwin; the path is relative to flake/modules/
@@ -197,9 +220,9 @@ branches-test:
 wiki-lint:
     flake/scripts/factcheck.sh check
 
-# Runs factcheck's own fixture tests from the flake input's source tree
-# (FACTCHECK_SRC comes from the dev shell). The repo-side plugins in
-# tools/docchecks/ are covered by wiki-lint itself plus factcheck's parity
+# Runs factcheck's own fixture tests with the `factcheck-test` command the
+# factcheck input installs (one process per test file). The repo-side plugins
+# in tools/docchecks/ are covered by wiki-lint itself plus factcheck's parity
 # work; this is the tool's own suite.
 # factcheck's fixture tests from the flake input; in preflight and CI
 factcheck-test:
@@ -209,16 +232,48 @@ factcheck-test:
 # the module counts) live in `<!-- generated:... -->` regions; this rewrites
 # them from source. `--check` only reports (wiki-lint's `generated` does the
 # same). Details: wiki/meta/scripts/wiki_gen.py's docstring.
-# Regenerate the wiki's derived tables from source; `--check` to only report
 # positional-arguments + "$@": arguments reach the script as-is, never
 # re-parsed by the recipe's shell line.
+# Regenerate the wiki's derived tables; `--check` only reports, `--recent` does only the recent-pages tables
 [positional-arguments]
 wiki-gen *args:
     python3 wiki/meta/scripts/wiki_gen.py "$@"
 
-# Fixture tests for wiki_gen.py; pure stdlib; runs in preflight and CI
+# Fixture tests for wiki_gen.py and recent_pages.py; pure stdlib; runs in preflight and CI
 wiki-gen-test:
     python3 wiki/meta/scripts/test_wiki_gen.py
+    python3 wiki/meta/scripts/test_recent_pages.py
+
+# The concept pages (wiki/concepts/): `rotate` moves the oldest entries of
+# recent.md into the glossary once it passes the wiki's word cap; `review`
+# and `suggest` are skill wiki-concepts' Haiku passes (`claude -p`, refused
+# unless the login is a subscription, so no API usage is billed); `brief`,
+# `checked` and `swept` prepare inputs and stamp dates. Details:
+# wiki/meta/scripts/concepts.py's docstring; wiki-lint checks the pages.
+# Rotate, review, suggest or stamp the wiki's concept entries
+[positional-arguments]
+wiki-concepts *args:
+    python3 wiki/meta/scripts/concepts.py "$@"
+
+# Fixture tests for concepts.py and its wiki-lint check; pure stdlib; in preflight and CI
+wiki-concepts-test:
+    python3 wiki/meta/scripts/test_concepts.py
+
+# Fixture tests for the skill-form wiki-lint check (the `**Form:**` line in each SKILL.md); pure stdlib; in preflight and CI
+skill-form-test:
+    python3 flake/scripts/tests/test_skill_form.py
+
+# Fixture tests for the skill-lessons wiki-lint check (a skill named as a lesson's Home must cite it as §N); pure stdlib; in preflight and CI
+skill-lessons-test:
+    python3 flake/scripts/tests/test_skill_lessons.py
+
+# Fixture tests for the skill-refs wiki-lint check (a "`skill` step N" citation must resolve to a numbered step); pure stdlib; in preflight and CI
+skill-refs-test:
+    python3 flake/scripts/tests/test_skill_refs.py
+
+# Fixture tests for the skill-raw-gh wiki-lint check (a skill must not run a raw read of other accounts' text); pure stdlib; in preflight and CI
+skill-raw-gh-test:
+    python3 flake/scripts/tests/test_skill_raw_gh.py
 
 # Spots a page turning into hand-maintained toil (a stale-prone claim nearby
 # things keep forcing edits to) before it becomes another categories/
@@ -230,14 +285,14 @@ wiki-churn *args:
 
 # Deliberately not a factcheck check and not in `wiki-lint`: most
 # candidates are a deliberately-kept historical name, an upstream reference,
-# or a styleguide.md example, not an actual bug -- read the script's own
+# or a style-guide-wiki.md example, not an actual bug -- read the script's own
 # docstring before treating any hit as one.
 # Reporting only, never fails -- backtick file/path mentions with no matching tracked file, heuristic
 wiki-stale-refs:
     python3 wiki/meta/scripts/wiki_stale_refs.py
 
 # Sections that read like resolved-incident narrative and may belong in a
-# <name>-history.md companion (styleguide.md, Directory hierarchy).
+# <name>-history.md companion (style-guide-wiki.md, Directory hierarchy).
 # Deliberately not in wiki-lint and never fails: what qualifies is a
 # judgement no regex makes -- mechanism explained through its discovery
 # looks identical and must stay. Expect most hits to be wrong; read the
@@ -280,70 +335,21 @@ trailers-test:
 # runs `just preflight` itself, so this holds that in place instead:
 # check.yml must call preflight and may run no check of its own beyond
 # the CI-only ones, and preflight must keep its floor of anchor checks.
+# Also fails when a `{{...}}` would reach a shell unsubstituted through
+# preflight-brief.py or offline_checks.py, which CI cannot see.
 # CI runs `just preflight`, not a copy of it, or this fails; pure stdlib; in preflight
 preflight-mirror-test:
     python3 {{scripts}}/tests/test_preflight_mirror.py
 
-# wiki-lint and branches-test first: each fails in ~2s, where check spends
-# minutes. This recipe IS the CI check-set: check.yml runs `just preflight`
-# (since 2026-09-29), so a step added here gates PRs with no second edit.
-# `check` forces every host's toplevel and home, darwin included
-# (flake/modules/checks.nix).
+# Every step in flake/scripts/preflight-steps.toml, concurrently, one line per
+# step (.agents/scripts/preflight-brief.py). This recipe IS the CI check-set:
+# check.yml runs `just preflight`, so a step added to the steps file gates PRs
+# with no second edit. `check` forces every host's toplevel and home, darwin
+# included (flake/modules/checks.nix). Limits for a small machine:
+# PREFLIGHT_JOBS, PREFLIGHT_NIX_JOBS (the script's header lists them).
 # wiki-lint + tests + check + modules + lint in one shot -- the ship skill's step 0
 preflight:
-    # Warn-only, never fails (CI has no hooksPath); why it exists and why
-    # it is a script: flake/scripts/hooks-path-note.sh's own header.
-    # Literal path, not {{scripts}}: preflight-brief.py runs these steps
-    # verbatim from `just --show`, which does not apply substitutions.
-    @flake/scripts/hooks-path-note.sh
-    @just wiki-lint
-    @just wiki-gen-test
-    @just factcheck-test
-    @python3 wiki/meta/scripts/test_mdfence.py
-    @just branches-test
-    @just short-names-test
-    @just short-names
-    @python3 flake/scripts/tests/test_py_style.py
-    @python3 flake/scripts/py_style.py check
-    @just keybindings-test
-    @just cod-desc-test
-    @just trailers-test
-    @just modules-test
-    @just orphan-gate-test
-    @just ssh-key-check-test
-    @python3 .agents/scripts/test_recurring.py
-    @python3 .agents/scripts/test_ship.py
-    @python3 .agents/scripts/test_worktree.py
-    @python3 .agents/scripts/test_where.py
-    @python3 .agents/scripts/test_debug_suspend_hangs.py
-    @python3 flake/scripts/tests/test_debug_suspend_short_sleep.py
-    @python3 .agents/scripts/test_untrusted.py
-    @python3 .agents/scripts/test_journal.py
-    @python3 flake/scripts/tests/test_threads.py
-    @python3 .agents/scripts/test_guard_check.py
-    @python3 .agents/scripts/test_docs.py
-    @python3 .agents/scripts/test_move_refs.py
-    @python3 .agents/scripts/test_rename_names.py
-    @python3 .agents/scripts/test_book_lint.py
-    @python3 .agents/scripts/test_book_pages_links.py
-    @python3 .agents/scripts/book_lint.py check
-    @python3 flake/scripts/tests/test_glibc_guard.py
-    @python3 flake/scripts/tests/test_pm_test_core.py
-    @python3 flake/scripts/tests/test_parallel_unittest.py
-    @python3 flake/scripts/tests/test_extracted_scripts.py
-    @python3 flake/scripts/tests/test_comment_wrap.py
-    @python3 flake/scripts/tests/test_host_files_check.py
-    @python3 flake/scripts/tests/test_init_ssh_handle.py
-    @python3 flake/scripts/tests/test_retire_old_ssh_sign.py
-    @python3 flake/scripts/tests/test_rebuild_ssh_sign_note.py
-    @python3 flake/scripts/tests/test_tailscale_acl_token.py
-    @just guards-test
-    @just preflight-mirror-test
-    @python3 flake/scripts/tests/test_offline_checks.py
-    @just check
-    @just polymorph-check
-    @just modules
-    @just lint
+    @python3 .agents/scripts/preflight-brief.py
 
 # The steps of preflight that need neither nix nor `just`, for a machine where
 # they cannot run (a cloud container); .githooks/pre-push runs this there

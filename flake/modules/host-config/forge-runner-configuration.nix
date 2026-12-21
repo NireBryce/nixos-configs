@@ -139,6 +139,19 @@
             # tx_packets=0, console dark).
             kernelParams = [ "console=ttyS0,115200n8" ];
 
+            # The ACPI power button goes to tiny_power_button, the kernel's
+            # driver for VMs: a press (`virsh shutdown forge-runner` on cube)
+            # signals PID 1 directly and systemd powers off, with no logind
+            # in the path. Both it and `button` match the same IDs and the
+            # first to bind wins, so `button` is blacklisted to make tiny
+            # the only candidate; the guest has no lid or sleep button for
+            # `button` to serve. The fleet hosts do the reverse:
+            # general-config/boot/power-button/no-tiny-power-button.nix.
+            # cube's runner cycle stops the guest with `virsh destroy`, which
+            # never touches the button.
+            kernelModules            = [ "tiny_power_button" ];
+            blacklistedKernelModules = [ "button" ];
+
             # Kernel surface job code doesn't need: unprivileged BPF,
             # ptrace outside CAP_SYS_PTRACE (so one job can't read another
             # process's memory, the runner daemon's included), and kernel

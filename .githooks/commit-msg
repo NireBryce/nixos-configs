@@ -4,17 +4,24 @@
 # because the thing going wrong here isn't a choice an author could have
 # caught by re-reading the message -- AGENTS.md's trailer section explains
 # it: the model name is copied from whatever the system prompt says, and
-# "an agent cannot verify which model is executing it." The log already
-# holds 82 wrong "Sonnet 5" trailers and 54 wrong "Opus 5" ones from
-# exactly this, written by an agent with no way to know it was wrong. A
-# hook that silently fixes the line prevents #83 without asking anyone to
-# remember a rule that isn't independently checkable at write time.
+# "an agent cannot verify which model is executing it." The log holds many
+# wrong "Sonnet 5" and "Opus 5" trailers from exactly this (count them with
+# `git log --grep 'Co-Authored-By: Claude Sonnet'`), written by an agent
+# with no way to know it was wrong. A hook that silently fixes the line
+# prevents #83 without asking anyone to remember a rule that isn't
+# independently checkable at write time.
 #
 # This only touches trailers naming Claude -- the convention's exemplar.
 # Any other agent's trailer (same shape, its own name, no model, no email)
 # passes through untouched; AGENTS.md's rule is that such trailers must be
 # formed correctly at write time, because no hook can guess what agent
 # wrote a given commit.
+#
+# A message with no Co-Authored-By trailer at all gets the canonical one when
+# the commit is made from inside Claude Code, which sets CLAUDECODE in the
+# environment of every command it runs. That is the only case where the
+# author is known to be Claude; a commit typed in a plain terminal, or by
+# another agent that wrote its own trailer, is left alone.
 #
 # Existing commits keep their (wrong) labels per AGENTS.md -- this only
 # touches the message being written right now.
@@ -45,4 +52,29 @@ if grep -qE "$pattern" "$msg_file" && ! grep -qxF "$canonical" "$msg_file"; then
     sed -E "s/${pattern}/${canonical}/" "$msg_file" > "$tmp"
     mv "$tmp" "$msg_file"
     echo "commit-msg: corrected the Co-Authored-By trailer to the canonical form (agent name only -- no model name, no email)" >&2
+fi
+
+if [ -n "${CLAUDECODE:-}" ] && ! grep -qiE '^co-authored-by:' "$msg_file"; then
+    git interpret-trailers --in-place --if-exists doNothing \
+        --trailer "$canonical" "$msg_file"
+    echo "commit-msg: added the missing $canonical trailer (commit made from Claude Code)" >&2
+fi
+
+# Kaomoji and text faces belong in the chat transcript only (AGENTS.md,
+# Conventions). Refused rather than corrected: there is no safe rewrite of a
+# face. Plain python3, no nix, so this runs in a cloud container too.
+#
+# The checker comes from the tree being committed to when it has one, else
+# from the checkout this hook lives in. core.hooksPath is an absolute path
+# shared by every worktree, so a worktree on a branch cut before no_faces.py
+# existed runs this hook without the script; reading it from the worktree
+# alone refused every commit there.
+repo_root="$(git rev-parse --show-toplevel)"
+no_faces="${repo_root}/flake/scripts/no_faces.py"
+if [ ! -f "${no_faces}" ]; then
+    no_faces="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/flake/scripts/no_faces.py"
+fi
+if ! python3 "${no_faces}" message "${msg_file}" >&2; then
+    echo "commit-msg: remove the face(s) above from the commit message" >&2
+    exit 1
 fi

@@ -4,7 +4,7 @@
 # https://github.com/NireBryce/dirs-as-categories/wiki
 {
     homeManager = { pkgs, ... }: {
-        # package summary: kanata - input-level keybinding, platform independent
+        # package summary: kanata -- input-level key remapper, platform independent
         home.packages = with pkgs; [
             kanata
         ];

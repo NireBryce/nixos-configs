@@ -4,7 +4,7 @@
 # https://github.com/NireBryce/dirs-as-categories/wiki
 {
     homeManager = { pkgs, ... }: {
-        # package summary: zoom videoconferencing software
+        # package summary: zoom-us -- Zoom videoconferencing client
         home.packages = with pkgs; [
             zoom-us
         ];

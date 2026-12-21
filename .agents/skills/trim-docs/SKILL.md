@@ -6,13 +6,33 @@ when_to_use: Asked to lint, tighten, trim or make more concise the wiki, a skill
 
 # Trimming docs for conciseness
 
+**Form:** procedure
+
 ## Applies to
 
-Use when asked to "lint", "tighten", "trim", or "make more concise" the wiki, `.agents/skills/*/SKILL.md`, or `AGENTS.md`. Do not use it to fix a stale fact (`wiki-sync`), write a new page (`new-wiki-page`), or edit module code comments (`wiki/config-structure/module-style-guide.md`).
+Use when asked to "lint", "tighten", "trim", or "make more concise" the wiki, `.agents/skills/*/SKILL.md`, `AGENTS.md`, or notes under `_loose-ends/`. Do not use it to fix a stale fact (`wiki-sync`), write a new page (`new-wiki-page`), or edit module code comments (`wiki/config-structure/module-style-guide.md`).
 
-## Baseline first
+## Before you start
 
-Run `just wiki-lint` before editing and note the REVIEW findings. After editing, hard findings must be zero and REVIEW findings must not have grown.
+- Do all the work in a worktree (`use-a-worktree`).
+
+## Steps
+
+1. **Run `just wiki-lint` before editing** and note the REVIEW findings.
+2. **Rank the candidates.** Run `wc -w` on them and work biggest-first, in tiers: full rewrite for the worst offenders, targeted edits where the text is already tight.
+3. **Read the whole file before editing**; much prose is load-bearing as listed below.
+4. **Edit** with the rules below: keep what "What lint pins in place" and "Keep" list, cut per "Cut", fix tone per "Rewrite for a plain tone", and trim a pair per "Trimming a pair". "Calibrate" says how far to go.
+5. **Fix factual drift you notice in passing** in the same change and call it out in the commit message (wiki-sync's rule).
+6. **Run `just wiki-lint` again.** Hard findings must be zero and REVIEW findings must not have grown.
+7. **After a big trim, run `just wiki-restatement`.** It shows where the same prose now lives in two layers, which is the next session's stale-claim risk.
+
+Say which rung you reached: lint passes, nothing built or run.
+
+## If something fails
+
+- A hard finding after the trim names a sibling, a Contents block or an anchor: restore what lint pins (next section) and rerun step 6. After a heading change, run `factcheck fix-contents <page>`.
+- A REVIEW count grew: find the page that gained it with step 1's list and undo that cut.
+- An inbound `page.md#anchor` link broke: a heading was renamed. Restore the heading, or fix every link found by grepping `page.md#`.
 
 ## What lint pins in place
 
@@ -25,6 +45,7 @@ Run `just wiki-lint` before editing and note the REVIEW findings. After editing,
 - **`<page>-for-agents.md` siblings.** A sibling dated earlier than its source is a hard finding, so check the sibling in the same pass. The back-link between the two (`factcheck siblings` requires both directions) is checked; do not trim it.
 - **Anchors are GitHub slugs of headings.** Renaming a heading silently breaks every inbound `page.md#anchor` link. Grep `page.md#` across wiki/ and AGENTS.md first, or do not rename.
 - **agent-lessons-learned § numbers are referenced repo-wide.** Never renumber, merge, or drop a §.
+- **Concept entries** (`wiki/concepts/`). Keep each entry's date line, `Where:` and `Anchor:` lines intact; the `CONCEPTS` check parses them. Make room on `recent.md` with `just wiki-concepts rotate` (skill `wiki-concepts`); trimming an entry loses its definition.
 
 ## Cut
 
@@ -55,7 +76,7 @@ Keep mechanisms, exact option, flag and unit names, commands, dates, host names,
 Trim a page with a `-for-agents.md` sibling from opposite directions:
 
 - **The human page** keeps its prose. Cut narration, repeated incidents and cross-reference spray, not the explanation. It may be long; length is not what a sibling exists to fix.
-- **The sibling** is trimmed toward density: only what a reader needs to act, no story. Its 50% word budget is a **REVIEW** finding, never a failure (`wiki/meta/styleguide.md` "Two audiences per page": a fact beats the number). Do not cut a command or option name to meet it.
+- **The sibling** is trimmed toward density: only what a reader needs to act, no story. Its 50% word budget is a **REVIEW** finding, never a failure (`wiki/meta/style-guide-wiki.md` "Two audiences per page": a fact beats the number). Do not cut a command or option name to meet it.
 
 **Never move a fact from the human page to the sibling to shorten the human page.** That retargets the page at the wrong reader and leaves a hole in the explanation.
 
@@ -64,9 +85,4 @@ Trim a page with a `-for-agents.md` sibling from opposite directions:
 - The metric is facts per sentence, not word count. Do not gut agent-lessons-learned's numbered lessons, or a skill made of real incidents, for marginal savings; trim their narration and intros.
 - Wiki pages stay human-readable prose. Skills may be terser. A `-for-agents.md` sibling is terser still; it is the one place in `wiki/` where prose readability is not the goal.
 
-## Method
-
-1. Run `wc -w` on the candidates and work biggest-first, in tiers: full rewrite for the worst offenders, targeted edits where the text is already tight.
-2. Read the whole file before editing; much prose is load-bearing as listed above.
-3. Fix factual drift you notice in passing in the same change and call it out in the commit message (wiki-sync's rule).
-4. After a big trim, run `just wiki-restatement`. It shows where the same prose now lives in two layers, which is the next session's stale-claim risk.
+_Last modified: 2026-12-20_

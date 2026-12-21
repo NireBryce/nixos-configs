@@ -1,6 +1,6 @@
 # Module style guide, for agents
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-12_
 
 Condensed from [module-style-guide.md](module-style-guide.md). Rules only.
 
@@ -27,9 +27,9 @@ Never hand-edit. By hand it is
 
 | What | Files |
 |---|---|
-| total `.nix` files under `flake/modules/` | 253 |
-| header comment (`# This is a dirs-as-categories module…`) | 237 |
-| `# summary:` / `# package summary:` comment | 191 |
+| total `.nix` files under `flake/modules/` | 255 |
+| header comment (`# This is a dirs-as-categories module…`) | 239 |
+| `# summary:` / `# package summary:` comment | 193 |
 | `with pkgs;` package lists | 118 |
 
 <!-- /generated -->
@@ -83,9 +83,9 @@ Was `moduleName = lib.removeSuffix ".nix" (baseNameOf __curPos.file)` +
   `flakeCheck = false`.
 - **Comment width: a pure `#` comment line wraps at 80 columns plus the
   line's own indent.** `just comment-wrap` reports and exits 1 on any;
-  `--fix` rewrites prose only. Exempt: strings, trailing comments, URLs,
-  aligned `# ... # ...` tables, banners, commented-out code/shell snippets,
-  over-wide tokens. `# summary:` stays one line — tighten it, never wrap it
+  preflight runs it (since 2026-12-07); `--fix` rewrites prose only.
+  Exempt: strings, trailing comments, URLs, aligned `# ... # ...` tables,
+  banners, commented-out code/shell snippets, over-wide tokens. `# summary:` stays one line — tighten it, never wrap it
   (the lead under it refills mechanically). Procedure: skill `comment-wrap`.
 
 ## `# summary:` / `# package summary:`
@@ -94,7 +94,10 @@ One per module, never two. Module with a leading comment (between the header
 and `{`): that comment's first line is `# summary:`. Without one: a one-line
 `# summary:` first in the class body. Several classes: the leading comment.
 `package summary:` in `packages-config/` (what the package *is*), always in
-the body. `just add-module` writes the body form. Every summary stays one
+the body, in the shape `<name> -- <description>`: one-token name, at most two
+sentences, no final period, no URL (it goes on the next comment line).
+`just package-summaries` lists them, `--check` enforces the shape (preflight).
+`just add-module` writes the body form. Every summary stays one
 line and inside the comment width — a too-long one is tightened, not
 wrapped. Replaced `# # description = "..."`, 2026-10-26; 21 modules had
 both forms until then.

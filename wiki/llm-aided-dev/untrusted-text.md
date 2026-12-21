@@ -1,6 +1,6 @@
 # Third-party text in an agent's context
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-15_
 
 Text written by someone else (a GitHub issue title, a journal line, a web
 page, a USB device's name string) can contain instructions aimed at an agent
@@ -35,6 +35,7 @@ Keeping reads of third-party text apart from tools that can act on the result
 | `just threads` | GitHub issue titles | `flake/scripts/threads.sh` pipes `gh issue list` (titles only) through `untrusted.py` |
 | `journalctl` by hand | journal messages from any process | use `just agent journal --unit U` or `--kernel`: no unfiltered reads, four fields, non-root senders marked `uid=N`, fenced |
 | the suspend probe's dumps (`/var/log/suspend-probe/`) | a USB product string; journal messages | the probe clamps USB product and wakeup names to 40 characters of `[A-Za-z0-9 ._-]` and builds `## requester` from systemd-logind's unit only; the scanner reads only the drive section |
+| `just agent gh-text pr\|issue <n>` | a PR's or issue's title, body, comments, reviews and inline comments | `.agents/scripts/gh_text.py` prints text from the repository owner's account as written and fences every other account's through `untrusted.py`; `ship-ready` and `where` apply the same rule to the PR text they print. Skills must name it or `untrusted` where they run `gh pr view --comments`, `gh issue view`, `gh api .../comments` or `gh run view --log-failed` (check `skill-raw-gh`) |
 | `gh issue/pr view`, `gh api`, `curl`, `wget`, `ssh`, `dmesg` | remote pages, API responses and shells | `untrusted-output-posttooluse.sh` adds a reminder to the model's context; pipe the command through `just agent untrusted --source NAME` for the fence |
 | subagent reports | a model's summary of any of the above | treat a report as a claim to check, not as the user's word |
 
@@ -64,9 +65,7 @@ rather than documenting a pipe for agents to remember. The tests
 `.agents/hooks/untrusted-output-posttooluse.sh` is wired in
 `.agents/settings.json` for two matchers. For `Bash` it matches the command
 string after the fact. For `WebFetch`, `WebSearch` and `mcp__claude_ai_*` (mail,
-calendar, drive, docs connectors) every call gets the reminder. ZCode has no
-tool for the second matcher, so `.polymorph/basecamp/decisions/zcode.toml` skips
-it there and only the `Bash` matcher reaches `.zcode/config.json`. It never
+calendar, drive, docs connectors) every call gets the reminder. It never
 blocks. The skip for already-fenced output is decided from the command, never
 from the output (the output is the attacker's text, and a skip keyed on a string
 in it would let that text turn the reminder off): a command that pipes into
@@ -79,12 +78,7 @@ them. Like the other guards it is a string matcher: a command that fetches
 third-party text without one of these words (`git fetch`, `cat` of a downloaded
 file) gets no reminder, and a word in a `grep` pattern gets a spurious one.
 
-**Not verified:** whether a PostToolUse `additionalContext` reaches the model
-under ZCode. The notes in `.agents/rules/agent-config.md` record that PreToolUse
-`systemMessage` is dropped there and say nothing about PostToolUse. Check it live
-before relying on the hook outside Claude Code.
-
 ## See also
 
-- [agent-config rules](../../.agents/rules/agent-config.md): hooks, permissions, ZCode.
+- [agent-config rules](../../.agents/rules/agent-config.md): hooks, permissions.
 - `wiki/experiments/durandal-auto-suspend-hang-for-agents.md`: the dump fields the probe clamps.

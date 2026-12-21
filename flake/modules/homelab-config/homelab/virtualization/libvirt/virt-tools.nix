@@ -17,6 +17,10 @@
         # out for the same reason -- virtualisation.spiceUSBRedirection in
         # libvirt.nix installs it, for the polkit actions that go with the
         # setuid spice-client-glib-usb-acl-helper wrapper.
+        #
+        # `quickemu` was removed 2026-12-16: its package builds its own QEMU
+        # (`qemu.override { smbdSupport = true; }`), a second QEMU of about
+        # 1 GiB beside libvirtd's, and no host had a quickemu VM.
         environment.systemPackages = with pkgs; [
             virt-viewer     # standalone SPICE/VNC console, no virt-manager needed
             virt-top        # top(1) for domains
@@ -27,7 +31,6 @@
             # are off while nixpkgs marks libguestfs broken: with them listed,
             # nire-cube does not evaluate. Restore both, and delete this
             # comment, once the cube toplevel evaluates with them back.
-            quickemu        # throwaway VMs from a one-line spec, outside libvirt
 
             # Windows guest paravirt drivers, as an ISO to attach at install
             # time -- storage and network in a Windows guest are unusably slow

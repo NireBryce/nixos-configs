@@ -1,6 +1,6 @@
 # retire-old-ssh-sign: finishing the signing-wrapper switch
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-16_
 
 Open until the cleanup has run on every clone that has it. Delete this file
 then.
@@ -23,39 +23,39 @@ one-time note to run it. The note appears only while the override or the old
 script exists and the evaluated config carries the new wrapper, so it stops on
 its own once the cleanup is done.
 
-## State as of 2026-11-21
+## State as of 2026-12-16
 
-- Merged: the recipe, its script and tests, the wiki page, and the switch/boot
-  note.
-- Not merged: the wrapper itself (PR #658). Until it lands and a host switches
-  to it, the note stays silent and the cleanup must not run: signing from a
-  non-interactive shell would fall back to plain `ssh-keygen` and fail without
-  `SSH_AUTH_SOCK`.
-- The shared checkout at `/home/elly/nixos` still carries the override, and
-  `~/.config/git/ssh-sign` still exists on `nire-durandal`.
+- Merged: the wrapper (PR #658), the recipe, its script and tests, the wiki
+  page, and the switch/boot note.
+- The wrapper's hint no longer cites a missing AGENTS.md section, and
+  `wiki/config-structure/categories/elly.md` links
+  `wiki/ssh/commit-signing.md`.
+- `nire-tenacity` is clean, checked 2026-12-16 while it ran current
+  `experimental`: the global git config sets `gpg.ssh.program` to the
+  `git-ssh-sign` store path, the checkout at `/home/elly/nixos-configs` has
+  no local override, and `~/.config/git/ssh-sign` does not exist. Neither
+  `/home/elly/nixos` nor `/home/elly/projects/nixos/nixos-configs` exists on
+  tenacity.
+- Not checked since 2026-11-21: `nire-durandal`, where the shared checkout
+  at `/home/elly/nixos` carried the override and `~/.config/git/ssh-sign`
+  existed.
 
 ## To do
 
-1. Merge #658, then `just switch` on `nire-durandal`.
-2. In the shared checkout, run `just retire-old-ssh-sign` (dry run), then
+1. On `nire-durandal`, after a `just switch` to a tree with #658, run
+   `just retire-old-ssh-sign` (dry run) in the shared checkout, then
    `just retire-old-ssh-sign --apply --remove-script`.
-3. Check each other clone and host for the same override. Not yet checked:
-   `nire-tenacity`, and `/home/elly/projects/nixos/nixos-configs` (the repo
-   that `elly-git.nix` lists for git maintenance). On each:
+2. Check durandal's other clones, including
+   `/home/elly/projects/nixos/nixos-configs` (which `elly-git.nix` listed for
+   git maintenance until 2026-12-16) and `~/nixos-configs`, and
+   `nire-lysithea` and `nire-cube`. On each:
 
    ```sh
    git -C <clone> config --local --get gpg.ssh.program
    ls ~/.config/git/ssh-sign
    ```
 
-4. After #658 lands, change the hint the wrapper prints. It ends "Signing
-   policy: AGENTS.md, commit signing", but no AGENTS.md section has that title.
-   Point it at `wiki/ssh/commit-signing.md`.
-5. After #658 is switched, update the commit-signing paragraph in `AGENTS.md`
-   (under "Working in this repo") and the "Commit signing" section of
-   `wiki/config-structure/categories/elly.md`: `git commit` no longer needs an
-   `SSH_AUTH_SOCK` prefix, and `elly.md` should link the new wiki page.
-6. Delete this file.
+3. Delete this file.
 
 ## Related
 

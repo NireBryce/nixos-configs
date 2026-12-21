@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rank wiki/ sections that look like resolved-incident narrative -- the
-kind styleguide.md's "Directory hierarchy" section says belongs in a
+kind style-guide-wiki.md's "Directory hierarchy" section says belongs in a
 `<name>-history.md` companion rather than on the live page.
 
 Why this exists as a script at all: the pattern was created in one pass
@@ -15,7 +15,7 @@ first step.
 **Reporting only. Never fails, never writes.** Same shape and same reasoning
 as `wiki_churn.py` and `wiki_stale_refs.py`, and for a sharper reason than
 either: what actually qualifies is a judgement no regex can make. The
-styleguide's own test is
+style-guide-wiki's own test is
 
     does understanding the CURRENT setting require this paragraph,
     or only understanding how it came to be that way?

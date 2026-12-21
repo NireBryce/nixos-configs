@@ -6,6 +6,8 @@ when_to_use: Noticing a stale comment, dead import, unused variable or similar s
 
 # Boyscouting
 
+**Form:** heuristics
+
 ## Applies to
 
 Use this when you are editing a file for a real task and notice something small and local: a stale comment, dead import, misnamed variable, duplicated three-liner, or missing `.gitignore` entry next to the code you are changing. Do not use it for:
@@ -47,3 +49,5 @@ This repo has one reviewer and runs at homelab scale (`AGENTS.md`: "Homelab, not
 ## See also
 
 `propose-issue` (noticed, not fixed), `wiki-sync` (docs your change staled), `trim-docs` (deliberate conciseness pass).
+
+_Last modified: 2026-12-15_

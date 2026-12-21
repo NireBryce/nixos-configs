@@ -6,6 +6,8 @@ when_to_use: Asked what's due, to review key expiry, or when a change adds or ro
 
 # Tending the maintenance schedule
 
+**Form:** reference
+
 ## Applies to
 
 Use this skill when asked to "check what's due", "review key expiry", or
@@ -102,3 +104,5 @@ The plaintext is intentional; re-read that section before changing it.
 - `secrets-hygiene`: touch secrets without printing plaintext.
 - `wiki-sync`: the general discipline this specializes.
 - `homelab/backup-runbook.md` "Rotating the secrets": the worked rotation procedure this page points to.
+
+_Last modified: 2026-12-15_

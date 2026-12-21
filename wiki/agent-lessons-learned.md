@@ -1,6 +1,6 @@
 # Lessons learned
 
-_Last modified: 2026-11-15_
+_Last modified: 2026-12-15_
 
 > **Written by Claude Code, for Claude Code**, and largely a record of its own
 > mistakes, so the "I" in the articles is a machine with no memory of having
@@ -20,7 +20,8 @@ mechanically, or `none`. The full account of §N is
 - **Look one up by task:** read the group you're in.
 - **Adding one:** take the next number, write the article, add the entry to
   the group where it applies, and put the rule in its Home too; a lesson only
-  this page states reaches nobody. If it applies to particular paths or
+  this page states reaches nobody. When the Home is a skill, the skill cites
+  the lesson as `§N` (`factcheck skill-lessons` fails otherwise). If it applies to particular paths or
   commands, give it a topic in [`.agents/lessons-map.toml`](../.agents/lessons-map.toml)
   too, so the lesson-reminder hook puts it in front of the next agent at that
   moment. `none` under Enforced is an honest answer and a candidate for a
@@ -61,6 +62,9 @@ Home for most of this group: [AGENTS.md "Before calling it done"](../AGENTS.md#b
 - **§22** [Name matching fails silently](agent-lessons-learned/22-name-matching-fails-silently.md) — before believing a zero, show the query can return non-zero (spelling differs, already present, `\w` misses `-`). Home: AGENTS.md "Before calling it done"; skill `home-manager-dotfiles`. Enforced: `just dotfiles` (for dotfile names; reminded by the lesson-reminder hook on Home Manager edits).
 - **§31** [Count the thing you mean](agent-lessons-learned/31-count-the-thing-you-mean.md) — know what a count counts, look for the existing cleaner before writing one, and don't set a limit below the observed worst case. Home: AGENTS.md "Before calling it done"; [coredump-limit.nix](../flake/modules/hardware-config/hardware/storage/coredump-limit.nix). Enforced: none.
 - **§23** [When a check fires on new work, fix its model](agent-lessons-learned/23-fix-the-checks-model.md) — "this check is wrong" and "this check is incomplete" look the same; widen the checker before reaching for the escape flag. Home: AGENTS.md "Before calling it done". Enforced: none (`just modules`' orphan findings cited it until 2026-10-16; orphans are now `nix flake check`'s `module-orphans`).
+- **§57** [Run a new check on the real repo before wiring it in](agent-lessons-learned/57-run-a-new-check-on-the-real-repo.md) — a check that passes its fixtures can still flag most pages or fire on its own documentation; run it on the real tree, count the findings, and let the count decide between a hard failure, a REVIEW finding or a ranked report, or a change to what it counts. Home: `.agents/rules/scripts.md`. Enforced: none (reminded by the lesson-reminder hook on a new checker).
+- **§58** [Look at usage before building a helper](agent-lessons-learned/58-look-at-usage-before-building-a-helper.md) — a helper proposed from intuition had no recorded use, and an existing helper went unused because the docs taught the raw command; read `just agent recurring` first and fix the doc that teaches the command before building a script. Home: skill `agent-scripts`. Enforced: none.
+- **§59** [A rule's documentation can trip its own check](agent-lessons-learned/59-a-rules-documentation-can-trip-its-own-check.md) — a lint that flags a pattern flags the page that explains the pattern; describe the trigger in words or give an example the lint passes, and run the lint on the documentation when adding it. Home: skill `new-skill`. Enforced: none (the lint fails at once, which is how it was found).
 
 ## Investigating on the machine
 
@@ -104,6 +108,9 @@ Home for most of this group: [AGENTS.md "Before you start"](../AGENTS.md#before-
 
 ## Git, commits, and working with the user
 
+- **§60** [A session-start line that says a safety net is off is a finding](agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md) — a hooks path naming a directory that did not exist turned every git hook off, the session-start line said so, and it was read as background; a CI failure followed. Say it in the first reply, and run `just install-hooks` when the directory is missing. Home: AGENTS.md "State". Enforced: none (the hook reports it; nothing acts on it).
+- **§56** [Link a PR or issue as a markdown link with its full URL](agent-lessons-learned/56-link-prs-as-full-urls.md) — in the user's VS Code chat, `#714`, `owner/repo#714` and a guessed `vscode://` URI did not open; `[PR 714](https://github.com/<owner>/<repo>/pull/714)` did. Home: skills `ship` and `propose-issue`. Enforced: none.
+- **§55** [A test that commits ignores the user's git config](agent-lessons-learned/55-test-commits-ignore-user-git-config.md) — a fixture's `git commit` in a temp repo read the user's global config, which signs commits, and waited on the signing agent's approval prompt; set `GIT_CONFIG_GLOBAL=os.devnull` with `GIT_CONFIG_NOSYSTEM=1`, or `-c commit.gpgsign=false`. Home: `.agents/rules/scripts.md`. Enforced: `test_git_config_isolation.py` (in preflight) fails a committing test file without either.
 - **§15** [Commit hygiene](agent-lessons-learned/15-commit-hygiene.md) — check what's staged, don't describe state that doesn't exist yet, order commits so each is green. Home: skill `ship`. Enforced: `just agent commit` refuses a commit without a pathspec.
 - **§52** [A step that deletes by name takes the name from verified facts](agent-lessons-learned/52-derive-deletes-from-verified-facts.md) — landing a PR deleted its head branch by name after checking only the base; a head named `main`/`experimental` or from a fork reached the delete. Read `isCrossRepository`/`headRefName`/`headRefOid` from the PR, refuse protected and base-equal heads before merging, `-d` unless the tip is the verified head. Home: skill `ship`. Enforced: `ship.py` gate and `worktree.py prune` refuse (tests in `test_ship.py`, `test_worktree.py`).
 - **§44** [Git in hooks needs `-C`](agent-lessons-learned/44-git-in-hooks-needs-c.md) — a hook running `git` from a non-toplevel cwd uses `git -C "$repo_root"`, not a cleared `GIT_DIR`. Home: skill `use-a-worktree`. Enforced: none (`.githooks/pre-commit` carries the fix; reminded by the lesson-reminder hook on agent-config edits).

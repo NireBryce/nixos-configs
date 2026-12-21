@@ -1,10 +1,10 @@
 # Module style guide
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-07_
 
 Every module under `flake/modules/` follows these conventions, not just
 packages. See
-[../meta/history.md](../meta/history.md) and [../meta/styleguide.md](../meta/styleguide.md) for why this file
+[../meta/history.md](../meta/history.md) and [../meta/style-guide-wiki.md](../meta/style-guide-wiki.md) for why this file
 is an exception to the wiki's "index over restatement" rule.
 
 File counts live in one table in
@@ -101,6 +101,9 @@ blocks used, and the sweep that fixed those added the checker.
 `just comment-wrap` reports violations and exits nonzero on any;
 `just comment-wrap --fix` rewrites the unambiguous prose (preview with
 `--diff`). Skill `comment-wrap` is the procedure for what it declines.
+`just preflight`, and so CI, runs the check since 2026-12-07. Until then
+only its tests ran there, and four violations landed in the ten days after
+the sweep.
 
 The fixer reflows only prose. Left alone, and exempt from the rule: anything
 inside a `''` or `"` string (`#` there is shell text — see "Rationale goes
@@ -194,16 +197,31 @@ block between the dirs-as-categories header and the opening `{`):
 
 A module with several classes has one summary for the file, in the leading
 comment. In `packages-config/` the prefix is `# package summary:`, always in
-the body, and it says what the package is (not just its name or a URL):
+the body, and it says what the package is (not just its name or a URL). The
+line is read by `just package-summaries`, which prints name and description
+as two columns, so it has a fixed shape:
 
 ```nix
 homeManager = { pkgs, ... }: {
-    # package summary: `rg` is a much faster and more powerful grep alternative
+    # package summary: ripgrep -- `rg`, recursive regex search, a grep alternative
     home.packages = with pkgs; [
         ripgrep
     ];
 };
 ```
+
+- `<name> -- <description>`: one token for the name (the package or program
+  as nixpkgs and the user call it), then ` -- `, then the description.
+- At most two sentences on the one line. The second says why it is here or
+  what is notable (`installation only`), and the last sentence has no final
+  period.
+- Say what the thing is, not how this repo configures it. No URL: put it on
+  the next comment line, which the script never reads, as a joke or a
+  note about the package does too.
+
+`just package-summaries [words]` lists the rows (`--tsv` for tab-separated
+output); `just package-summaries --check` fails on a line that breaks the
+shape or a module with no summary, and runs in preflight and CI.
 
 Never write both a leading and a body summary: the two drift apart, and the
 shorter one usually repeats the longer. 21 modules had both until 2026-10-26.

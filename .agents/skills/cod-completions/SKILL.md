@@ -6,6 +6,8 @@ when_to_use: Candidates for a command show no descriptions in the ble.sh menu, a
 
 # cod completion descriptions
 
+**Form:** reference
+
 ## Applies to
 
 | Trigger | Use this |
@@ -97,3 +99,5 @@ falls back silently by design.
   keybindings, including the regex-coupling rationale for the wiring tests.
 - Skill `home-manager-dotfiles`: why `.blerc` lines go through `blesh.nix` and
   nothing else.
+
+_Last modified: 2026-12-15_

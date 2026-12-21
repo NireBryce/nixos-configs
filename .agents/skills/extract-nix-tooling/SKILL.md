@@ -7,6 +7,7 @@ when_to_use: Writing or changing a module, flake script, or Nix-related skill or
 # Recording general Nix candidates, as you go
 
 **Needs:** bash-guards
+**Form:** reference
 
 ## Applies to
 
@@ -47,3 +48,5 @@ Follow `extract-agent-tooling`, writing to `_loose-ends/extraction-candidates/ni
 - `extract-agent-tooling`: the rule, file shape, and steps.
 - `extract-nix-tooling-all`: the sweep form.
 - `new-flake-module`, `home-manager-dotfiles`: where most of the repo's Nix traps are already written down.
+
+_Last modified: 2026-12-15_

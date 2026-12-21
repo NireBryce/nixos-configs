@@ -9,7 +9,8 @@ regions), changes a source fact on purpose, and asserts what `--check`
 reports and what a write run produces. Pure stdlib; runs via
 `just wiki-gen-test`, part of `just preflight` and so of CI.
 """
-import contextlib, io, pathlib, sys, tempfile, unittest
+import contextlib, datetime, io, os, pathlib, subprocess, sys, tempfile, unittest
+import unittest.mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import wiki_gen  # noqa: E402
@@ -62,11 +63,6 @@ COUNTS_MD = '''# Counts
 <!-- generated:module-counts -->
 <!-- /generated -->
 '''
-LAYOUT_MD = '''# Architecture
-
-<!-- generated:module-layout -->
-<!-- /generated -->
-'''
 SKILLS_MD = '''# Skills index
 
 <!-- generated:skills-index -->
@@ -88,6 +84,11 @@ def quiet(fn, *args, **kw):
 
 
 class Fixture(unittest.TestCase):
+    # The recent-pages regions go stale whenever a test adds a page, which
+    # most of these tests do for their own reasons, so they run every
+    # region but those; class Recent covers them.
+    only = frozenset(wiki_gen.REGIONS) - frozenset(wiki_gen.RECENT_REGIONS)
+
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self._tmp.name)
@@ -113,7 +114,6 @@ class Fixture(unittest.TestCase):
         self.write('wiki/fleet/hosts.md', HOSTS_MD)
         self.write('wiki/config-structure/categories/00-INDEX.md', INDEX_MD)
         self.write('wiki/config-structure/module-style-guide-for-agents.md', COUNTS_MD)
-        self.write('wiki/config-structure/architecture.md', LAYOUT_MD)
         self.write('wiki/meta/skills-index.md', SKILLS_MD)
         for name in ('beta-skill', 'alpha-skill'):
             self.write(f'.agents/skills/{name}/SKILL.md',
@@ -131,10 +131,10 @@ class Fixture(unittest.TestCase):
         return (self.root / rel).read_text()
 
     def gen(self):
-        return quiet(wiki_gen.run, self.root, True)
+        return quiet(wiki_gen.run, self.root, True, self.only)
 
     def check(self):
-        return quiet(wiki_gen.run, self.root, False)[0]
+        return quiet(wiki_gen.run, self.root, False, self.only)[0]
 
     def fill_hand_cells(self):
         path = self.root / 'wiki/config-structure/categories/00-INDEX.md'
@@ -280,34 +280,87 @@ class Markers(Fixture):
         self.assertTrue(all(finding.startswith('EMPTY HAND CELL  wiki/hosts-for-agents.md') for finding in findings))
 
 
-class Layout(Fixture):
-    def test_draws_areas_and_top_categories_only(self):
-        self.gen()
-        text = self.read('wiki/config-structure/architecture.md')
-        self.assertIn('```mermaid\n%%{init:', text)
-        self.assertIn('\nflowchart LR\n', text)
-        self.assertRegex(text, r'subgraph g\d+\["general-config"\]')
-        self.assertRegex(text, r'subgraph g\d+\["homelab-config"\]')   # its own area
-        self.assertIn('general-config', text)
-        self.assertIn('boot/', text)
-        self.assertIn('homelab/', text)
-        self.assertNotIn('backup/', text)      # nested: one level deep only
-        self.assertNotIn('thing', text)        # modules are left out
+PAGE = 'wiki/config-structure/architecture.md'
+DIAGRAM_MD = '''# Architecture
 
-    def test_new_category_makes_the_region_stale(self):
+<!-- diagram:module-layout -- note -->
+
+old drawing
+
+<!-- /diagram -->
+
+after
+'''
+# Prints one node per category in the JSON document on stdin, standing in for
+# `nix run <flake>#module-graph`, and records that it ran.
+STUB_NIX = '''#!/usr/bin/env python3
+import json, os, sys
+with open(os.environ['STUB_LOG'], 'a') as log:
+    log.write('ran\\n')
+if os.environ.get('STUB_FAIL'):
+    sys.stderr.write('boom\\n')
+    sys.exit(1)
+for name in json.load(sys.stdin)['categories']:
+    print('node ' + name)
+'''
+
+
+class Diagram(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.write(PAGE, DIAGRAM_MD)
+        self.bin = self.root / 'stub-bin'
+        self.bin.mkdir()
+        stub = self.bin / 'nix'
+        stub.write_text(STUB_NIX)
+        stub.chmod(0o755)
+        self.log = self.root / 'stub.log'
+        env = {'PATH': f'{self.bin}{os.pathsep}{os.environ["PATH"]}',
+               'STUB_LOG': str(self.log)}
+        patcher = unittest.mock.patch.dict(os.environ, env)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def runs(self):
+        return self.log.read_text().count('ran') if self.log.exists() else 0
+
+    def test_default_run_and_check_never_invoke_nix(self):
         self.gen()
-        self.fill_hand_cells()
-        self.assertEqual(self.check(), [])
-        fresh_dir = 'flake/modules/general-config/fresh/'
-        self.write(fresh_dir + 'defaults.nix', CATEGORY)
-        self.write(fresh_dir + 'f.nix', MOD.replace('CLASS', 'nixos'))
-        findings = [finding for finding in self.check() if 'module-layout' in finding]
-        self.assertEqual(len(findings), 1)
-        self.assertTrue(findings[0].startswith(
-            "STALE GENERATED  wiki/config-structure/architecture.md: region 'module-layout'"))
-        self.gen()
-        self.assertIn('fresh/', self.read('wiki/config-structure/architecture.md'))
-        self.assertEqual(self.check(), [])
+        self.check()
+        self.assertEqual(self.runs(), 0)
+        self.assertIn('old drawing', self.read(PAGE))
+
+    def test_diagram_redraws_between_the_delimiters_only(self):
+        self.assertTrue(wiki_gen.write_diagram(self.root))
+        text = self.read(PAGE)
+        self.assertIn('```mermaid\nnode boot\n', text)
+        self.assertNotIn('old drawing', text)
+        self.assertTrue(text.startswith('# Architecture\n\n<!-- diagram:module-layout -- note -->\n\n```mermaid'))
+        self.assertTrue(text.endswith('<!-- /diagram -->\n\nafter\n'))
+
+    def test_second_draw_changes_nothing(self):
+        wiki_gen.write_diagram(self.root)
+        self.assertFalse(wiki_gen.write_diagram(self.root))
+
+    def test_failed_draw_leaves_the_page(self):
+        with unittest.mock.patch.dict(os.environ, {'STUB_FAIL': '1'}):
+            with self.assertRaises(wiki_gen.GenError):
+                wiki_gen.write_diagram(self.root)
+        self.assertEqual(self.read(PAGE), DIAGRAM_MD)
+
+    def test_missing_delimiter_is_an_error(self):
+        self.write(PAGE, '# Architecture\n')
+        with self.assertRaises(wiki_gen.GenError):
+            wiki_gen.write_diagram(self.root)
+        self.write(PAGE, DIAGRAM_MD.replace('<!-- /diagram -->', ''))
+        with self.assertRaises(wiki_gen.GenError):
+            wiki_gen.write_diagram(self.root)
+
+    def test_cli_flag_returns_status(self):
+        self.assertEqual(quiet(wiki_gen.main, ['wiki_gen.py', '--diagram', str(self.root)]), 0)
+        with unittest.mock.patch.dict(os.environ, {'STUB_FAIL': '1'}):
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(quiet(wiki_gen.main, ['wiki_gen.py', '--diagram', str(self.root)]), 1)
 
 
 class Skills(Fixture):
@@ -339,6 +392,60 @@ class Skills(Fixture):
         self.assertEqual(len(findings), 1)
         self.assertTrue(findings[0].startswith('GEN ERROR  wiki/meta/skills-index.md'))
         self.assertIn('has no description', findings[0])
+
+
+RECENT_MD = '# {title}\n\n_Last modified: 2026-12-01_\n\n<!-- generated:{name} -->\n<!-- /generated -->\n'
+
+
+class Recent(Fixture):
+    """The recent-pages regions through wiki_gen.run: registered, written,
+    and stale after the change each one tracks. recent_pages.py's own
+    tests (test_recent_pages.py) cover ordering, limits and renames."""
+    only = frozenset(wiki_gen.RECENT_REGIONS)
+
+    def setUp(self):
+        super().setUp()
+        self.write('wiki/meta/recently-changed.md',
+                   RECENT_MD.format(title='Changed', name='recently-changed'))
+        self.write('wiki/meta/recently-created.md',
+                   RECENT_MD.format(title='Created', name='recently-created'))
+        subprocess.run(['git', 'init', '-q', str(self.root)], check=True,
+                       env=wiki_gen.recent_pages.git_env())
+
+    def test_written_then_current(self):
+        self.gen()
+        self.assertEqual(self.check(), [])
+        text = self.read('wiki/meta/recently-created.md')
+        self.assertIn(f'| [boot](../config-structure/categories/boot.md) | '
+                      f'`wiki/config-structure/categories/boot.md` | '
+                      f'{datetime.date.today().isoformat()} |', text)
+
+    def commit_all(self):
+        # The user's global config is ignored, so its commit.gpgsign can't
+        # prompt a signing agent from a test.
+        env = {**wiki_gen.recent_pages.git_env(),
+               'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1'}
+        for args in (['add', '-A'],
+                     ['-c', 'user.name=t', '-c', 'user.email=t@t',
+                      'commit', '-q', '--no-verify', '-m', 'x']):
+            subprocess.run(['git', '-C', str(self.root), *args], check=True,
+                           env=env)
+
+    def test_a_bumped_date_and_a_new_page_make_them_stale(self):
+        self.commit_all()
+        self.gen()
+        self.write('wiki/fresh.md', '# Fresh\n\n_Last modified: 2026-12-04_\n')
+        stale = sorted(finding.split("'")[1] for finding in self.check())
+        self.assertEqual(stale, ['recently-changed', 'recently-created'])
+
+    def test_not_a_git_checkout_is_a_gen_error(self):
+        import shutil
+        self.gen()
+        shutil.rmtree(self.root / '.git')
+        findings = self.check()
+        self.assertEqual(len(findings), 1, findings)
+        self.assertTrue(findings[0].startswith(
+            'GEN ERROR  wiki/meta/recently-created.md'), findings)
 
 
 if __name__ == '__main__':

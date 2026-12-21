@@ -6,6 +6,8 @@ when_to_use: Asked to explain code like a talk, make comments clearer for newcom
 
 # Explaining tricky code so a user or contributor can follow it
 
+**Form:** reference
+
 Technique: write the comments like a conference talk to a mixed-skill
 audience. Start from the problem, build up, add diagrams, and explain what the
 code alone does not show. (Named `talk-style-explainer` until 2026-09-28.)
@@ -30,7 +32,7 @@ Not this skill:
 |---|---|
 | ordinary module (package, service toggle) | `wiki/config-structure/module-style-guide.md` — dense one-line comments |
 | bottom-of-file history block | skill `trim-history`; stays compressed, never talk-style |
-| a wiki page | `wiki/meta/styleguide.md` (human half + agent half) |
+| a wiki page | `wiki/meta/style-guide-wiki.md` (human half + agent half) |
 | tightening existing prose | skill `trim-docs` |
 
 This is the opposite trade from the repo's house style (maximum density): a
@@ -142,3 +144,5 @@ the full run, because a `${...}` in a `''` string comment interpolates.
 - `git show 5808bfe2:flake/modules/_lib/category-collector.nix` — worked example.
 - `wiki/config-structure/module-style-guide.md` — the dense default this departs from.
 - Skill `fact-hygiene`; `just ruled-heading`.
+
+_Last modified: 2026-12-20_

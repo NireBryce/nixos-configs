@@ -6,6 +6,8 @@ when_to_use: Asked what a chord does in kitty, zsh, or bash with ble.sh, or to m
 
 # Keybinding cheat sheets
 
+**Form:** reference
+
 ## Applies to
 
 | Trigger | Use this |
@@ -82,3 +84,5 @@ Known traps:
 
 - skill `home-manager-dotfiles`: editing what this sheet reads
 - `wiki/config-structure/categories/shell-config/blesh.md`: why the ble-bind lines are shaped the way they are
+
+_Last modified: 2026-12-15_

@@ -64,6 +64,21 @@ if [ "$class" = nixos ] && [ "$local_os" != Linux ]; then
     exit 1
 fi
 
+# Redraw the committed module-layout diagram (wiki/config-structure/
+# architecture.md) from the tree being built. No check or CI step draws it:
+# drawing runs `nix run`, which is slow and needs the flake-module-graph
+# input. Best-effort: a failure prints one line and the build goes on. The
+# page changes in the working tree only when the category layout did.
+redraw_diagram() {
+    local repo_root generator
+    repo_root=$(dirname -- "$flake")
+    generator="$repo_root/wiki/meta/scripts/wiki_gen.py"
+    [ -f "$generator" ] || return 0
+    python3 "$generator" --diagram "$repo_root" >&2 \
+        || echo "rebuild.sh: module diagram not redrawn (continuing); retry with: just module-diagram" >&2
+}
+redraw_diagram
+
 if [ "$class" = darwin ]; then
     # nix-darwin has no boot generation -- there is no bootloader to stage a
     # generation into, and `nh darwin` offers only build and switch. Say so

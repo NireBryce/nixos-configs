@@ -3,7 +3,7 @@
 #
 # These used to be installed on every host through packages-config/nix-utils/
 # (#486). Only what a rebuild or an interactive shell needs stayed there --
-# nh (flake/scripts/rebuild.sh calls it), nvd, nix-output-monitor, nix-index.
+# nh (flake/scripts/rebuild.sh calls it), nvd, rom, nix-index.
 #
 # `just lint` and .githooks/pre-commit re-run themselves inside this shell when
 # statix/deadnix aren't on PATH, and CI runs `just preflight` inside it, so the
@@ -24,7 +24,8 @@
         # `just module-graph` and wiki/config-structure/architecture.md's diagram draw
         # with this (flake/module-graph.toml says where each area goes).
         packages.module-graph = inputs'.flake-module-graph.packages.default;
-        # `nix run .#polymorph -- generate` rewrites .zcode/config.json from .agents/settings.json
+        # Cross-harness hook tool; nothing in this repo runs it since the ZCode
+        # hook support was shelved (_loose-ends/shelved/zcode/).
         packages.polymorph = inputs'.polymorph.packages.default;
 
         devShells.default = pkgs.mkShell {
@@ -50,9 +51,10 @@
             ]
             # factcheck (`just wiki-lint`, the edit hook's siblings check).
             # The input's package puts the CLI on PATH so the wrapper
-            # (flake/scripts/factcheck.sh) execs it directly; the input's
-            # source tree goes with it for the tool's own fixture tests
-            # (`just factcheck-test`, flake/scripts/factcheck-test.sh).
+            # (flake/scripts/factcheck.sh) execs it directly. The package
+            # also installs `factcheck-test`, which runs the tool's own
+            # fixture tests (`just factcheck-test`,
+            # flake/scripts/factcheck-test.sh).
             ++ [ inputs'.factcheck.packages.default ];
             env.FACTCHECK_SRC = inputs.factcheck.outPath;
         };

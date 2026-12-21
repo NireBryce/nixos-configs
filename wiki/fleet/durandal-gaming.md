@@ -1,6 +1,6 @@
 # Durandal: gaming setup
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-11-28_
 
 What `nire-durandal` runs games with, and where each piece is configured.
 The shared Steam setup reaches every NixOS host that imports `system`. The
@@ -36,7 +36,7 @@ The GPU driver comes from the `hardware` category's `amdgpu.nix` (Mesa with
 
 | File | Hosts | What it adds |
 |---|---|---|
-| `flake/modules/general-config/system/gaming/gaming.nix` | every host importing `system` | Steam (gamescope session, protontricks, Remote Play firewall), MangoHud, protonup-qt, SteamTinkerLaunch |
+| `flake/modules/general-config/system/gaming/gaming.nix` | every host importing `system` | Steam (gamescope session, protontricks, Remote Play firewall, GE-Proton via `proton-ge-bin`), MangoHud, protonup-qt, SteamTinkerLaunch |
 | `flake/modules/host-config/durandal/configuration/gaming-durandal.nix` | durandal only | Heroic with gamescope and gamemode inside its FHS env; `programs.gamemode`; the user account in the `gamemode` group |
 | `flake/modules/host-config/durandal/configuration/planetside2-ports-durandal.nix` | durandal only | Planetside 2's UDP ports |
 
@@ -57,7 +57,7 @@ FHS-environment picture — namespaces, `/etc` evidence, config custody — is
 [fhs-environments](fhs-environments.md).)
 
 - Wine and GE-Proton builds come from Heroic's own Wine Manager, not from
-  nixpkgs.
+  nixpkgs. The `proton-ge-bin` in `gaming.nix` reaches Steam only.
 - Heroic's settings and installed games live under `/home`, which is its own
   btrfs subvolume, so the `/root` wipe on boot does not touch them
   ([../config-structure/impermanence-and-secrets.md](../config-structure/impermanence-and-secrets.md)).
@@ -119,9 +119,6 @@ Not done, each with what it would take:
 - **A larger shader cache for AW2.** Set `MESA_SHADER_CACHE_MAX_SIZE` (for
   example `10G`) in Heroic's per-game environment rather than system-wide,
   if stutter returns after a cache fills.
-- **GE-Proton for Steam from nixpkgs.** Add `proton-ge-bin` to
-  `programs.steam.extraCompatPackages`, replacing protonup-qt's manual
-  downloads. This does not help Heroic, which uses its own Wine Manager.
 - **GameMode on tenacity.** Moving `programs.gamemode` into `gaming.nix`
   would reach tenacity too. Its governor switch competes with the power
   profile handling on a handheld, so check how it interacts with Jovian

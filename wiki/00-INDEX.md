@@ -1,6 +1,6 @@
 # Wiki
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-07_
 
 This is the wiki's topic index. The `flake/` folder is meant to be browsed by
 its file tree, with documentation next to the code; the heavy modularization
@@ -17,7 +17,7 @@ carry the scar tissue ("this paragraph said N until..."). Copying content into
 wiki pages would add a third and fourth place. The exceptions are pages with
 no other source to link to: the working-notes files moved in from
 `claude cave/` (retired 2026-09-02), the `wiki/homelab/` pages, and
-`categories/shell-config/`'s deep-dives. [meta/styleguide.md](meta/styleguide.md)'s
+`categories/shell-config/`'s deep-dives. [meta/style-guide-wiki.md](meta/style-guide-wiki.md)'s
 Directory hierarchy section says which tiers may hold synthesized content.
 
 **This wiki doesn't replace `CLAUDE.md`**, the agent-facing entry point and
@@ -31,8 +31,8 @@ anyone) loading it to get one thing done rather than to read it. Where a
 condensed copy would only restate the page, there is one page that opens
 with a `## Quick facts` section instead. The rule, and the lint check that
 keeps a pair in step, is
-[meta/styleguide.md](meta/styleguide.md)'s
-[Two audiences per page](meta/styleguide.md#two-audiences-per-page).
+[meta/style-guide-wiki.md](meta/style-guide-wiki.md)'s
+[Two audiences per page](meta/style-guide-wiki.md#two-audiences-per-page).
 
 **Many agent skills and safeguards only trigger under bash.** The guard
 hooks match the harness's `Bash` tool (the secrets read guard matches
@@ -69,6 +69,7 @@ root holds only entry points.
   [module files](config-structure/module-files.md),
   [where modules go](config-structure/where-modules-go.md), the style guides,
   [impermanence and secrets](config-structure/impermanence-and-secrets.md),
+  [plasma-manager](config-structure/plasma-manager.md),
   and [`categories/`](config-structure/categories/00-INDEX.md), one page per category.
 - [`fleet/`](fleet/) — the machines: [hosts](fleet/hosts.md),
   [disk formatting](fleet/disk-formatting.md),
@@ -86,12 +87,18 @@ root holds only entry points.
   [temporary patches](upkeep-and-admin/temporary-patches-and-hacks.md).
 - [`llm-aided-dev/`](llm-aided-dev/) — working with coding agents:
   [cloud sessions](llm-aided-dev/cloud-sessions.md) (plan and runbook),
+  [writing style guide](llm-aided-dev/writing-style-guide.md) (plain-writing rules, read-through, issue bodies),
+  [claude language examples](llm-aided-dev/claude-language-examples.md) (before and after rewrites of agent text),
   [risk and impact ratings](llm-aided-dev/risk-and-impact.md) (the 1-10 scale for PR bodies and issues),
   [skill locations](llm-aided-dev/skill-locations.md) (`.agents/skills`, the `.claude/skills` symlink, and loading a skill),
   [third-party text](llm-aided-dev/untrusted-text.md) (issue titles, journal lines and device strings that reach an agent, and what filters them).
+- [`concepts/`](concepts/) — terms the repo introduced:
+  [recently introduced](concepts/recent.md) (newest first, capped at 1,000 words)
+  and the [glossary](concepts/glossary.md) (older ones, alphabetical); skill `wiki-concepts`.
 - [`meta/`](meta/) — the wiki's own rules and the repo's memory:
-  [style guide](meta/styleguide.md), [traps and skills](meta/traps-and-skills.md),
-  [history](meta/history.md), [open threads](meta/open-threads.md), and `scripts/`.
+  [style guide](meta/style-guide-wiki.md), [traps and skills](meta/traps-and-skills.md),
+  [how the repo remembers things](meta/memory.md), [history](meta/history.md),
+  [open threads](meta/open-threads.md), and `scripts/`.
 - [`homelab/`](homelab/00-INDEX.md) (using services) and
   [`experiments/`](experiments/) (undiagnosed problems) are unchanged.
 
@@ -156,8 +163,15 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
   `/root`-wipe-on-boot mechanism, which hosts opt in, sops-nix.
 - [Traps & skills](meta/traps-and-skills.md) — the mistakes that have
   happened here, and the skills that hold the long version of each.
+- [Recently introduced concepts](concepts/recent.md) and the
+  [concepts glossary](concepts/glossary.md) — short definitions of the
+  terms and conventions this repo made up, each pointing at the file that
+  carries it.
 - [Skills index](meta/skills-index.md) — every skill with what it does and when
   it fires, generated from their frontmatter.
+- [Recently changed pages](meta/recently-changed.md) and
+  [recently created pages](meta/recently-created.md) — the 15 pages edited
+  most recently and the 5 added most recently, generated.
 - [History & lessons learned](meta/history.md) — the den → flake-parts port, the
   first hardware boots, and what became of the sibling branch. The full log
   itself, [agent-lessons-learned.md](agent-lessons-learned.md) — every numbered lesson
@@ -237,8 +251,9 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
   those as `success`; `amdgpu.runpm=0` was tried 2026-09-14 and failed, and
   nothing is under test now), and
   [tenacity's SD card reader](experiments/tenacity-sd-reader-enumeration.md)
-  (fails to enumerate on about half of boots since 6.18.57 and slows the
-  lock-screen YubiKey prompt; tabled until a kernel bump). The directory
+  (gets stuck until a full power drain and slows every resume while stuck;
+  the lock-screen YubiKey touch also expired over long suspends; fixes in
+  the tree since 2026-12-07, not yet tested on the host). The directory
   also holds [what is instrumented on durandal right now](experiments/durandal-suspend-instrumentation-state.md)
   and [a historical 2026-09-16 probe transcript](experiments/durandal-superio-probe-runbook-2026-09-16.md).
   When a question closes, the
@@ -252,7 +267,7 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
   out to [config-structure/module-style-guide.md](config-structure/module-style-guide.md) for the full
   `flake/modules/` conventions doc (aligned `=` columns, the module header,
   why `nix fmt` isn't wired up) — moved in from `claude cave/` 2026-09-02.
-- [Wiki style guide](meta/styleguide.md) — this wiki's *own* house style: the
+- [Wiki style guide](meta/style-guide-wiki.md) — this wiki's *own* house style: the
   directory hierarchy above in full (when a category page earns its own
   subdirectory, like `shell-config` did), naming, linking, and how pages
   here are meant to stay index-shaped instead of drifting into a second
@@ -261,7 +276,7 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
 ## Keeping this from rotting
 
 If a linked file moves or is renamed, this wiki's links break silently —
-there's no CI check tying the two together. [meta/styleguide.md](meta/styleguide.md)
+there's no CI check tying the two together. [meta/style-guide-wiki.md](meta/style-guide-wiki.md)
 has the full rule; the short version is the same one `CLAUDE.md` holds
 itself to: whichever change makes a page stale corrects it in the same
 change, not as a follow-up.

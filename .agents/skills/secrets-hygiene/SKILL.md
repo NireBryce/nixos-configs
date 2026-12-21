@@ -7,6 +7,7 @@ when_to_use: Running any sops command, reading /run/secrets, asking which secret
 # Handling sops secrets without leaking them
 
 **Needs:** bash-guards
+**Form:** reference
 
 ## Applies to
 
@@ -79,17 +80,6 @@ Limits: the hooks see only `Bash` (the deny rules above cover the Read tool;
 nothing else is covered), and they match text, so they are guard rails, not a
 boundary. Check output yourself instead of assuming a guard caught something.
 
-ZCode does not read `.agents/settings.json`. Its hooks come from
-`.zcode/config.json` (`hooks.events`, run only with `hooks.enabled: true`),
-which since 2026-10-04 mirrors the same hooks (generated from
-`.agents/settings.json`; the `polymorph` flake check keeps the two in step).
-Before that date ZCode ran none of them (fake `tskey-…` probe, 2026-09-09).
-Live-checked 2026-10-04 on ZCode 3.14.3 (#448): the SessionStart context, the
-git and secrets denies, the secrets output scan and the edit hooks all fire
-(ZCode's `Edit` passes `file_path`). ZCode treats an `ask` as allow, so only a
-deny is enforced there, and only `additionalContext` reaches its model. ZCode's
-docs describe no equivalent of the `permissions.deny` Read rules.
-
 ## Preventing it
 
 0. **Answering "which secrets exist?" never needs decryption.** `just
@@ -147,3 +137,5 @@ docs describe no equivalent of the `permissions.deny` Read rules.
   `.agents/rules/secrets.md` — which hosts are enrolled.
 - `flake/modules/general-config/system/secrets/sops.nix` — how secrets are
   declared and wired to services.
+
+_Last modified: 2026-12-15_

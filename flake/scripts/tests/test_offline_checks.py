@@ -108,8 +108,87 @@ class PreflightClassification(unittest.TestCase):
             self.skipTest("factcheck not on PATH -- dev-shell runs cover it")
         self.assertEqual(oc.run_wiki_lint(), [])
 
+    def test_no_unsubstituted_recipe_parameter_reaches_a_step(self):
+        # `just short-names` (a `*args` recipe) once ran as
+        # `short_names.py {{args}}` and failed on its usage check.
+        for argv, label, _ in self.steps:
+            for arg in argv or []:
+                self.assertNotIn("{{", arg, label)
+
+    def test_orphan_gate_is_skipped_offline_with_its_reason(self):
+        # nix is present in a cloud container but cannot fetch the inputs,
+        # so the test's own `which nix` guard lets it run and fail (#617).
+        gate = [(argv, reason) for argv, label, reason in self.steps
+                if label == "flake/scripts/tests/test_orphan_gate.py"]
+        self.assertEqual(len(gate), 1)
+        self.assertIsNone(gate[0][0])
+        self.assertIn("fetch the flake inputs", gate[0][1])
+
     def test_something_actually_runs(self):
         self.assertGreater(sum(1 for argv, _, _ in self.steps if argv), 5)
+
+
+def load_mirror():
+    spec = importlib.util.spec_from_file_location(
+        "preflight_mirror", REPO / "flake/scripts/tests/test_preflight_mirror.py")
+    mirror = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mirror)
+    return mirror
+
+
+class Unsubstituted(unittest.TestCase):
+    """test_preflight_mirror.unsubstituted(): `{{...}}` that just would
+    substitute but preflight-brief.py or offline_checks.py would not."""
+
+    def problems(self, step_runs, justfile=""):
+        return load_mirror().unsubstituted(step_runs, justfile.splitlines())
+
+    def test_placeholder_in_preflights_own_step(self):
+        problems = self.problems(["python3 {{scripts}}/tests/test_x.py"])
+        self.assertEqual([reader for reader, _ in problems],
+                         ["preflight-brief.py (verbatim)"])
+
+    def test_unknown_variable_in_a_called_recipe(self):
+        problems = self.problems(
+            ["just build-x"],
+            "build-x:\n"
+            "    python3 flake/scripts/x.py {{host}}\n")
+        self.assertEqual(problems, [("offline_checks.py (via expand)",
+                                     "python3 flake/scripts/x.py {{host}}")])
+
+    def test_known_subs_and_empty_variadics_pass(self):
+        self.assertEqual(self.problems(
+            ["just names", "just more"],
+            "names *args:\n"
+            "    python3 {{scripts}}/names.py {{args}}\n"
+            "\n"
+            "more +paths:\n"
+            "    python3 {{flake}}/more.py {{paths}}\n"), [])
+
+    def test_the_real_steps_and_justfile_are_clean(self):
+        sys.path.insert(0, str(REPO / "flake" / "scripts"))
+        import preflight_steps
+        step_runs = [step["run"] for step in preflight_steps.load()]
+        self.assertEqual(
+            load_mirror().unsubstituted(
+                step_runs, (REPO / ".justfile").read_text().splitlines()), [])
+
+
+class RunsTheEngine(unittest.TestCase):
+    """The `preflight` recipe must run preflight-brief.py, or the steps file
+    is never read."""
+
+    def test_the_real_recipe_does(self):
+        self.assertTrue(load_mirror().runs_the_engine(
+            (REPO / ".justfile").read_text().splitlines()))
+
+    def test_a_recipe_that_lists_steps_itself_does_not(self):
+        self.assertFalse(load_mirror().runs_the_engine(
+            ["preflight:", "    @just wiki-lint", "    @just check"]))
+
+    def test_a_mention_outside_the_recipe_does_not_count(self):
+        self.assertFalse(load_mirror().runs_the_engine(
+            ["# preflight-brief.py runs this", "preflight:", "    @just lint"]))
 
 
 class StepEnvironment(unittest.TestCase):

@@ -2,9 +2,8 @@
 # PreToolUse hook (Read|Grep|Glob matcher). Denies read-type tool calls
 # whose target is sops-nix secret material -- /run/secrets and
 # /run/secrets.d -- the hook-side translation of `.agents/settings.json`'s
-# `Read(...)` deny rules, which ZCode has no equivalent of (#458): its
-# docs describe no permission rules, so without this hook only Claude
-# Code gates those paths.
+# `Read(...)` deny rules. It also covers Grep and Glob, which the rules
+# do not.
 #
 # A read tool returns the file contents into the conversation the same way
 # `cat` does, so the bar is secrets-guard-pretooluse's: everything under
@@ -22,13 +21,8 @@
 # Fixture tests: flake/scripts/tests/test_guards.py.
 set -euo pipefail
 
-# No jq: say so (JSON built by hand) instead of allowing silently -- the
-# same fail-visible rule as secrets-guard-pretooluse.sh's header.
-if ! command -v jq >/dev/null 2>&1; then
-    cat >/dev/null
-    printf '%s\n' '{"systemMessage":"secrets-read-guard: jq not on PATH, so this Read/Grep/Glob was NOT checked against /run/secrets. Install jq (packages-config/shell-apps/json-yaml-tools/jq.nix) to re-arm the guard."}'
-    exit 0
-fi
+. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
+require_jq secrets-read-guard "this Read/Grep/Glob was NOT checked against /run/secrets."
 
 input=$(cat)
 tool=$(jq -r '.tool_name // empty' <<<"$input")

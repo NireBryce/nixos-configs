@@ -30,13 +30,30 @@ paths:
   user when you propose the script.
 - A new checker is tested against a case it should catch, in the same
   commit (§1 in `wiki/agent-lessons-learned.md`).
-- A `preflight` recipe step must use literal paths, not `{{scripts}}`:
-  `.agents/scripts/preflight-brief.py` runs each step verbatim as just's
-  `--show` prints it, without substitutions.
-- `preflight-brief.py` runs preflight's steps concurrently. A step that
-  writes into the repo tree (as `just lint` rewrites its baseline while
-  `just check` hashes `flake/`) goes in its `SERIAL_LAST`, run after the
-  rest; its header says how the other steps were shown not to write.
+- **A new checker is also run on the real repo before it is wired into lint,
+  and what it flags is counted** (§57). A handful of real findings: fix them
+  and make the check a hard failure. A few dozen: a REVIEW finding or a ranked
+  report. Most of the tree: its model is wrong (§23), so change what it
+  counts. Put the count in the PR body.
+- **A test that commits in a temp repo ignores the user's git config**:
+  point `GIT_CONFIG_GLOBAL` at `os.devnull` with `GIT_CONFIG_NOSYSTEM=1`
+  in the env its git calls get, or pass `-c commit.gpgsign=false`. The
+  user's global config signs commits through an SSH agent, so a fixture
+  commit would wait on an approval prompt.
+  `flake/scripts/tests/test_git_config_isolation.py` (in preflight) fails a
+  test file that commits without either.
+- A step in `flake/scripts/preflight-steps.toml` must use literal paths, not
+  `{{scripts}}`: `.agents/scripts/preflight-brief.py` runs each step's `run`
+  verbatim, without substitutions. A recipe a step calls (`just <recipe>`) may
+  use only the variables in `SUBS` in `flake/scripts/preflight_steps.py`, plus
+  `*args`/`+args` parameters, which expand to nothing: the offline preflight
+  substitutes nothing else. `just preflight-mirror-test` fails on either.
+- `just preflight` (`preflight-brief.py`) runs the steps concurrently. A
+  step that writes into the repo tree (as `just lint` rewrites its baseline
+  while `just check` hashes `flake/`) gets `serial_last = true` in the steps
+  file, so it runs after the rest; the script's header says how the other
+  steps were shown not to write. A step that evaluates the flake gets
+  `group = "nix"`, which `PREFLIGHT_NIX_JOBS` limits.
 - **Name variables for what they hold, never one character.** `result`, `repo`,
   `match`, `path`, `line`; `_` for an ignored value is the only exception.
   This covers loop and comprehension variables, lambda parameters, `except ...

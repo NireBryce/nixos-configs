@@ -75,7 +75,7 @@ service's own database rather than in Nix.
 
 ## Index over restatement still applies, with one carve-out
 
-[styleguide.md](../meta/styleguide.md)'s rule holds here: link to the real source
+[style-guide-wiki.md](../meta/style-guide-wiki.md)'s rule holds here: link to the real source
 rather than copying it. The carve-out is that for these pages the "real
 source" is often **the running service's own help page**, not a file in this
 repo — `http://go/.help` for golink, for instance. So a page here may hold

@@ -1,0 +1,414 @@
+#!/usr/bin/env python3
+"""PreToolUse hook (Bash matcher). Turns three of AGENTS.md's hard rules
+about how work leaves a session into checks, where before only prose and the
+session-start summary stood behind them:
+
+1. Branch and commit work goes in its own worktree. `git commit`, `merge`,
+   `rebase`, `cherry-pick`, `revert`, `am`, and creating a branch with
+   `checkout -b` or `switch -c`, run against this repo's main checkout, ask.
+   Another session may be using that checkout (skill `use-a-worktree`). The
+   user can say to work there, which is what answering the ask does.
+2. `main` moves only by pull request from `experimental`. A `git push` whose
+   destination is `main`, by refspec or by being on `main` with a bare push,
+   is denied. A deny rather than an ask: an ask does nothing under
+   `--permission-mode auto`, and a deny reaches the model in every mode.
+3. Issues and pull requests are filed only in `NireBryce/nixos-configs`. A
+   `gh issue|pr|release|label|repo` command that creates or changes
+   something, and a mutating `gh api` call, ask when the repo it targets
+   (`-R`/`--repo`, the endpoint path, or the origin remote of the directory
+   it runs in) is any other. The standing exceptions in AGENTS.md (feature
+   requests on a same-owner repo, a filing the user asked for by name) are
+   what answering the ask covers.
+   `gh pr create --base main` asks for the same reason as rule 2.
+
+The command string is split with shlex, so a word inside a quoted commit
+message or a heredoc body is not a command. Like the other guards it is a
+string matcher and not a boundary: a command assembled through a variable or
+a script is not seen. It never fails the call: an input it cannot parse
+passes.
+
+Fixture tests: flake/scripts/tests/test_guards.py.
+"""
+import json
+import os
+import pathlib
+import re
+import shlex
+import subprocess
+import sys
+
+OUR_REPO = 'nirebryce/nixos-configs'
+SEPARATORS = {'&&', '||', ';', '|', '&', '(', ')', '\n'}
+WRAPPERS = {'env', 'sudo', 'time', 'nohup', 'command', 'exec', 'nice', 'builtin'}
+BRANCH_MOVING = {'commit', 'merge', 'rebase', 'cherry-pick', 'revert', 'am'}
+GH_MUTATING_VERBS = {
+    'create', 'comment', 'edit', 'close', 'reopen', 'delete', 'merge',
+    'review', 'ready', 'transfer', 'lock', 'unlock', 'pin', 'unpin',
+    'rename', 'fork', 'archive', 'unarchive', 'upload', 'clone-label',
+}
+GH_NOUNS = {'issue', 'pr', 'release', 'label', 'repo'}
+GIT_GLOBAL_WITH_VALUE = {'-c', '--git-dir', '--work-tree', '--namespace', '--exec-path'}
+GH_API_WITH_VALUE = {
+    '-X', '--method', '-H', '--header', '-f', '--raw-field', '-F', '--field',
+    '--input', '-q', '--jq', '-t', '--template', '--cache', '--hostname',
+    '-p', '--preview',
+}
+
+
+def strip_heredoc_bodies(command):
+    """Drop the body lines of every heredoc: text, not commands."""
+    kept = []
+    delimiter = None
+    for line in command.split('\n'):
+        if delimiter is not None:
+            if line.strip() == delimiter:
+                delimiter = None
+            continue
+        kept.append(line)
+        match = re.search(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1", line)
+        if match:
+            delimiter = match.group(2)
+    return '\n'.join(kept)
+
+
+def segments(command):
+    """Split into commands: lists of words, in order."""
+    lexer = shlex.shlex(strip_heredoc_bodies(command), posix=True,
+                        punctuation_chars=True)
+    lexer.whitespace_split = True
+    words = []
+    current = []
+    for word in lexer:
+        if word in SEPARATORS or set(word) <= set('&|;()'):
+            if current:
+                words.append(current)
+            current = []
+        else:
+            current.append(word)
+    if current:
+        words.append(current)
+    return words
+
+
+def strip_prefix(words):
+    """Leading VAR=value words and exec wrappers."""
+    index = 0
+    while index < len(words):
+        word = words[index]
+        if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*=.*', word) or word in WRAPPERS:
+            index += 1
+        else:
+            break
+    return words[index:]
+
+
+def resolve(directory, word):
+    """The directory a plain `cd` word names, else None (unknown)."""
+    if not word or word == '-' or '$' in word or '`' in word:
+        return None
+    path = pathlib.Path(os.path.expanduser(word))
+    return str(path if path.is_absolute() else pathlib.Path(directory) / path)
+
+
+def git_env():
+    env = {name: value for name, value in os.environ.items()
+           if name not in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')}
+    return env
+
+
+def git_output(directory, *args):
+    try:
+        result = subprocess.run(
+            ['git', '-c', 'core.fsmonitor=false', '--no-optional-locks',
+             '-C', directory, *args],
+            capture_output=True, text=True, timeout=10, env=git_env(),
+            check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def common_dir(directory):
+    raw = git_output(directory, 'rev-parse', '--path-format=absolute',
+                     '--git-common-dir')
+    return os.path.realpath(raw) if raw else None
+
+
+def is_main_checkout(directory):
+    git_dir = git_output(directory, 'rev-parse', '--path-format=absolute',
+                         '--absolute-git-dir')
+    common = common_dir(directory)
+    return bool(git_dir and common and
+                os.path.realpath(git_dir) == common)
+
+
+def project_common_dir(payload_cwd):
+    project = os.environ.get('CLAUDE_PROJECT_DIR')
+    if project:
+        found = common_dir(project)
+        if found:
+            return found
+    here = str(pathlib.Path(__file__).resolve().parents[2])
+    return common_dir(here) or common_dir(payload_cwd)
+
+
+def parse_git(words):
+    """(-C directories in order, subcommand, args) for words[0] == git."""
+    index = 1
+    directories = []
+    while index < len(words):
+        word = words[index]
+        if word == '-C' and index + 1 < len(words):
+            directories.append(words[index + 1])
+            index += 2
+        elif word in GIT_GLOBAL_WITH_VALUE:
+            index += 2
+        elif word.startswith('-'):
+            index += 1
+        else:
+            return directories, word, words[index + 1:]
+    return directories, None, []
+
+
+def creates_branch(subcommand, args):
+    if subcommand == 'checkout':
+        return any(arg in ('-b', '-B', '--orphan') or arg.startswith('--orphan=')
+                   for arg in args)
+    if subcommand == 'switch':
+        return any(arg in ('-c', '-C', '--create', '--force-create', '--orphan')
+                   or arg.startswith(('--create=', '--force-create=', '--orphan='))
+                   for arg in args)
+    return False
+
+
+def push_destinations(args):
+    """Destination ref names of a `git push`, and whether any refspec was
+    given. Options are skipped; the first positional word is the remote."""
+    positional = []
+    skip = False
+    for arg in args:
+        if skip:
+            skip = False
+            continue
+        if arg in ('--repo', '-o', '--push-option', '--receive-pack', '--exec'):
+            skip = True
+        elif arg.startswith('-'):
+            continue
+        else:
+            positional.append(arg)
+    refspecs = positional[1:]
+    destinations = []
+    for refspec in refspecs:
+        destination = refspec.lstrip('+').rsplit(':', 1)[-1]
+        destination = destination.removeprefix('refs/heads/')
+        destinations.append(destination)
+    return destinations, bool(refspecs)
+
+
+def current_branch(directory):
+    return git_output(directory, 'branch', '--show-current')
+
+
+def origin_repo(directory):
+    url = git_output(directory, 'remote', 'get-url', 'origin')
+    if not url:
+        return None
+    match = re.search(r'github\.com[:/]+([^/]+)/([^/]+?)(?:\.git)?/?$', url)
+    return f'{match.group(1)}/{match.group(2)}'.lower() if match else None
+
+
+def gh_target(directory, args):
+    """The repo a gh command targets: -R/--repo, else the origin."""
+    for index, arg in enumerate(args):
+        if arg in ('-R', '--repo') and index + 1 < len(args):
+            return args[index + 1].lower()
+        if arg.startswith('--repo='):
+            return arg.split('=', 1)[1].lower()
+        if arg.startswith('-R') and len(arg) > 2 and not arg.startswith('--'):
+            return arg[2:].lower()
+    return origin_repo(directory)
+
+
+def gh_positional(args):
+    """gh's words that are neither options nor an option's value (-R x)."""
+    positional = []
+    skip = False
+    for arg in args:
+        if skip:
+            skip = False
+        elif arg in ('-R', '--repo'):
+            skip = True
+        elif not arg.startswith('-'):
+            positional.append(arg)
+    return positional
+
+
+def gh_api_target(args):
+    """For `gh api`: (is_mutating, repo named by the endpoint or None)."""
+    method = None
+    has_body = False
+    endpoint = None
+    index = 0
+    while index < len(args):
+        arg = args[index]
+        if arg in ('-X', '--method') and index + 1 < len(args):
+            method = args[index + 1].upper()
+            index += 2
+            continue
+        if arg.startswith('--method='):
+            method = arg.split('=', 1)[1].upper()
+        elif arg in ('-f', '--raw-field', '-F', '--field', '--input'):
+            has_body = True
+            index += 2
+            continue
+        elif arg.startswith(('--raw-field=', '--field=', '--input=')):
+            has_body = True
+        elif arg in GH_API_WITH_VALUE:
+            index += 2
+            continue
+        elif not arg.startswith('-') and endpoint is None:
+            endpoint = arg
+        index += 1
+    mutating = (method in ('POST', 'PUT', 'PATCH', 'DELETE')
+                or (method is None and has_body))
+    repo = None
+    if endpoint:
+        match = re.match(r'/?repos/([^/]+)/([^/]+)', endpoint)
+        if match:
+            repo = f'{match.group(1)}/{match.group(2)}'.lower()
+    return mutating, repo
+
+
+def ask(reason):
+    return 'ask', reason
+
+
+def deny(reason):
+    return 'deny', reason
+
+
+def check_segment(words, directory, project_common, verdicts):
+    """Append (decision, reason) for each rule this one command trips."""
+    if not words:
+        return
+    if words[0] == 'git':
+        directories, subcommand, args = parse_git(words)
+        for value in directories:
+            directory = resolve(directory, value) or directory
+        moves_branch = subcommand in BRANCH_MOVING or creates_branch(subcommand, args)
+        if moves_branch and is_main_checkout(directory) \
+                and common_dir(directory) == project_common:
+            verdicts.append(ask(
+                f"'git {subcommand}' runs in the shared main checkout "
+                f"({directory}), which another session may be using. "
+                "AGENTS.md: do work that will branch, commit or check "
+                "out in its own worktree (skill use-a-worktree: `just "
+                "agent worktree new <branch> --root "
+                "<repo>/.claude/worktrees`, then EnterWorktree). If the "
+                "user told you to work in the shared checkout, approve "
+                "this."))
+        if subcommand == 'push':
+            destinations, has_refspec = push_destinations(args)
+            on_main = current_branch(directory) == 'main'
+            targets_main = 'main' in destinations or (
+                (not has_refspec or 'HEAD' in destinations) and on_main)
+            if targets_main:
+                verdicts.append(deny(
+                    "This push would move 'main'. AGENTS.md: main is the "
+                    "promoted known-good branch and moves only by pull "
+                    "request from 'experimental' after hardware "
+                    "verification. Push to 'experimental' (skill ship) or "
+                    "ask the user to run this one by hand."))
+        return
+    if words[0] == 'gh' and len(words) > 1:
+        args = words[1:]
+        repo = gh_target(directory, args)
+        positional = gh_positional(args)
+        noun = positional[0] if positional else ''
+        verb = positional[1] if len(positional) > 1 else ''
+        foreign = None
+        if noun == 'api':
+            mutating, endpoint_repo = gh_api_target(args[args.index('api') + 1:])
+            target = endpoint_repo or repo
+            if mutating and target is not None and target != OUR_REPO:
+                foreign = target
+        elif noun in GH_NOUNS and verb in GH_MUTATING_VERBS \
+                and repo is not None and repo != OUR_REPO:
+            foreign = repo
+        if foreign:
+            verdicts.append(ask(
+                f"This gh command changes {foreign}. AGENTS.md: file issues "
+                "and PRs only in NireBryce/nixos-configs, unless the user "
+                "asked in their own message for this specific filing, or "
+                "skill suggest-features is filing a feature request on a "
+                "non-fork repo with the same owner."))
+        if noun == 'pr' and verb == 'create':
+            for index, arg in enumerate(args):
+                value = None
+                if arg in ('-B', '--base') and index + 1 < len(args):
+                    value = args[index + 1]
+                elif arg.startswith('--base='):
+                    value = arg.split('=', 1)[1]
+                if value == 'main':
+                    verdicts.append(ask(
+                        "This PR targets 'main'. AGENTS.md: main is "
+                        "promotion-only, from 'experimental' after hardware "
+                        "verification. Target 'experimental' unless the user "
+                        "asked for the promotion."))
+
+
+def decide(payload):
+    command = (payload.get('tool_input') or {}).get('command') or ''
+    if not command.strip():
+        return None
+    directory = payload.get('cwd') or os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+    try:
+        parsed = segments(command)
+    except ValueError:
+        return None
+    project_common = None
+    verdicts = []
+    for words in parsed:
+        words = strip_prefix(words)
+        if not words:
+            continue
+        if words[0] == 'cd' and len(words) > 1:
+            moved = resolve(directory, words[1])
+            if moved:
+                directory = moved
+            continue
+        if project_common is None and words[0] in ('git', 'gh'):
+            project_common = project_common_dir(directory)
+        check_segment(words, directory, project_common, verdicts)
+    if not verdicts:
+        return None
+    denies = [reason for decision, reason in verdicts if decision == 'deny']
+    decision = 'deny' if denies else 'ask'
+    reasons = denies or [reason for _, reason in verdicts]
+    return decision, '\n'.join(dict.fromkeys(reasons))
+
+
+def main():
+    try:
+        payload = json.load(sys.stdin)
+        result = decide(payload)
+    except Exception:  # noqa: BLE001 -- a guard that errors must not block
+        return 0
+    if result is None:
+        return 0
+    decision, reason = result
+    banner = 'WORKFLOW RULE DENIED' if decision == 'deny' else 'WORKFLOW RULE'
+    print(json.dumps({
+        'systemMessage': f'{banner}: {reason}',
+        'hookSpecificOutput': {
+            'hookEventName': 'PreToolUse',
+            'permissionDecision': decision,
+            'permissionDecisionReason': reason,
+            'additionalContext': reason,
+        },
+    }))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -6,6 +6,8 @@ when_to_use: Noticing a defect unrelated to the current task, such as a doc comm
 
 # Proposing repo bugs for the issue tracker
 
+**Form:** procedure
+
 ## Applies to
 
 Use this skill when you are doing something else (building, reading a module,
@@ -37,18 +39,26 @@ say what would confirm it.
 Every `gh issue create` here uses `--repo NireBryce/nixos-configs`, even when
 the real fix belongs upstream (nixpkgs, ble.sh, carapace, ...). Filing
 elsewhere is a separate action under its own `CLAUDE.md` rule: do it only when
-the user asks for that specific filing in their own message. Step 3's
+the user asks for that specific filing in their own message.
+`workflow-guard-pretooluse.py` asks before any mutating `gh` command aimed at
+another repo. Step 3's
 confirmation does not count, and neither does folding it into another
 approval. For an upstream bug, still track it here (`bug` label, or
 `wiki/meta/open-threads.md` / `_loose-ends/bugs-pending-submission/` if a
 draft write-up is what you have). The upstream filing is a separate ask by
-name.
+name. Feature requests (not bugs) on repos with this repo's owner have
+their own standing rule: skill `suggest-features`.
 
 ## Why propose instead of just filing
 
 Once `gh issue create` returns, the filing is outward-facing, like `ship`'s
 merge gate. One confirmation is enough because closing a wrongly filed issue
 costs nothing.
+
+## Before you start
+
+- Read-only until step 4: no worktree needed.
+- Read "Never a third-party repo" above; it decides the `--repo` flag.
 
 ## Steps
 
@@ -69,10 +79,14 @@ costs nothing.
      --body "..."
    ```
 
-   The body gives what is wrong, where (`file:line`), how you noticed, and a
-   fix sketch if one is obvious. Then a `## Risk and impact` section: a risk
-   and an impact out of 10 for the fix the issue asks for, one line of reason
-   each, on the scale in `wiki/llm-aided-dev/risk-and-impact.md`:
+   Write the body by "Issue bodies" in
+   `wiki/llm-aided-dev/writing-style-guide.md`: the defect in the first
+   sentences, evidence as a command with its output, one line of
+   provenance, no narration of your session. The body gives what is wrong,
+   where (`file:line`), how you noticed, and a fix sketch if one is
+   obvious. Then a `## Risk and impact` section: a risk and an impact out of
+   10 for the fix the issue asks for, one line of reason each, on the scale
+   in `wiki/llm-aided-dev/risk-and-impact.md`:
 
    ```
    ## Risk and impact
@@ -82,12 +96,22 @@ costs nothing.
 
    End the body with `🤖 Co-written by an LLM agent`,
    not the PR flow's Claude Code badge (an agent cannot verify its model; same
-   reason as the agent-name-only commit trailer). Report the issue URL.
+   reason as the agent-name-only commit trailer). Report the issue as a markdown link with its full `https://github.com/<owner>/<repo>/issues/<n>` URL, not `#<n>` (§56).
 5. **On no:** do not file, say so, and still leave whatever comment or
    `agent-lessons-learned.md` entry the bug warrants.
+
+## If something fails
+
+- `just threads` finds the bug already tracked: stop at step 2 and say where.
+- `gh issue create` is about to name another repo: stop. Go back to "Never a
+  third-party repo".
+- The cause in the draft came from memory or a report: read the code or rerun
+  the reproduction, or write "likely" (step 1).
 
 ## Calibrate
 
 This is a homelab, not production, and the repo has gone six months between
 commits. Propose only what would break the next session or boot; mention minor
 warts in your reply.
+
+_Last modified: 2026-12-20_

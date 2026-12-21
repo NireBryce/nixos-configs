@@ -68,7 +68,7 @@ only by that command; if it refuses, the worktree is left and reported.
 
 PREFLIGHT_EACH_CMD overrides the per-commit command (default: this
 directory's preflight-brief.py, run inside the throwaway worktree, where
-it reads that commit's own preflight recipe). Tests use it; it runs via
+it reads that commit's own steps file). Tests use it; it runs via
 `bash -c`, with PREFLIGHT_CACHED_CHECK / PREFLIGHT_STATUS_FILE set as for
 preflight-brief. PREFLIGHT_EACH_MEMINFO, PREFLIGHT_EACH_PROC_CGROUP and
 PREFLIGHT_EACH_CGROUP_ROOT stand in for /proc/meminfo, /proc/self/cgroup

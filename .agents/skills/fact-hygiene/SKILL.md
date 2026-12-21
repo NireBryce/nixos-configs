@@ -6,6 +6,8 @@ when_to_use: Writing a claim about live state or an external system, a status as
 
 # Writing facts, dated status, and cross-references without them rotting silently
 
+**Form:** reference
+
 ## Applies to
 
 1. **A specific, checkable fact about an external system** (host, `ts-hive`,
@@ -123,9 +125,10 @@ copied. Three incidents:
 
 - `wiki-sync` — finds and fixes every `wiki/` page (siblings included) a stale
   fact reached; it covers `wiki/` only, and cat 3 covers `flake/` comments.
-- `wiki/meta/styleguide.md` "Two audiences per page": its cut-list item ("who
-  confirmed it and when") and #6 differ. Who or how it was verified is
-  narration and goes; whether it was verified at all is a qualifier and stays.
+- `wiki/meta/style-guide-wiki.md` "Two audiences per page": its cut-list
+  item ("who confirmed it and when") and #6 differ. Who or how it was
+  verified is narration and goes; whether it was verified at all is a
+  qualifier and stays.
 - `AGENTS.md` "State" — the narrower cat-2 rule for switch/boot status.
 - `restic.nix` header, `wiki/config-structure/categories/backup.md`,
   `wiki/homelab/backup-runbook.md`, `wiki/homelab/pending-setup.md` — the cat
@@ -138,3 +141,5 @@ copied. Three incidents:
 - skill `git-archaeology` — find the commit behind a date or hash when the file
   moved; an empty path-scoped log usually means a rename (hit 2026-09-15
   verifying this file's examples).
+
+_Last modified: 2026-12-20_

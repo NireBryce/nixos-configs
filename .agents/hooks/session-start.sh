@@ -33,6 +33,16 @@ if command -v jq >/dev/null 2>&1; then
 fi
 [ -n "$cwd" ] || cwd="${CLAUDE_PROJECT_DIR:-$PWD}"
 
+# After compaction the lesson reminders shown earlier are summarized away,
+# but the session id is unchanged, so the reminder hook's once-per-session
+# record would suppress them for good. Clear it; the next matching edit or
+# command reminds again. Best-effort: a missing python3 or jq only costs this.
+if command -v jq >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1 \
+    && [ "$(jq -r '.source // empty' <<<"$input" 2>/dev/null || true)" = compact ]; then
+    python3 "$(dirname "${BASH_SOURCE[0]}")/lesson-reminder-pretooluse.py" --forget \
+        <<<"$input" >/dev/null 2>&1 || true
+fi
+
 lines=()
 lines+=("hostname: $(hostname 2>/dev/null || uname -n 2>/dev/null)")
 

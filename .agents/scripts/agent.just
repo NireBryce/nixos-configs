@@ -42,8 +42,8 @@ preflight-brief:
 ship-ready pr:
     @cd "{{invocation_directory()}}" && "{{scripts}}/ship.py" ready "$@"
 
-# On a yes only: re-gate, merge (rebase/merge by commit count), clean up
-ship-land pr:
+# On a yes only: re-gate, merge the head ship-ready showed, clean up: ship-land <pr> --head <oid>
+ship-land pr *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/ship.py" land "$@"
 
 # Mechanical checks of the mdBook (links, anchors, SUMMARY, stale dates and counts): check | prose
@@ -53,6 +53,14 @@ book-lint *args:
 # A built mdBook as one self-contained HTML file: book-render <mdbook-output-dir> <dest.html>
 book-render *args:
     @"{{scripts}}/book_render.py" "$@"
+
+# Skills and wiki pages that cite code or config changed after their date, ranked: stale-cites [--top N] [--scope skills|wiki|all]
+stale-cites *args:
+    @cd "{{invocation_directory()}}" && "{{scripts}}/stale_cites.py" "$@"
+
+# A PR's or issue's text with other accounts' words fenced as untrusted: gh-text pr|issue <n> [--max N]
+gh-text *args:
+    @cd "{{invocation_directory()}}" && "{{scripts}}/gh_text.py" "$@"
 
 # After `git mv`: rewrite links and path mentions repo-wide; REVIEW lines = code to read
 move-refs *args:
@@ -67,6 +75,7 @@ pr *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/ship.py" pr "$@"
 
 # Per-task worktrees: new <branch> [<base>] [--root D] | prune [--yes] [--root D]
+# Throwaway detached worktrees: scratch <ref> [--root D] [--repo R] | reset <path> | drop <path>
 worktree *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/worktree.py" "$@"
 
@@ -90,7 +99,7 @@ debug-suspend-hangs *args:
 untrusted *args:
     @"{{scripts}}/untrusted.py" "$@"
 
-# Journal for named units, fenced as third-party text, no unfiltered reads: journal --unit U | --kernel [--lines N]
+# Journal for named units, fenced as third-party text, no unfiltered reads: journal --unit U | --kernel [--since/--until T] [--grep P] [--lines N]
 journal *args:
     @"{{scripts}}/journal.py" "$@"
 

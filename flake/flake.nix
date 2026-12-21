@@ -70,14 +70,11 @@
             inputs.nixpkgs.follows = "nixpkgs";
         };
 
-        # static check and generator for the agent hook configs
-        # (.polymorph/basecamp/; `nix run .#polymorph`). Experimental and
-        # unvetted upstream; it runs only as a check here, never in a hook.
-        # Pinned to the rev before upstream dropped the `check` subcommand:
-        # polymorph-check failed with "invalid choice: check" after the
-        # 2026-11-14 lock bump. Unpin once the recipe matches upstream.
+        # static check and generator for the agent hook configs. Its check
+        # and config were shelved with the ZCode hook support
+        # (_loose-ends/shelved/zcode/); `nix run .#polymorph` still works.
         polymorph = {
-            url = "github:NireBryce/polymorph/297dbcaeec27885aca3b4ebd917c78658cf481ac";
+            url = "github:NireBryce/polymorph";
             inputs.nixpkgs.follows = "nixpkgs";
         };
 

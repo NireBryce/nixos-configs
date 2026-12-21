@@ -1,6 +1,6 @@
 # blesh (bash line editor)
 
-_Last modified: 2026-10-26_
+_Last modified: 2026-12-14_
 
 `ble.sh` is wired up by hand for bash — there's no Home Manager option for
 it (`programs.bash.blesh.enable` doesn't exist; see
@@ -21,6 +21,7 @@ in `bash.nix`; the `.blerc` config itself is owned by
 - [Plugins](#plugins)
 - [What the `.blerc` actually wires together](#what-the-blerc-actually-wires-together)
 - [Bug: spurious `read: `': not a valid identifier` on Tab / auto-complete](#bug-spurious-read--not-a-valid-identifier-on-tab--auto-complete)
+- [Open: intermittent input lag in konsole](#open-intermittent-input-lag-in-konsole)
 - [See also](#see-also)
 
 ## Plugins
@@ -203,6 +204,33 @@ filed, and not something to file on the strength of this page alone: per
 first. Removing the workaround once it's no longer needed — upstream fix
 or otherwise — is tracked separately as
 [issue #75](https://github.com/NireBryce/nixos-configs/issues/75).
+
+## Open: intermittent input lag in konsole
+
+Tracked in [issue #718](https://github.com/NireBryce/nixos-configs/issues/718).
+Reported 2026-12-14 on nire-durandal: typing lagged in konsole, then stopped.
+Not reproduced, so the cause is unknown. It may be limited to the first shell
+after a boot or after a ble.sh version change; that is a guess.
+
+Measured 2026-12-14 in a scripted pty (real `bash -i`, this repo's
+`~/.bashrc`, warm caches, not konsole): per-key echo took about 32 ms at the
+median. `complete_auto_complete` and `highlight_syntax` each add roughly
+15-20 ms per key; with auto-complete, auto-history and syntax highlighting all
+off the median was about 8 ms. That is too small to feel, so it does not
+explain the report.
+
+Ruled out: impermanence deleting ble.sh's cache. `/home` is its own btrfs
+subvolume, and `~/.cache/blesh/0.4` still holds files from 2024.
+
+Hypotheses, none confirmed: a cold disk cache on the first shell after a boot;
+ble.sh building a fresh cache directory after a version bump (the directory
+is named after `_ble_init_version` in the installed `ble.sh`, which includes
+the commit, so each bump gets its own); the deferred `ble-import -d` loads landing while typing; konsole
+answering ble.sh's startup width probes slowly. What to capture next time it
+happens is in the issue. The pty timing needed a throwaway script because
+[terminal-puppeteer](https://github.com/NireBryce/terminal-puppeteer) reports
+no timing; requested in
+[terminal-puppeteer#85](https://github.com/NireBryce/terminal-puppeteer/issues/85).
 
 ## See also
 

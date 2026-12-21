@@ -57,13 +57,23 @@ class ClassifierTests(unittest.TestCase):
 
         # The PR record is forge state a temp repo cannot have, so the
         # ambiguous arm's gh lookup is stubbed: no branch has a record
-        # unless a test opts it in via self.pr_records. classify() reads it
-        # through branches.pr_state; nothing else touches gh.
+        # unless a test opts it in via self.pr_records, a list of what
+        # `gh pr list --head <branch> --json number,state,headRefOid`
+        # returns, newest first. classify() reads it through
+        # branches.pr_list; check's display through branches.pr_state.
         self.pr_records = {}
-        patcher = mock.patch.object(branches, 'pr_state',
-                                    lambda branch: self.pr_records.get(branch, ''))
-        patcher.start()
-        self.addCleanup(patcher.stop)
+
+        def listed(branch):
+            return self.pr_records.get(branch, [])
+
+        def state(branch):
+            prs = listed(branch)
+            return f"#{prs[0]['number']} {prs[0]['state']}" if prs else ''
+
+        for name, stub in (('pr_list', listed), ('pr_state', state)):
+            patcher = mock.patch.object(branches, name, stub)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
         self.git('init', '-q', '-b', 'experimental')
         # commit.gpgsign=false because a global sign-everything setting would
@@ -118,7 +128,8 @@ class ClassifierTests(unittest.TestCase):
         self.git('merge', '--no-ff', '-q', '-m',
                  'land a branch by merging it (ship --merge default)',
                  'merge-landed')
-        self.pr_records['merge-landed'] = '#334 MERGED'
+        self.pr_records['merge-landed'] = [self.record(334, 'MERGED',
+                                                       'merge-landed')]
 
         # Same strict-ancestor shape, no PR record: created behind the
         # trunk and never landed. Reads NEW -- ancestry is not evidence
@@ -164,8 +175,13 @@ class ClassifierTests(unittest.TestCase):
         self.git('checkout', '-q', 'current-landed')
 
     def git(self, *args):
-        subprocess.run(['git', *args], cwd=self.repo, check=True,
-                       capture_output=True, text=True)
+        return subprocess.run(['git', *args], cwd=self.repo, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def record(self, number, state, head):
+        """One PR as gh lists it, its head commit read from `head`."""
+        return {'number': number, 'state': state,
+                'headRefOid': self.git('rev-parse', head)}
 
     def commit_file(self, name, content, message):
         with open(os.path.join(self.repo, name), 'w') as handle:
@@ -218,12 +234,28 @@ class ClassifierTests(unittest.TestCase):
         # moment the trunk advances past its base (#300's window, routine
         # with concurrent sessions). No record -> NEW; a CLOSED (rejected)
         # PR also keeps the branch.
-        self.pr_records['merge-landed'] = ''
-        self.pr_records['backdated'] = '#998 CLOSED'
+        self.pr_records['merge-landed'] = []
+        self.pr_records['backdated'] = [self.record(998, 'CLOSED',
+                                                    'backdated')]
         rows = self.rows()
         self.assertEqual(rows['merge-landed'][0], 'NEW')
         self.assertEqual(rows['backdated'][0], 'NEW')
         self.assertEqual(rows['fresh'][0], 'NEW')
+
+    def test_reused_name_of_a_merged_pr_is_not_merged(self):
+        # A new branch, nothing ahead, cut before the trunk's last commit,
+        # whose name an older PR used and merged with another head (here
+        # an ancestor of the new tip, as any older trunk commit is). The
+        # record is not this branch's, so it is not deletable.
+        self.git('branch', 'reused', 'experimental~1')
+        self.pr_records['reused'] = [self.record(5, 'MERGED',
+                                                 'experimental~3')]
+        self.assertEqual(self.rows()['reused'][0], 'NEW')
+        branches.cmd_prune(Namespace(command='prune', depth=400, yes=True,
+                                     pr=True))
+        self.assertIn('reused', branches.git(
+            'for-each-ref', '--format=%(refname:short)',
+            'refs/heads/').splitlines())
 
     def test_check_labels_the_merge_landed_case(self):
         # `(0/0 landed)` is exactly what the #300/#334 confusion printed;

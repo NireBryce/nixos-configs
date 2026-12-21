@@ -24,9 +24,9 @@ the parts that need nix named and left out, never a second checklist.
 It replaces statix/deadnix, not equals them: a lint regression still has to
 be caught by CI.
 
-`preflight` expands the preflight recipe the way test_preflight_mirror.py
-does and runs every `python3 <script>` step, concurrently. NEEDS_NIX lists
-the steps it must skip and why; a step in neither place is run, so a new
+`preflight` expands the steps in flake/scripts/preflight-steps.toml with
+preflight_steps.py (the reader test_preflight_mirror.py also uses) and runs every `python3 <script>`
+step, concurrently. NEEDS_NIX lists the steps it must skip and why; a step in neither place is run, so a new
 python step is covered by default and a new nix-dependent one fails loudly
 the first time it runs here, rather than being silently absent. The
 wiki-lint step is the factcheck wrapper (a .sh, not a python3 line), so it
@@ -35,7 +35,6 @@ lands in NOT_PYTHON_REASONS with its own stated reason.
 Exit status: 0 all pass, 1 a check failed.
 """
 import concurrent.futures
-import importlib.util
 import json
 import os
 import pathlib
@@ -46,13 +45,18 @@ import sys
 import tomllib
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "flake" / "scripts"))
+import preflight_steps  # noqa: E402
 
 # preflight steps that cannot run without nix, keyed by script path.
 NEEDS_NIX = {
-    "wiki/meta/scripts/test_wiki_gen.py":
-        "its fixtures evaluate a flake (7 of 15 fail without nix)",
     "flake/scripts/modules.py":
         "reads the module tree through nix eval",
+    # Its own guard is `skipUnless(shutil.which("nix"))`, which passes in a
+    # cloud container: nix is installed there, but the input downloads get
+    # HTTP 403. Skipped here rather than in the test, so CI never skips it.
+    "flake/scripts/tests/test_orphan_gate.py":
+        "runs a real `nix flake check`, which must fetch the flake inputs",
 }
 # Steps that need a tool from the dev shell, run only where it is on PATH:
 # script path -> the executable it needs.
@@ -155,11 +159,8 @@ def cmd_staged():
 
 
 def preflight_lines():
-    spec = importlib.util.spec_from_file_location(
-        "preflight_mirror", REPO / "flake/scripts/tests/test_preflight_mirror.py")
-    mirror = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mirror)
-    return mirror.expand("preflight", (REPO / ".justfile").read_text().splitlines())
+    return preflight_steps.expand_steps(
+        preflight_steps.load(), (REPO / ".justfile").read_text().splitlines())
 
 
 def classify(lines):

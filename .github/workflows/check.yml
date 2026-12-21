@@ -8,8 +8,8 @@ name: flake-check
 # two lists. It now holds the opposite in place: this workflow must call
 # `just preflight`, and may run no check of its own beyond the CI-only
 # ones that test names (today only the trailer check below, which needs
-# the PR's commit range). Add a check to the preflight recipe and CI
-# picks it up with no edit here.
+# the PR's commit range). Add a check to flake/scripts/preflight-steps.toml
+# and CI picks it up with no edit here.
 #
 # Beyond preflight, this file only adds what a local run cannot or need
 # not do: install the tools, warm the sops store race below, and check
@@ -154,5 +154,16 @@ jobs:
             nix eval --raw ".#$ref.config.system.build.toplevel.drvPath" > /dev/null
           done
 
+      # preflight runs its steps concurrently (.agents/scripts/preflight-brief.py).
+      # PREFLIGHT_NIX_JOBS=1 lets only one step that evaluates the flake run
+      # at a time. In a local run limited to 4 CPUs (the runner shows 4), a
+      # limit of 1 peaked about 3.4 GiB lower than none (4.8 against 8.2 GiB)
+      # and took 89s against 61s; the runner's own memory was not measured.
+      # Two evaluations adding secrets.yaml to the store together is also the
+      # race described above. Raise the limit only after runs here show
+      # neither problem (2026-12-11).
       - name: just preflight
+        env:
+          PREFLIGHT_NIX_JOBS: "1"
+          PREFLIGHT_TAIL: "120"
         run: nix develop ./flake --command just preflight

@@ -25,12 +25,12 @@ wired in automatically. A new top-level package category that
 Choose the folder by what the tool is for, so the module can be found later,
 and ignore which family the tool belongs to. `cmux` is a terminal, but its
 description leans on support for AI coding agents, so it went in
-`development/tools/ai-tools/` beside `herdr.nix`, not in `terminals/` beside
+`development/tools/ai-tools/` beside `zcode.nix`, not in `terminals/` beside
 `kitty.nix`. If the choice isn't obvious, explain it in the module's header
 comment.
 
 The usual path is `packages-config/<category>/<tool>/<tool>.nix`. Some
-folders are flatter, for example `development/tools/ai-tools/herdr.nix` and
+folders are flatter, for example `development/tools/ai-tools/zcode.nix` and
 `shell-apps/text-tools/ripgrep.nix`. List the target folder and follow the
 layout already there.
 

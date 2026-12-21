@@ -6,6 +6,8 @@ when_to_use: Asked to fact-check, lint or proofread the book, or after code or d
 
 # Fact-checking the book
 
+**Form:** procedure
+
 ## Applies to
 
 The mdBook under `book/src/`: checking its claims against the repo and its
@@ -36,6 +38,11 @@ The clarity pass (step 5) enforces these rules:
 - Define a term in one clause at first use, then link the glossary.
 - Terminology: module file, NixOS/Home Manager/darwin module, flake-parts
   module (`wiki/config-structure/module-files.md`).
+
+## Before you start
+
+- Do all the work in a worktree (`use-a-worktree`).
+- Read `wiki-fact-check`: this skill reuses its steps and prompt.
 
 ## Steps
 
@@ -93,6 +100,17 @@ The clarity pass (step 5) enforces these rules:
    then run `ship`. The book links wiki paths, so a change that moves wiki
    files also needs `just agent move-refs` and a pass over the book's links.
 
+## If something fails
+
+- `book-lint check` fails: fix the dead link, fragment, missing chapter, date
+  or count it names before starting agents (step 1).
+- An agent cannot resolve a commit hash: a shallow clone may lack it. Report
+  UNCHECKABLE, not WRONG (step 3).
+- A cited issue is closed: the chapter describes behavior that has changed.
+  Update the chapter in the same change (step 4).
+- The build fails after the corrections: read the error, fix it, and rerun
+  step 6.
+
 ## Calibrate
 
 A fact-check is not a rewrite: a correction changes the claim the evidence
@@ -103,3 +121,5 @@ when one closes, update the chapter that cites it in the same change.
 
 `wiki-fact-check`, `docs-audit-all`, `trim-docs`, `fact-hygiene`,
 `propose-issue`, `ship`.
+
+_Last modified: 2026-12-15_

@@ -7,6 +7,7 @@ when_to_use: Asked to fact-check or verify some wiki pages, a section of the doc
 # Fact-checking a set of docs
 
 **Needs:** bash-guards
+**Form:** procedure
 
 ## Applies to
 
@@ -27,6 +28,10 @@ A clean `just wiki-lint` does not mean the docs are accurate. It checks mechanic
 ## Why the agents only read
 
 On 2026-10-28 four agents fact-checked the book (about 600 claims across thirteen files) and found about 45 claims to correct, most of them overstated or incomplete rather than wrong, plus one real defect in the repo. Read-only agents cannot fight over a file, every correction passes through one reader who checks it against the source, and a mistaken finding costs a line of triage instead of a bad edit. `docs-audit-all` has agents edit in place. Use that when the fixes are mechanical and the scope is the whole repo. Use this skill when judgment decides whether a finding is right.
+
+## Before you start
+
+- Do all the work in a worktree (`use-a-worktree`); the agents read it.
 
 ## Steps
 
@@ -62,6 +67,17 @@ On 2026-10-28 four agents fact-checked the book (about 600 claims across thirtee
 6. **Apply the corrections together**, each traceable to a source line, then run `just wiki-lint` (where nix is unavailable, `nix develop ./flake -c factcheck check`). Make one commit and one push: CI runs on every push.
 7. **Report** claims checked per agent, corrections made, issues filed, what stays unverified, and the rung: the sources were read, nothing was run (`AGENTS.md`, "Before calling it done").
 
+## If something fails
+
+- An agent reads more than a few thousand words and checks prose instead of
+  code: regroup (step 1) and rerun that agent.
+- A finding has no `path:line` evidence: treat it as a guess and do not apply
+  it (step 4).
+- The docs changed while the agents read: discard the affected reports and go
+  back to step 2.
+- `just wiki-lint` fails after the corrections: read the finding and fix it
+  before the commit (step 6).
+
 ## Verdicts
 
 | verdict | meaning |
@@ -84,3 +100,5 @@ Fix what the evidence shows and no more: no restyling, no scope growth. Where th
 ## See also
 
 `book-fact-check`, `docs-audit-all`, `wiki-sync`, `fact-hygiene`, `propose-issue`, `boyscouting-all`, `use-a-worktree`.
+
+_Last modified: 2026-12-15_

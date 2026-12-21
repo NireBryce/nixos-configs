@@ -1,6 +1,6 @@
 # Open threads
 
-_Last modified: 2026-10-31_
+_Last modified: 2026-12-14_
 
 The repo's loose ends (todos left in code, upstream bugs found here,
 undecided design questions) are GitHub issues on this repo, not entries on
@@ -20,6 +20,7 @@ third-party write-ups.
 - [Where the threads are](#where-the-threads-are)
 - [Upstream write-ups are not filed upstream](#upstream-write-ups-are-not-filed-upstream)
 - [Polymorph](#polymorph)
+- [Hellen](#hellen)
 - [Not tracked, on purpose](#not-tracked-on-purpose)
 
 ## Where the threads are
@@ -37,6 +38,13 @@ greps `wiki/` and `_loose-ends/bugs-pending-submission/` in one pass
 (skill `investigate-bug`). This exists because a ble.sh/carapace bug was
 rediscovered from scratch once, at real cost, before it was tracked
 ([#72](https://github.com/NireBryce/nixos-configs/issues/72)).
+
+Some threads have a note in `_loose-ends/` that holds the state a fresh
+session needs: what exists, the decisions already made, and what is open.
+The preflight and CI time work
+([#703](https://github.com/NireBryce/nixos-configs/issues/703)) is one:
+[`../../_loose-ends/2026-12-11-preflight-time-handoff.md`](<../../_loose-ends/2026-12-11-preflight-time-handoff.md>).
+`ls _loose-ends/` lists the others; the issue stays the tracker.
 
 The `pending-setup` label is the fleet-side counterpart, explained on
 [../homelab/pending-setup.md](../homelab/pending-setup.md).
@@ -69,6 +77,20 @@ ever been run against stubs. A live run spends the user's coding-plan usage,
 so it is the user's to start, after the cost prompt it prints. Until it has
 run once, treat the capture driver, and its OpenCode plugin template, as
 unverified. The Claude driver is blocked in the tool, with its reason.
+
+## Hellen
+
+[hellen](https://github.com/NireBryce/hellen) is to hold the generic skills
+developed here, as a Claude Code plugin marketplace, so they stop being
+copied by hand into other repos. As of 2026-12-14 it holds a license, a README
+and an `AGENTS.md`, and no plugin yet. The plan, the decisions already made and
+the open design questions are in
+[`../../_loose-ends/hellen/shared-skills-plan.md`](<../../_loose-ends/hellen/shared-skills-plan.md>).
+The state at the end of the first session, and the next step, are in
+[`../../_loose-ends/hellen/handoff-2026-12-14.md`](<../../_loose-ends/hellen/handoff-2026-12-14.md>).
+Trackers: [nixos-configs#722](https://github.com/NireBryce/nixos-configs/issues/722)
+(the effort), [nixos-configs#730](https://github.com/NireBryce/nixos-configs/issues/730)
+(the handoff) and [hellen#1](https://github.com/NireBryce/hellen/issues/1).
 
 ## Not tracked, on purpose
 

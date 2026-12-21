@@ -53,15 +53,6 @@
 #    systemMessage is what reaches the human transcript regardless of
 #    permission mode, so under auto the warning is at least never silent.
 #
-#    Under ZCode the ask hardens to a deny for everything here but those
-#    two routine steps: ZCode treats permissionDecision "ask" as allow
-#    (live-checked on 3.14.3, #448/#458), so an ask would be a silent
-#    allow where Claude Code prompts, and a deny is the only decision it
-#    enforces. The reason then says to stop and let the user run the
-#    command by hand. The two routine ones keep the advisory ask there --
-#    their skills invoke them as documented cleanup, and the context
-#    (#456) tells the model when they are expected.
-#
 # A deny outranks an ask when one command line trips both.
 #
 # Not gated: `stash` push/save (-u/-a included) -- it moves work into a stash
@@ -72,37 +63,42 @@
 # Known limits: pattern-matching on the command string, not a git parser.
 # The tier-1 (state-checked) ops fail safe -- anything outside a plain
 # cd/git grammar asks rather than trusting the cwd (see the whitelist
-# comment below). The tier-2 asks are plain patterns: shell variables and
-# aliases aren't followed and an unanticipated option cluster can slip
+# comment below). A variable is followed only when the command assigns it
+# a plain path at its start (shell_vars.py). The tier-2 asks are plain
+# patterns: other shell variables and aliases aren't followed and an
+# unanticipated option cluster can slip
 # through. Extend the patterns rather than assuming every shape is covered. Fixture tests: flake/scripts/tests/test_guards.py.
 set -euo pipefail
 
-# No jq: say so (JSON built by hand) instead of allowing silently -- the
-# same fail-visible rule as secrets-guard-pretooluse.sh's header.
-if ! command -v jq >/dev/null 2>&1; then
-    cat >/dev/null
-    printf '%s\n' '{"systemMessage":"git-guard: jq not on PATH, so this Bash command was NOT checked for destructive git actions. Install jq (packages-config/shell-apps/json-yaml-tools/jq.nix) to re-arm the guard."}'
-    exit 0
-fi
+. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
+require_jq git-guard "this Bash command was NOT checked for destructive git actions."
 
 input=$(cat)
 command=$(jq -r '.tool_input.command // empty' <<<"$input")
+# A heredoc that only a commit-message reader reads (`just agent commit`,
+# `git commit -F -`) under a quoted delimiter is a message, not code:
+# heredoc_data.py drops its body,
+# so a message quoting a discarding git command doesn't read as one. Every
+# other heredoc stays, since `bash <<EOF` or `python3 - <<EOF` runs it.
+# Without python3, or on any error, the command stays unchanged.
+if [[ $command == *'<<'* ]]; then
+    if stripped=$(python3 "${BASH_SOURCE[0]%/*}/heredoc_data.py" <<<"$command" 2>/dev/null); then
+        command=$stripped
+    fi
+fi
 cwd=$(jq -r '.cwd // empty' <<<"$input")
-# Running under ZCode? Read from the payload, not the environment: ZCode
-# builds the hook input as {...its own event, snake_case copies}, so its
-# camelCase fields (hookEventName, transcriptPath) ride along; Claude Code's
-# input is snake_case only. An inherited ZCODE_PROJECT_DIR (Claude Code
-# started from a ZCode terminal) can't flip this.
-zcode=$(jq -r 'if has("hookEventName") or has("transcriptPath") then "1" else empty end' <<<"$input")
-# An adapter (polymorph) states the harness's capability outright:
-# GUARD_ASK_ENFORCED=0 means an ask is not enforced, =1 means it is. When it
-# is set it overrides the sniffing above; when unset, the sniffing stands.
-case "${GUARD_ASK_ENFORCED:-}" in
-    0) ask_unenforced=1 ;;
-    1) ask_unenforced= ;;
-    *) ask_unenforced=$zcode ;;
-esac
 [ -n "$cwd" ] || cwd="${CLAUDE_PROJECT_DIR:-$PWD}"
+
+# A path held in a variable the command assigns at its start
+# (`t=/abs/path` then `git -C "$t" ...`) is substituted in, so the checks
+# below see the repo the shell will use. shell_vars.py's header says which
+# assignments count; anything else is left as written and asks as before.
+# Without python3, or on any error, the command stays unchanged.
+if [[ $command == *'$'* && $command =~ (^|[[:space:]\;\&])[a-z_][a-z0-9_]*= ]]; then
+    if resolved=$(python3 "${BASH_SOURCE[0]%/*}/shell_vars.py" <<<"$command" 2>/dev/null); then
+        command=$resolved
+    fi
+fi
 
 # A short-option cluster or long flag carrying -f/--force (e.g. -f, -uf,
 # -fd, --force), but not the safe long forms that refuse to overwrite work
@@ -343,12 +339,17 @@ dir=$cwd
 # needs EVERY segment (split on && ; newline only) to be one of
 #     cd <word>
 #     git [-C <word>] <subcommand> <word>...
+#     set <-flags|+flags|-[flags]o name>...    (shell options only: they move
+#                                               no repo, and AGENTS.md asks for
+#                                               `set -e` first in a multi-step
+#                                               command)
 # with <word> free of quotes, $, backticks, globs, redirects and | & ( ) { }.
 # Anything else makes the op unverified -> ask, as before the dirty-tree
 # check existed. A dirty repo the walk CAN resolve still denies.
 plain_word='[A-Za-z0-9_./:@=+,~^%-]+'
 plain_cd="^cd[[:space:]]+${plain_word}\$"
 plain_git="^git([[:space:]]+-C[[:space:]]+${plain_word})?[[:space:]]+[a-z][a-z-]*([[:space:]]+${plain_word})*\$"
+plain_set='^set([[:space:]]+([-+][a-zA-Z]*o[[:space:]]+[a-z]+|[-+][a-zA-Z]+))+$'
 unmodeled=""
 tier1=$(classify "$command" loose)
 resets=$(branch_reset "$command")
@@ -356,7 +357,7 @@ if [ -n "$tier1" ] || [ -n "$resets" ]; then
     while IFS= read -r s; do
         s=$(sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' <<<"$s")
         [ -n "$s" ] || continue
-        if ! [[ $s =~ $plain_cd || $s =~ $plain_git ]]; then
+        if ! [[ $s =~ $plain_cd || $s =~ $plain_git || $s =~ $plain_set ]]; then
             unmodeled="'$s' is outside the plain 'cd <path>' / 'git [-C <path>] <subcommand> <args>' shapes the guard can follow"
             break
         fi
@@ -439,7 +440,7 @@ while IFS= read -r seg; do
         continue
     fi
     if [ -z "$gdir" ]; then
-        unverified="couldn't tell which repo '$seg' runs in (a variable, substitution or 'cd -' in the path)"
+        unverified="couldn't tell which repo '$seg' runs in (a variable, substitution or 'cd -' in the path; a variable is followed only when the command assigns it a plain path at its start)"
         continue
     fi
     g=("${gitq[@]}" -C "$gdir" --no-optional-locks)
@@ -531,14 +532,9 @@ Denied rather than asked: an ask is a silent no-op under auto permission mode (i
     exit 0
 fi
 
-# --- Tier 2: ask (deny under ZCode for all but the routine two) -----------
+# --- Tier 2: ask -------------------------------------------------------
 
 reason=""
-routine_ask=""
-# A routine step is a single git command: chained onto anything else it
-# could cover the rest of the line, and the trunk branches are never routine.
-single_segment=""
-[[ $command == *[\;\&\|]* || $command == *$'\n'* ]] || single_segment=1
 if [ -n "$unverified" ]; then
     reason="This git command discards uncommitted work if the tree is dirty, and the guard $unverified. Run 'git status --short' in that repo first; if anything is listed that isn't yours to drop, stop and ask the user."
 fi
@@ -572,10 +568,6 @@ fi
 if [ -z "$reason" ] && grep -qE '\bpush\b' <<<"$command" \
     && grep -qE -- '--delete\b|(^|[[:space:]])-d([[:space:]]|$)|[[:space:]]:[A-Za-z]' <<<"$command"; then
     reason="This looks like it deletes a remote branch or tag. Confirm the ref is actually meant to go -- this is the routine post-merge cleanup step in the ship skill, but is otherwise hard to undo once someone else has fetched it."
-    if [ -n "$single_segment" ] \
-        && ! grep -qE "(^|[[:space:]:/'\"])(experimental|main)(['\"[:space:]]|\$)" <<<"$command"; then
-        routine_ask=1
-    fi
 fi
 
 # git branch -D (force delete, unlike the plain -d the ship skill uses for
@@ -636,7 +628,6 @@ if [ -z "$reason" ] && grep -qE '\bworktree([[:space:]]|$)' <<<"$command" \
     && grep -qE '\bremove([[:space:]]|$)' <<<"$command" \
     && grep -qE -- "$force_flag_re" <<<"$command"; then
     reason="'git worktree remove --force' deletes a worktree even when it holds uncommitted or unpushed changes -- plain 'remove' refuses those. Confirm the worktree has nothing unsaved (this is also the use-a-worktree skill's documented cleanup step, so it's expected then)."
-    [ -n "$single_segment" ] && routine_ask=1
 fi
 
 # git push --mirror: makes the remote exactly match local, deleting every
@@ -648,22 +639,11 @@ if [ -z "$reason" ] && grep -qE '\bpush\b' <<<"$command" \
 fi
 
 if [ -n "$reason" ]; then
-    decision="ask"
-    # ZCode has no ask: the harness treats permissionDecision "ask" as
-    # allow (#448/#458), so for everything but the two routine steps the
-    # decision there is deny -- a deny reaches the model in every mode and
-    # stops it, which is what a pause has to be in an unattended session.
-    if [ -n "$ask_unenforced" ] && [ -z "$routine_ask" ]; then
-        decision="deny"
-        reason="$reason
-
-Denied rather than asked: this harness does not enforce an ask (ZCode treats it as allow, #458), so a deny is the only enforced pause. Do not retry around this. Stop and report; if the command is really intended, the user can run it by hand."
-    fi
-    jq -n --arg reason "$reason" --arg decision "$decision" '{
+    jq -n --arg reason "$reason" '{
         systemMessage: ("⚠️  DESTRUCTIVE GIT COMMAND: " + $reason),
         hookSpecificOutput: {
             hookEventName: "PreToolUse",
-            permissionDecision: $decision,
+            permissionDecision: "ask",
             permissionDecisionReason: $reason,
             additionalContext: $reason
         }

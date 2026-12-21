@@ -57,12 +57,12 @@ SETTINGS = REPO / ".agents" / "settings.json"
 # What settings.json wires: shell guards, and Python hooks named for their
 # event. lessons_map.py and nix_shell_interp.py beside them are modules the
 # hooks import, not hooks.
-HOOK_REF = r"\.agents/hooks/[\w-]+(?:\.sh|tooluse\.py)"
+HOOK_REF = r"\.agents/hooks/[\w-]+(?:\.sh|tooluse\.py|-stop\.py)"
 
 
 def hook_scripts():
     return [*HOOKS.glob("*.sh"), *HOOKS.glob("*-pretooluse.py"),
-            *HOOKS.glob("*-posttooluse.py")]
+            *HOOKS.glob("*-posttooluse.py"), *HOOKS.glob("*-stop.py")]
 
 
 def run_guard(script, payload):
@@ -70,11 +70,10 @@ def run_guard(script, payload):
     None. Fails the calling test if the script exits non-zero -- under the
     settings' `2>/dev/null || true` that failure would be silent in real
     use, so here it is always a finding."""
-    # just-guard asks whenever a JUST_* variable is inherited, and the
-    # #458 deny-under-ZCode emitters key on ZCODE_PROJECT_DIR; keep the
+    # just-guard asks whenever a JUST_* variable is inherited; keep the
     # fixtures independent of whatever harness ran this test.
     env = {name: value for name, value in os.environ.items()
-           if not name.startswith("JUST_") and name != "ZCODE_PROJECT_DIR"}
+           if not name.startswith("JUST_")}
     proc = subprocess.run(
         ["bash", str(script)], input=json.dumps(payload).encode(),
         capture_output=True, timeout=60, env=env)
@@ -87,30 +86,18 @@ def run_guard(script, payload):
     return json.loads(out) if out.strip() else None
 
 
-def zcode_payload(payload):
-    """A hook payload as ZCode builds it: its camelCase event fields ride
-    along beside the snake_case ones (the guards' under-ZCode test)."""
-    return {**payload, "hookEventName": payload.get("hook_event_name",
-                                                    "PreToolUse"),
-            "transcriptPath": "/tmp/zcode-transcript.jsonl"}
-
-
-def zcode_env():
-    """The environment as ZCode presents it to a hook: ZCODE_PROJECT_DIR
-    set (#458's under-ZCode discriminator), JUST_* stripped the way
-    run_guard strips it."""
-    env = {name: value for name, value in os.environ.items()
-           if not name.startswith("JUST_") and name != "ZCODE_PROJECT_DIR"}
-    env["ZCODE_PROJECT_DIR"] = str(REPO)
-    return env
-
-
 def run_hook_raw(script, payload, env=None, cwd=None):
     """Run a hook; return (returncode, stdout text)."""
+    returncode, stdout, _ = run_hook_with_stderr(script, payload, env, cwd)
+    return returncode, stdout
+
+
+def run_hook_with_stderr(script, payload, env=None, cwd=None):
+    """Run a hook; return (returncode, stdout text, stderr text)."""
     proc = subprocess.run(
         ["bash", str(script)], input=json.dumps(payload).encode(),
         capture_output=True, timeout=60, env=env, cwd=cwd)
-    return proc.returncode, proc.stdout.decode()
+    return proc.returncode, proc.stdout.decode(), proc.stderr.decode()
 
 
 def make_repo(prefix="guard-repo-"):
@@ -136,9 +123,8 @@ def bash_payload(command, cwd=None):
 
 def model_context(out):
     """What reaches the model: hookSpecificOutput.additionalContext.
-    systemMessage is shown only to the human (and dropped by ZCode for
-    PreToolUse), so a warning or ask that lives only there never reaches
-    the agent."""
+    systemMessage is shown only to the human, so a warning or ask that
+    lives only there never reaches the agent."""
     hso = (out or {}).get("hookSpecificOutput", {})
     return hso.get("additionalContext", "") if hso.get(
         "hookEventName") == "PreToolUse" else ""
@@ -171,27 +157,6 @@ class GuardCase(unittest.TestCase):
         self.assertTrue((out or {}).get("systemMessage"))
         if needle:
             self.assertIn(needle, hso.get("permissionDecisionReason", ""))
-        return out
-
-    def assertZcodeDeny(self, script, command, needle=None, cwd=None):
-        """#458: the same guard as ZCode would run it (ZCODE_PROJECT_DIR
-        set), where the must-hold asks return deny. Also pins that the
-        reason rides additionalContext -- the one channel known to reach
-        a ZCode model (systemMessage is dropped there for PreToolUse)."""
-        rc, raw = run_hook_raw(script, zcode_payload(bash_payload(command, cwd)),
-                               zcode_env())
-        self.assertEqual(rc, 0)
-        out = json.loads(raw) if raw.strip() else None
-        hso = (out or {}).get("hookSpecificOutput", {})
-        self.assertEqual(
-            hso.get("permissionDecision"), "deny",
-            f"{script.name} did not deny under ZCode: {command!r}\n"
-            f"stdout was: {out}")
-        self.assertTrue((out or {}).get("systemMessage"))
-        if needle:
-            self.assertIn(needle, hso.get("permissionDecisionReason", ""))
-        self.assertTrue(model_context(out),
-                        f"{script.name} deny carries no additionalContext")
         return out
 
     def assertPass(self, script, command, cwd=None):
@@ -298,13 +263,22 @@ class SecretsGuardPreToolUse(GuardCase):
         allow = json.loads(SETTINGS.read_text())["permissions"]["allow"]
         for rule in allow:
             self.assertNotRegex(rule, r"^Bash\(nix\b", rule)
-            match = re.fullmatch(r"Bash\(just ([\w-]+) \*\)", rule)
+            match = re.fullmatch(r"Bash\(just (?:(agent) )?([\w-]+) \*\)", rule)
             if not match:
                 self.assertNotIn("*", rule, f"unexpected wildcard: {rule}")
                 continue
-            shown = subprocess.run(["just", "--show", match.group(1)], cwd=REPO,
+            module, recipe = match.groups()
+            target = f"{module}::{recipe}" if module else recipe
+            shown = subprocess.run(["just", "--show", target], cwd=REPO,
                                    capture_output=True, text=True).stdout
-            self.assertIn("[positional-arguments]", shown, rule)
+            self.assertTrue(shown.strip(), f"no such recipe: {rule}")
+            if module:
+                # The agent module sets positional-arguments for all of its
+                # recipes, which `just --show` does not print.
+                settings = (REPO / ".agents/scripts/agent.just").read_text()
+                self.assertRegex(settings, r"(?m)^set positional-arguments$", rule)
+            else:
+                self.assertIn("[positional-arguments]", shown, rule)
 
     def test_read_tool_denied_on_run_secrets(self):
         # The Bash hook never sees the Read tool. settings.json's deny
@@ -359,8 +333,8 @@ class SecretsGuardPreToolUse(GuardCase):
 
 
 class SecretsReadGuardPreToolUse(GuardCase):
-    """#458: ZCode has no permissions.deny, so the Read rules on
-    /run/secrets get a hook of their own, wired into both configs. A read
+    """The Read deny rules on the secrets tree have a hook beside them,
+    which also covers Grep and Glob. A read
     tool returns contents into the conversation, so unlike the Bash-side
     secrets guard there is no metadata exemption."""
     script = HOOKS / "secrets-read-guard-pretooluse.sh"
@@ -426,8 +400,8 @@ class SecretsReadGuardPreToolUse(GuardCase):
 class SecretsGuardPostToolUse(GuardCase):
     script = HOOKS / "secrets-guard-posttooluse.sh"
 
-    def run_tool_output(self, tool_response):
-        return run_guard(self.script, {"tool_name": "Bash",
+    def run_tool_output(self, tool_response, tool="Bash"):
+        return run_guard(self.script, {"tool_name": tool,
                                        "tool_input": {"command": "x"},
                                        "tool_response": tool_response})
 
@@ -450,6 +424,39 @@ class SecretsGuardPostToolUse(GuardCase):
     def test_private_key_block_flagged(self):
         self.assertBlock("-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n",
                          "private key")
+
+    def test_tokens_from_other_services_flagged(self):
+        # Shapes only, built from pieces so this file holds no token.
+        for needle, value in (
+                ("GitHub", "ghp_" + "a" * 36),
+                ("GitHub", "github_pat_" + "B" * 50),
+                ("Anthropic", "sk-ant-" + "c" * 24),
+                ("AWS", "AKIA" + "D" * 16)):
+            self.assertBlock(f"token: {value}\n", needle)
+
+    def test_read_grep_and_mcp_output_is_scanned(self):
+        key = "AGE-SECRET-KEY-" + "1ABCDEF023456789"
+        for tool, response in (
+                ("Read", {"type": "text", "file": {"filePath": "/x",
+                                                    "content": f"a\n{key}\n"}}),
+                ("Grep", {"mode": "content", "content": f"x:1:{key}"}),
+                ("mcp__x__y", {"content": [{"type": "text", "text": key}]}),
+                ("WebFetch", f"page text {key}")):
+            out = self.run_tool_output(response, tool)
+            self.assertEqual((out or {}).get("decision"), "block", tool)
+
+    def test_clean_read_output_not_flagged(self):
+        out = self.run_tool_output(
+            {"type": "text", "file": {"filePath": "/x", "content": "hello\n"}},
+            "Read")
+        self.assertIsNone(out)
+
+    def test_it_is_wired_for_the_read_side_tools(self):
+        config = json.loads(SETTINGS.read_text())["hooks"]["PostToolUse"]
+        matchers = [group["matcher"] for group in config for hook in group["hooks"]
+                    if hook["command"].endswith("secrets-guard-posttooluse.sh\"")]
+        self.assertTrue(any("Read" in matcher and "Grep" in matcher
+                            for matcher in matchers), matchers)
 
     def test_encrypted_blob_not_flagged(self):
         # ENC[...] is ciphertext, safe to show -- CLAUDE.md's Safety section.
@@ -538,9 +545,8 @@ class UntrustedOutputPostToolUse(GuardCase):
             "tool_response": {"result": '<untrusted source="web">\nx\n</untrusted>'}})
         self.assertIn("third-party text", self.reminder_for(out))
 
-    def test_it_is_wired_for_claude_code_and_zcode(self):
-        for config in (SETTINGS, REPO / ".zcode" / "config.json"):
-            self.assertIn("untrusted-output-posttooluse.sh", config.read_text())
+    def test_it_is_wired(self):
+        self.assertIn("untrusted-output-posttooluse.sh", SETTINGS.read_text())
 
 
 class GitGuardPreToolUse(GuardCase):
@@ -686,6 +692,12 @@ class GitGuardPreToolUse(GuardCase):
             f"g=git; cd '{spaced}'; $g reset --hard",
             f"cd '{spaced}'; $(which git) reset --hard",
             f"alias g=git; cd '{spaced}'; g reset --hard",
+            # A shell-option line is plain, but it does not make a later
+            # unreadable cd readable, and a set that carries more than
+            # option flags is outside the grammar.
+            f"set -e\ncd '{spaced}'\ngit reset --hard",
+            f"set -e $(cd '{spaced}'); git reset --hard",
+            f"set -- '{spaced}'; cd \"$1\"; git reset --hard",
         ):
             out = run_guard(self.script, bash_payload(cmd, clean))
             decision = (out or {}).get("hookSpecificOutput", {}).get(
@@ -703,7 +715,13 @@ class GitGuardPreToolUse(GuardCase):
                     f"cd {repo} && git reset --hard",
                     "git fetch origin && git reset --hard origin/experimental",
                     f"git -C {repo} checkout -- .",
-                    "git status --short\ngit reset --hard HEAD~0"):
+                    "git status --short\ngit reset --hard HEAD~0",
+                    # AGENTS.md asks for `set -e` first in a multi-step
+                    # command; a shell-option line does not move the repo
+                    "set -e\ngit reset --hard origin/experimental",
+                    f"set -euo pipefail\ncd {repo}\ngit reset --hard",
+                    "set -o pipefail; git status; git checkout -- .",
+                    "set -e && set +x && git reset --hard"):
             self.assertIsNone(run_guard(self.script, bash_payload(cmd, repo)),
                               cmd)
 
@@ -712,6 +730,80 @@ class GitGuardPreToolUse(GuardCase):
         # not clean, so it falls back to the ask.
         self.assertAsk(self.script, 'cd "$W" && git reset --hard',
                        "git status --short", cwd=self.repo())
+
+    def test_a_leading_assignment_is_followed(self):
+        # shell_vars.py: a plain path the command assigns at its start is
+        # the repo the shell uses, so the guard checks that repo.
+        clean, dirty = self.repo(), self.repo()
+        (dirty / "tracked.txt").write_text("changed\n")
+        for cmd in (f"set -e\nrepo={clean}\ngit -C \"$repo\" checkout -- .",
+                    f"repo={clean}; git -C $repo reset --hard",
+                    f"top={clean.parent}\nrepo=$top/{clean.name}\n"
+                    f"git -C ${{repo}} clean -fd"):
+            self.assertIsNone(run_guard(self.script, bash_payload(cmd, dirty)),
+                              cmd)
+        self.assertDeny(self.script,
+                        f"repo={dirty}\ngit -C \"$repo\" reset --hard",
+                        "tracked.txt", cwd=clean)
+
+    def test_an_assignment_that_is_not_certain_still_asks(self):
+        # Each shape leaves the variable's value open (rebound, assigned
+        # later, uppercase, single-quoted use, a heredoc), so the
+        # command's repo stays unknown and the guard asks or denies.
+        clean, dirty = self.repo(), self.repo()
+        (dirty / "tracked.txt").write_text("changed\n")
+        for cmd in (
+                f"repo={clean}; repo={dirty}x; git -C $repo reset --hard",
+                f"repo={clean}; for repo in {dirty}; do git -C $repo reset --hard; done",
+                f"cd {clean}; repo={clean}; git -C $repo reset --hard",
+                f"REPO={clean}; git -C $REPO reset --hard",
+                f"repo={clean}; bash -c 'git -C $repo reset --hard'",
+                f"repo={clean}; bash <<'EOF'\ngit -C $repo reset --hard\nEOF",
+                f"repo={clean}; unset repo; git -C $repo reset --hard",
+                f"repo=$(echo {clean}); git -C $repo reset --hard",
+                f"repo={clean} git -C $repo reset --hard"):
+            out = run_guard(self.script, bash_payload(cmd, dirty))
+            decision = (out or {}).get("hookSpecificOutput", {}).get(
+                "permissionDecision")
+            self.assertIn(decision, ("ask", "deny"),
+                          f"allowed silently: {cmd!r}\nstdout was: {out}")
+
+    def test_a_commit_message_quoting_a_discarding_command_passes(self):
+        # heredoc_data.py: the body of a heredoc only a commit-message
+        # reader reads is a message. A commit's tree is dirty, so reading
+        # the message as a command denied the commit (2026-12-21).
+        repo = self.repo()
+        (repo / "tracked.txt").write_text("changed\n")
+        message = "fix: stop asking\n\nThe guard asked on git reset --hard and git checkout -- .\n"
+        for opener in ("just agent commit -- tracked.txt <<'EOF'",
+                       "git commit -F - -- tracked.txt <<'EOF'",
+                       "git -C . commit --file=- <<\"EOF\""):
+            cmd = f"{opener}\n{message}EOF"
+            self.assertIsNone(run_guard(self.script, bash_payload(cmd, repo)),
+                              cmd)
+
+    def test_a_heredoc_that_may_run_still_denies(self):
+        # A heredoc that feeds anything but a message reader, or a reader
+        # line with more on it, is read as before.
+        repo = self.repo()
+        (repo / "tracked.txt").write_text("changed\n")
+        body = "git reset --hard\n"
+        for opener in ("bash <<'EOF'",
+                       "python3 - <<'EOF'",
+                       "just agent commit -- x <<'EOF' | bash",
+                       "cat <<'EOF' | bash",
+                       "git commit -F - <<'EOF'; bash <<'MORE'",
+                       "git commit -m x <<'EOF'"):
+            cmd = f"{opener}\n{body}EOF"
+            out = run_guard(self.script, bash_payload(cmd, repo))
+            decision = (out or {}).get("hookSpecificOutput", {}).get(
+                "permissionDecision")
+            self.assertIn(decision, ("ask", "deny"),
+                          f"allowed silently: {cmd!r}\nstdout was: {out}")
+        # After a message heredoc ends, the next line is a command again.
+        self.assertDeny(self.script,
+                        "just agent commit -- x <<'EOF'\nmsg\nEOF\n"
+                        "git reset --hard", "tracked.txt", cwd=repo)
 
     def test_not_a_repo_asks(self):
         directory = pathlib.Path(tempfile.mkdtemp(prefix="git-guard-norepo-"))
@@ -1055,91 +1147,158 @@ class GitGuardPreToolUse(GuardCase):
         self.assertIn("DESTRUCTIVE GIT COMMAND",
                       (out or {}).get("systemMessage", ""))
 
-    # --- #458: the same asks under ZCode ----------------------------------
-    # ZCode treats permissionDecision "ask" as allow, so every tier-2 ask
-    # except the two routine steps returns deny when ZCODE_PROJECT_DIR is
-    # set. The ask tests above run without it (run_guard strips it),
-    # pinning Claude Code's ask-everywhere side of the split.
-
-    def test_zcode_hardens_must_hold_asks_to_deny(self):
-        repo = self.repo()
-        git(repo, "branch", "other")
-        for cmd in ("git push -f origin main",
-                    "git push --mirror origin",
-                    "git branch -D stale-branch",
-                    "git stash drop stash@{0}",
-                    "git restore .",
-                    "git read-tree -u --reset HEAD",
-                    "git checkout -B other",
-                    'cd "$W" && git reset --hard'):
-            out = self.assertZcodeDeny(self.script, cmd, cwd=repo)
-            self.assertIn(
-                "run it by hand",
-                out["hookSpecificOutput"]["permissionDecisionReason"], cmd)
-
-    def test_ask_capability_overrides_the_sniffing(self):
-        # An adapter exports GUARD_ASK_ENFORCED; it wins over payload
-        # sniffing in both directions.
-        cmd = "git push -f origin main"
-        env = {name: entry for name, entry in zcode_env().items() if name != "ZCODE_PROJECT_DIR"}
-        for value, want in (("0", "deny"), ("1", "ask")):
-            for payload in (bash_payload(cmd), zcode_payload(bash_payload(cmd))):
-                rc, raw = run_hook_raw(self.script, payload,
-                                       {**env, "GUARD_ASK_ENFORCED": value})
-                self.assertEqual(rc, 0)
-                got = json.loads(raw)["hookSpecificOutput"]["permissionDecision"]
-                self.assertEqual(got, want, f"{value} {payload.keys()}")
-
-    def test_zcode_keeps_the_routine_two_as_ask(self):
-        # ship's post-merge cleanup and use-a-worktree's teardown have a
-        # routine documented flow: under ZCode they stay advisory, the
-        # reason still reaching the model as context (#456).
-        for cmd in ("git push origin --delete some-branch",
-                    "git worktree remove --force /tmp/wt-x"):
-            rc, raw = run_hook_raw(self.script, zcode_payload(bash_payload(cmd)),
-                                   zcode_env())
-            self.assertEqual(rc, 0)
-            out = json.loads(raw)
-            hso = out["hookSpecificOutput"]
-            self.assertEqual(hso["permissionDecision"], "ask", cmd)
-            self.assertIn("DESTRUCTIVE GIT COMMAND", out["systemMessage"])
-            self.assertTrue(model_context(out), cmd)
-
-    def test_zcode_routine_exception_needs_a_single_command(self):
-        for cmd in ("git push origin --delete foo && git branch -D bar",
-                    "git push origin --delete foo; git reset --hard origin/x",
-                    "git push origin --delete experimental",
-                    "git push origin :main",
-                    "git push origin --delete 'main'",
-                    'git push origin --delete "experimental"',
-                    "git worktree remove --force /tmp/wt-x && git stash clear"):
-            self.assertZcodeDeny(self.script, cmd)
-
-    def test_inherited_zcode_env_does_not_flip_claude_code(self):
-        # A Claude Code session started from a ZCode terminal inherits
-        # ZCODE_PROJECT_DIR; its snake_case payload keeps asks as asks.
-        rc, raw = run_hook_raw(self.script,
-                               bash_payload("git branch -D stale-branch"),
-                               zcode_env())
-        self.assertEqual(json.loads(raw)["hookSpecificOutput"]
-                         ["permissionDecision"], "ask")
-
-    def test_zcode_tier1_deny_unchanged(self):
-        # Tier 1 denied before #458 and must not be downgraded to an ask
-        # by the new decision logic.
-        repo = self.repo()
-        (repo / "tracked.txt").write_text("changed\n")
-        rc, raw = run_hook_raw(self.script,
-                               zcode_payload(bash_payload("git reset --hard", repo)),
-                               zcode_env())
-        self.assertEqual(rc, 0)
-        self.assertEqual(json.loads(raw)["hookSpecificOutput"]
-                         ["permissionDecision"], "deny")
-
     def test_benign_commands_pass(self):
         for cmd in ("git status -sb", "git add -A", "git log --oneline -5",
                     "just build"):
             self.assertPass(self.script, cmd)
+
+
+class WorkflowGuard(GuardCase):
+    """workflow-guard-pretooluse.py: worktree use, pushes to main, and gh
+    filings against another repo."""
+    script = HOOKS / "workflow-guard-pretooluse.py"
+
+    def setUp(self):
+        self.main = make_repo("workflow-main-")
+        self.addCleanup(shutil.rmtree, self.main, ignore_errors=True)
+        git(self.main, "remote", "add", "origin",
+            "https://github.com/NireBryce/nixos-configs.git")
+        self.linked = pathlib.Path(tempfile.mkdtemp(prefix="workflow-wt-"))
+        self.addCleanup(shutil.rmtree, self.linked, ignore_errors=True)
+        shutil.rmtree(self.linked)
+        git(self.main, "worktree", "add", "-q", "-b", "feat/x",
+            str(self.linked))
+        self.other = make_repo("workflow-other-")
+        self.addCleanup(shutil.rmtree, self.other, ignore_errors=True)
+        git(self.other, "remote", "add", "origin",
+            "https://github.com/someone/else.git")
+
+    def run_hook(self, command, cwd):
+        env = {name: value for name, value in os.environ.items()
+               if not name.startswith("JUST_")}
+        env["CLAUDE_PROJECT_DIR"] = str(self.main)
+        proc = subprocess.run(
+            ["python3", str(self.script)],
+            input=json.dumps(bash_payload(command, cwd)).encode(),
+            capture_output=True, timeout=60, env=env, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode())
+        out = proc.stdout.decode()
+        return json.loads(out) if out.strip() else None
+
+    def decision(self, command, cwd=None):
+        out = self.run_hook(command, cwd or self.main)
+        return (out or {}).get("hookSpecificOutput", {}).get(
+            "permissionDecision")
+
+    def assertDecision(self, expected, command, cwd=None):
+        self.assertEqual(self.decision(command, cwd), expected, command)
+
+    def test_branch_moving_git_in_the_shared_checkout_asks(self):
+        for command in ("git commit -m x", "git merge feat/x",
+                        "git rebase experimental", "git cherry-pick abc",
+                        "git checkout -b new", "git switch -c new",
+                        "git -C %s commit -m x" % self.main,
+                        "cd %s && git commit -m x" % self.main,
+                        "GIT_AUTHOR_NAME=a git commit -m x"):
+            self.assertDecision("ask", command)
+
+    def test_the_ask_reaches_the_model(self):
+        out = self.run_hook("git commit -m x", self.main)
+        self.assertIn("worktree", model_context(out))
+        self.assertTrue(out["systemMessage"])
+
+    def test_a_linked_worktree_passes(self):
+        for command in ("git commit -m x", "git checkout -b new",
+                        "git merge experimental"):
+            self.assertDecision(None, command, self.linked)
+
+    def test_git_c_from_a_worktree_into_the_shared_checkout_asks(self):
+        self.assertDecision("ask", "git -C %s commit -m x" % self.main,
+                            self.linked)
+
+    def test_another_repo_passes(self):
+        self.assertDecision(None, "git commit -m x", self.other)
+
+    def test_read_and_staging_commands_pass(self):
+        for command in ("git status -sb", "git log --oneline", "git add -A",
+                        "git diff", "git fetch origin", "git checkout main",
+                        "git switch experimental",
+                        "git worktree add ../wt -b feat/y"):
+            self.assertDecision(None, command)
+
+    def test_words_inside_quotes_and_heredocs_are_not_commands(self):
+        for command in ("echo 'git commit -m x'",
+                        "grep -r \"git push origin main\" .",
+                        "cat > note.md <<'EOF'\ngit commit -m x\n"
+                        "git push origin main\nEOF"):
+            self.assertDecision(None, command)
+
+    def test_push_to_main_denies(self):
+        for command in ("git push origin main", "git push origin HEAD:main",
+                        "git push origin +main",
+                        "git push origin feat/x:refs/heads/main",
+                        "git push --force-with-lease origin main",
+                        "git push origin experimental main"):
+            out = self.run_hook(command, self.linked)
+            self.assertEqual(out["hookSpecificOutput"]["permissionDecision"],
+                             "deny", command)
+            self.assertIn("pull request", model_context(out), command)
+
+    def test_bare_push_on_main_denies(self):
+        self.assertEqual(git(self.main, "branch", "--show-current").strip(),
+                         "main")
+        for command in ("git push", "git push origin", "git push origin HEAD"):
+            self.assertDecision("deny", command)
+
+    def test_pushes_elsewhere_pass(self):
+        for command in ("git push origin experimental",
+                        "git push -u origin feat/x",
+                        "git push --force-with-lease origin feat/x",
+                        "git push origin HEAD:experimental",
+                        "git push origin feat/main-fix",
+                        "git push origin mainline"):
+            self.assertDecision(None, command, self.linked)
+
+    def test_bare_push_off_main_passes(self):
+        self.assertDecision(None, "git push", self.linked)
+        self.assertDecision(None, "git push origin", self.linked)
+
+    def test_gh_changes_to_another_repo_ask(self):
+        for command in ("gh issue create -R someone/else --title x",
+                        "gh -R someone/else issue create --title x",
+                        "gh issue comment 3 --repo=someone/else -b x",
+                        "gh pr create --repo someone/else",
+                        "gh api -X POST repos/someone/else/issues -f title=x",
+                        "gh api repos/someone/else/issues -f title=x",
+                        "gh api --method DELETE repos/someone/else/issues/1"):
+            self.assertDecision("ask", command, self.linked)
+        self.assertDecision("ask", "gh issue create --title x", self.other)
+
+    def test_gh_in_this_repo_and_reads_pass(self):
+        for command in ("gh issue create -R NireBryce/nixos-configs --title x",
+                        "gh issue create --title x",
+                        "gh pr create --base experimental",
+                        "gh api repos/NireBryce/nixos-configs/issues -f title=x",
+                        "gh issue view 3 -R someone/else",
+                        "gh issue list --repo someone/else",
+                        "gh pr diff 4 -R someone/else",
+                        "gh api repos/someone/else/issues",
+                        "gh api -X GET repos/someone/else/issues -f per_page=5",
+                        "gh auth status"):
+            self.assertDecision(None, command, self.linked)
+        self.assertDecision(None, "gh issue view 3", self.other)
+
+    def test_gh_pr_targeting_main_asks(self):
+        for command in ("gh pr create --base main",
+                        "gh pr create -B main --title x",
+                        "gh pr create --base=main"):
+            self.assertDecision("ask", command, self.linked)
+
+    def test_unparseable_input_passes(self):
+        self.assertDecision(None, "git commit -m 'unterminated")
+        proc = subprocess.run(["python3", str(self.script)], input=b"not json",
+                              capture_output=True, check=False)
+        self.assertEqual((proc.returncode, proc.stdout), (0, b""))
 
 
 class ImpermanenceEditGuard(unittest.TestCase):
@@ -1195,6 +1354,34 @@ class ImpermanenceEditGuard(unittest.TestCase):
     def test_missing_path_passes(self):
         self.assertIsNone(self.run_edit(""))
 
+    def run_bash(self, command):
+        return run_guard(self.script, bash_payload(command))
+
+    def test_bash_writes_into_a_guarded_tree_warn(self):
+        for command in (f"sed -i 's/a/b/' {self.GUARDED[0]}",
+                        f"echo x | tee {self.GUARDED[1]}",
+                        f"cp /tmp/x.nix {self.GUARDED[1]}",
+                        f"rm -f {self.GUARDED[0]}",
+                        f"echo x > {self.GUARDED[1]}",
+                        f"perl -pi -e 's/a/b/' {self.GUARDED[0]}",
+                        f"git mv {self.GUARDED[0]} /tmp/x"):
+            out = self.run_bash(command)
+            self.assertIn("PROTECTED-CONFIG EDIT", model_context(out), command)
+
+    def test_bash_reads_and_other_paths_pass(self):
+        for command in (f"cat {self.GUARDED[0]}",
+                        f"grep -n boot {self.GUARDED[1]}",
+                        "git log --oneline -- flake/modules/general-config/impermanence",
+                        "sed -i 's/a/b/' flake/modules/general-config/system/foo.nix",
+                        "ls flake/modules/general-config/impermanence/"):
+            self.assertIsNone(self.run_bash(command), command)
+
+    def test_it_is_wired_for_bash_and_edits(self):
+        config = json.loads(SETTINGS.read_text())["hooks"]["PreToolUse"]
+        matchers = [group["matcher"] for group in config for hook in group["hooks"]
+                    if hook["command"].endswith("impermanence-edit-guard-pretooluse.sh\"")]
+        self.assertEqual(sorted(matchers), ["Bash", "Edit|Write|MultiEdit"])
+
 
 class NixUntrackedGuard(GuardCase):
     script = HOOKS / "nix-untracked-guard-pretooluse.sh"
@@ -1244,6 +1431,30 @@ class NixUntrackedGuard(GuardCase):
         (self.repo / "new-module.nix").write_text("{ }\n")
         out = self.guard("nix develop")
         self.assertIn("UNTRACKED", (out or {}).get("systemMessage", ""))
+
+    def test_options_before_the_subcommand_still_warn(self):
+        (self.repo / "new-module.nix").write_text("{ }\n")
+        for cmd in ("nix --option sandbox false eval --raw .#x",
+                    "nix --extra-experimental-features nix-command build .#x",
+                    "just host=nire-cube build",
+                    "just host=nire-cube other=x fingerprint"):
+            out = self.guard(cmd)
+            self.assertIn("UNTRACKED", (out or {}).get("systemMessage", ""), cmd)
+
+    def test_the_same_files_warn_once_per_session(self):
+        (self.repo / "new-module.nix").write_text("{ }\n")
+        runtime = tempfile.mkdtemp(prefix="untracked-state-")
+        self.addCleanup(shutil.rmtree, runtime, ignore_errors=True)
+        payload = {**bash_payload("nix eval --raw .#x", self.repo),
+                   "session_id": "once-test"}
+        with mock.patch.dict(os.environ, {"XDG_RUNTIME_DIR": runtime}):
+            first = run_guard(self.script, payload)
+            second = run_guard(self.script, payload)
+            (self.repo / "another.nix").write_text("{ }\n")
+            third = run_guard(self.script, payload)
+        self.assertIn("UNTRACKED", (first or {}).get("systemMessage", ""))
+        self.assertIsNone(second)
+        self.assertIn("another.nix", model_context(third))
 
     def test_non_evaluating_nix_commands_pass(self):
         (self.repo / "new-module.nix").write_text("{ }\n")
@@ -1388,115 +1599,44 @@ class JustGuardPreToolUse(GuardCase):
                     "printf '%s\\n' \"it's just text\" > /tmp/m.txt"):
             self.assertPass(self.script, cmd, cwd=REPO)
 
-    def test_zcode_stays_silent(self):
-        # This guard protects Claude Code's allow rules; ZCode reads none,
-        # so under it the guard must not deny (or ask) anything -- least of
-        # all ordinary piped recipes and prose it can't parse.
-        foreign_repo = self.foreign()
-        for cmd, cwd in (("just preflight", foreign_repo),
-                         (f"cd {foreign_repo} && just preflight", REPO),
-                         ("just agent recurring export 2>&1 | tail -1", REPO),
-                         ("git commit -m 'just a note'", REPO)):
-            rc, raw = run_hook_raw(self.script, zcode_payload(bash_payload(cmd, cwd)),
-                                   zcode_env())
-            self.assertEqual((rc, raw.strip()), (0, ""), cmd)
-
-    def test_inherited_zcode_env_keeps_guarding_claude_code(self):
-        foreign_repo = self.foreign()
-        rc, raw = run_hook_raw(self.script, bash_payload("just preflight", foreign_repo),
-                               zcode_env())
-        self.assertEqual(json.loads(raw)["hookSpecificOutput"]
-                         ["permissionDecision"], "ask")
-
-    def test_zcode_repo_recipes_still_pass(self):
-        # The deny must not reach this repo's own recipes.
-        for cmd in ("just preflight", "just agent where"):
-            rc, raw = run_hook_raw(self.script, zcode_payload(bash_payload(cmd, REPO)),
-                                   zcode_env())
-            self.assertEqual((rc, raw.strip()), (0, ""), cmd)
-
-
-class ZcodeCanary(GuardCase):
-    """The guards' ZCode detection keys on camelCase payload fields an
-    upgrade can rename -- failing open: ZCode sessions would silently
-    lose the deny-under-ZCode behaviour. The canary cross-checks the
-    payload against the inherited ZCODE_PROJECT_DIR and alarms while
-    they disagree; these pins cover which disagreements alarm."""
-
-    script = HOOKS / "zcode-canary-pretooluse.sh"
-
-    def canary(self, payload, env):
-        rc, raw = run_hook_raw(self.script, payload, env)
-        self.assertEqual(rc, 0)
-        return json.loads(raw) if raw.strip() else None
-
-    def test_mismatch_alarms(self):
-        # The environment says ZCode, the payload looks like Claude
-        # Code's (snake_case only): either Claude Code inherited the
-        # variable or a ZCode upgrade changed the shape -- the alarm
-        # says so either way, to the human and the model.
-        out = self.canary(bash_payload("git status -sb"), zcode_env())
-        self.assertIn("ZCODE DETECTION MISMATCH",
-                      (out or {}).get("systemMessage", ""))
-        self.assertIn("live hook check", model_context(out))
-
-    def test_real_zcode_shape_is_silent(self):
-        # Payload fields present and the variable set: ZCode as it is
-        # today, nothing disarmed, nothing to say.
-        self.assertIsNone(self.canary(
-            zcode_payload(bash_payload("git status -sb")), zcode_env()))
-
-    def test_claude_code_without_the_variable_is_silent(self):
-        # Plain snake_case payload and no ZCODE_PROJECT_DIR: plain
-        # Claude Code, however the ambient environment looks (run_guard's
-        # stripping is repeated here -- the canary's whole job is reading
-        # this variable, so the fixture sets it explicitly either way).
-        env = {name: value for name, value in os.environ.items()
-               if not name.startswith("JUST_") and name != "ZCODE_PROJECT_DIR"}
-        self.assertIsNone(self.canary(bash_payload("git status -sb"), env))
-
-    # The jq filter each hook uses to tell a ZCode payload apart.
-    DETECTION = re.compile(r"""jq -r '([^']*has\("hookEventName"\)[^']*)'""")
-
-    def detection(self, text):
-        return self.DETECTION.findall(text)
-
-    def test_detection_matches_the_guards(self):
-        # The canary is only as good as its copy of the guards' detection:
-        # update git-guard and just-guard after a ZCode change but not the
-        # canary, and it false-alarms or misses the real shape change.
-        # Exactly one copy per file, all three identical.
-        found = {name: self.detection((HOOKS / name).read_text())
-                 for name in ("zcode-canary-pretooluse.sh",
-                              "git-guard-pretooluse.sh",
-                              "just-guard-pretooluse.sh")}
-        for name, exprs in found.items():
-            self.assertEqual(len(exprs), 1, f"{name}: {exprs}")
-        self.assertEqual(len({error[0] for error in found.values()}), 1, found)
-
-    def test_detection_extractor_sees_a_drifted_copy(self):
-        # The pin above is only meaningful if the extractor tells two
-        # different filters apart.
-        text = self.script.read_text()
-        drifted = text.replace('has("transcriptPath")',
-                               'has("transcript_path_v2")')
-        self.assertNotEqual(self.detection(text), self.detection(drifted))
-        self.assertEqual(len(self.detection(drifted)), 1)
-
-
 class CommitMsgHook(unittest.TestCase):
     script = GIT_HOOKS / "commit-msg"
 
-    def run_hook(self, message):
+    def run_hook(self, message, claude_code=False):
         fd, path = tempfile.mkstemp(suffix=".msg")
         os.close(fd)
         pathlib.Path(path).write_text(message)
+        env = {name: value for name, value in os.environ.items()
+               if name != "CLAUDECODE"}
+        if claude_code:
+            env["CLAUDECODE"] = "1"
         try:
             subprocess.run(["bash", str(self.script), path], check=True,
-                           capture_output=True, timeout=30)
+                           capture_output=True, timeout=30, env=env)
             return pathlib.Path(path).read_text()
         finally:
             os.unlink(path)
+
+    def test_missing_trailer_is_added_inside_claude_code(self):
+        out = self.run_hook("subject\n\nbody line\n", claude_code=True)
+        self.assertTrue(out.rstrip().endswith("\n\nCo-Authored-By: Claude"), out)
+
+    def test_missing_trailer_joins_an_existing_trailer_block(self):
+        out = self.run_hook("subject\n\nbody\n\nSigned-off-by: a <a@b>\n",
+                            claude_code=True)
+        self.assertIn("Signed-off-by: a <a@b>\nCo-Authored-By: Claude\n", out)
+
+    def test_missing_trailer_is_left_alone_outside_claude_code(self):
+        message = "subject\n\nbody line\n"
+        self.assertEqual(self.run_hook(message), message)
+
+    def test_other_agents_trailer_is_not_doubled(self):
+        message = "subject\n\nCo-Authored-By: opencode\n"
+        self.assertEqual(self.run_hook(message, claude_code=True), message)
+
+    def test_canonical_trailer_is_not_doubled(self):
+        message = "subject\n\nCo-Authored-By: Claude\n"
+        self.assertEqual(self.run_hook(message, claude_code=True), message)
 
     def test_model_name_trailer_is_corrected(self):
         # 82 wrong "Sonnet 5" and 54 wrong "Opus 5" trailers in the log --
@@ -1686,7 +1826,7 @@ class SessionStart(unittest.TestCase):
 
     def test_reports_behind_origin_experimental(self):
         # #458: a separate clone announces its staleness against the
-        # last-fetched ref (ZCode's workspace acted on state this checkout
+        # last-fetched ref (a separate clone once acted on state this checkout
         # did not have during #448). Only on experimental itself.
         git(self.repo, "switch", "-qc", "experimental")
         git(self.repo, "-c", "user.email=t@t", "-c", "user.name=t",
@@ -1779,6 +1919,9 @@ class EditCheck(unittest.TestCase):
         (self.repo / "flake/scripts").mkdir(parents=True)
         shutil.copy(REPO / "flake/scripts/factcheck.sh",
                     self.repo / "flake/scripts/factcheck.sh")
+        # siblings is a bundled factcheck plugin that runs only when the
+        # config lists it, as the repo's own factcheck.toml does.
+        self.write("factcheck.toml", '[plugins]\nbundled = ["siblings"]\n')
         self.write("wiki/page.md", "# P\n\n_Last modified: 2026-09-29_\n\n"
                    "See [page-for-agents.md](page-for-agents.md).\n")
         self.write("wiki/page-for-agents.md",
@@ -1794,6 +1937,127 @@ class EditCheck(unittest.TestCase):
     def test_other_files_are_silent(self):
         self.write("README.md", "x\n")
         self.assertEqual(self.edit("README.md"), "")
+
+
+class ShellVars(unittest.TestCase):
+    """shell_vars.py, which git-guard uses to follow a path the command
+    assigns at its start. Wrong output there makes the guard check the
+    wrong repo, so every uncertain shape must come back unchanged."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(HOOKS))
+        try:
+            import shell_vars
+        finally:
+            sys.path.remove(str(HOOKS))
+        cls.mod = shell_vars
+
+    def test_resolves_a_leading_assignment(self):
+        self.assertEqual(
+            self.mod.resolve('set -e\nrepo=/a/b\ngit -C "$repo" status'),
+            "set -e\ngit -C /a/b status")
+        self.assertEqual(
+            self.mod.resolve("top=/a; repo=$top/b && git -C ${repo} status"),
+            "git -C /a/b status")
+
+    def test_a_reference_inside_a_longer_double_quoted_word_keeps_quotes(self):
+        self.assertEqual(self.mod.resolve('repo=/a; echo "in $repo now"'),
+                         'echo "in /a now"')
+
+    def test_leading_tilde_expands(self):
+        home = os.path.expanduser("~")
+        self.assertEqual(self.mod.resolve("repo=~/x; git -C $repo status"),
+                         f"git -C {home}/x status")
+
+    def test_uncertain_shapes_come_back_unchanged(self):
+        for command in (
+                "git status",
+                "cd /x; repo=/a; git -C $repo status",
+                "REPO=/a; git -C $REPO status",
+                "repo=/a git -C $repo status",
+                "repo=$(pwd); git -C $repo status",
+                "repo='/a'; git -C $repo status",
+                "repo=/a/*; git -C $repo status",
+                "repo=$other/a; git -C $repo status",
+                "repo=/a~b; git -C $repo status",
+                "repo=/a; repo=/b; x=1; repo=/c; read repo; git -C $repo status",
+                "repo=/a; unset repo; git -C $repo status",
+                "repo=/a; export repo=/b; git -C $repo status",
+                "repo=/a; for repo in /b; do git -C $repo status; done",
+                "repo=/a; echo ${repo:=/b}; git -C $repo status",
+                "repo=/a; eval 'repo=/b'; git -C $repo status",
+                "repo=/a; bash <<'EOF'\ngit -C $repo status\nEOF",
+                "repo=/a; echo `pwd`; git -C $repo status",
+                "repo=/a; printf -v repo %s /b; git -C $repo status",
+                "repo=/a; mapfile -t repo < f; git -C $repo status",
+                "repo=/a; readarray repo < f; git -C $repo status",
+                "repo=/a; getopts ab repo; git -C $repo status",
+                "repo=/a; (( repo = 1 )); git -C $repo status",
+                "repo=/a; let 'repo = 1'; git -C $repo status",
+                "repo=/a; wait -p repo; git -C $repo status",
+                "repo=/a; coproc repo { true; }; git -C $repo status",
+                "repo=/a; . ./f.sh; git -C $repo status",
+                "repo=/a; if true; then . ./f.sh; fi; git -C $repo status",
+                "repo=/a || git -C $repo status"):
+            self.assertEqual(self.mod.resolve(command), command, command)
+
+    def test_single_quotes_and_escapes_are_not_substituted(self):
+        self.assertEqual(
+            self.mod.resolve("repo=/a; bash -c 'git -C $repo status'; echo \\$repo"),
+            "bash -c 'git -C $repo status'; echo \\$repo")
+
+    def test_reads_stdin_and_writes_stdout(self):
+        result = subprocess.run([sys.executable, str(HOOKS / "shell_vars.py")],
+                                input="repo=/a; git -C $repo status",
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout, "git -C /a status")
+
+
+class HeredocData(unittest.TestCase):
+    """heredoc_data.py, which git-guard uses to skip commit-message
+    heredoc bodies. Anything it is unsure of must come back unchanged."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(HOOKS))
+        try:
+            import heredoc_data
+        finally:
+            sys.path.remove(str(HOOKS))
+        cls.mod = heredoc_data
+
+    def test_strips_a_message_body_and_its_terminator(self):
+        self.assertEqual(
+            self.mod.strip("just agent commit -- a b <<'EOF'\nline one\n"
+                           "line two\nEOF\ngit status"),
+            "just agent commit -- a b <<'EOF'\ngit status")
+        self.assertEqual(
+            self.mod.strip('git commit -F - <<-"END"\n\tbody\n\tEND'),
+            'git commit -F - <<-"END"')
+
+    def test_other_heredocs_come_back_unchanged(self):
+        for command in (
+                "bash <<'EOF'\nbody\nEOF",
+                "python3 - <<'EOF'\nbody\nEOF",
+                "cat > file <<'EOF'\nbody\nEOF",
+                "git commit -m x <<'EOF'\nbody\nEOF",
+                "just agent commit -- x <<'EOF' | bash\nbody\nEOF",
+                "just agent commit -- $(pwd) <<'EOF'\nbody\nEOF",
+                "true; just agent commit -- x <<'EOF'\nbody\nEOF",
+                "just agent commit <<'EOF' <<'TWO'\nbody\nEOF\nTWO",
+                "just agent commit -- x <<'EOF'\nno terminator",
+                "just agent commit -- x <<'EOF'\n\tbody\n\tEOF",
+                "just agent commit -- x <<EOF\nbody\nEOF",
+                "git commit -F - <<-END\n\tbody\n\tEND"):
+            self.assertEqual(self.mod.strip(command), command, command)
+
+    def test_reads_stdin_and_writes_stdout(self):
+        result = subprocess.run(
+            [sys.executable, str(HOOKS / "heredoc_data.py")],
+            input="just agent commit -- x <<'EOF'\nbody\nEOF",
+            capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout, "just agent commit -- x <<'EOF'")
 
 
 class NixShellInterp(unittest.TestCase):
@@ -1872,6 +2136,15 @@ class Wiring(unittest.TestCase):
                          "a guard exists on disk but is not wired into "
                          "settings.json (or vice versa)")
 
+    def test_every_hook_has_a_timeout(self):
+        # A hook with none waits out the harness default (minutes) when a
+        # git call or a slow filesystem stalls it.
+        config = json.loads(SETTINGS.read_text())
+        for event, groups in config["hooks"].items():
+            for group in groups:
+                for hook in group["hooks"]:
+                    self.assertIn("timeout", hook, f"{event}: {hook['command']}")
+
     def test_no_fail_open_wrappers(self):
         # `2>/dev/null || true` hid every hook failure until 2026-09-29.
         # Exit code and JSON are the decision channel; a crash should show
@@ -1900,6 +2173,99 @@ class Wiring(unittest.TestCase):
                 compile(script.read_text(), str(script), "exec")
 
 
+class ChoicesReminderStop(unittest.TestCase):
+    """choices-reminder-stop.py: a turn that changed something and reported
+    no 'Choices I made' section gets one nudge, never two."""
+    script = HOOKS / "choices-reminder-stop.py"
+
+    def setUp(self):
+        directory = tempfile.mkdtemp(prefix="stop-hook-")
+        self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
+        self.transcript = pathlib.Path(directory) / "t.jsonl"
+
+    @staticmethod
+    def user(text):
+        return {"type": "user", "message": {"role": "user", "content": text}}
+
+    @staticmethod
+    def tool_result():
+        return {"type": "user", "message": {"role": "user", "content": [
+            {"type": "tool_result", "tool_use_id": "x", "content": "ok"}]}}
+
+    @staticmethod
+    def assistant(*blocks):
+        return {"type": "assistant",
+                "message": {"role": "assistant", "content": list(blocks)}}
+
+    @staticmethod
+    def text(body):
+        return {"type": "text", "text": body}
+
+    @staticmethod
+    def tool(name, **tool_input):
+        return {"type": "tool_use", "id": "x", "name": name,
+                "input": tool_input}
+
+    def stop(self, entries, active=False):
+        self.transcript.write_text(
+            "\n".join(json.dumps(entry) for entry in entries) + "\n")
+        proc = subprocess.run(
+            ["python3", str(self.script)], capture_output=True, timeout=30,
+            input=json.dumps({"transcript_path": str(self.transcript),
+                              "stop_hook_active": active}).encode(),
+            check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode())
+        out = proc.stdout.decode()
+        return json.loads(out) if out.strip() else None
+
+    def test_an_edit_with_no_section_blocks_once(self):
+        entries = [self.user("do it"),
+                   self.assistant(self.tool("Edit", file_path="/x")),
+                   self.tool_result(), self.assistant(self.text("done"))]
+        out = self.stop(entries)
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("Choices I made", out["reason"])
+        self.assertIsNone(self.stop(entries, active=True))
+
+    def test_state_changing_commands_count(self):
+        for command in ("git commit -m x", "git -C /r push origin feat/x",
+                        "gh pr create --title x", "just switch",
+                        "just host=nire-cube boot", "sed -i s/a/b/ f"):
+            entries = [self.user("do it"),
+                       self.assistant(self.tool("Bash", command=command)),
+                       self.tool_result(), self.assistant(self.text("done"))]
+            self.assertEqual(self.stop(entries)["decision"], "block", command)
+
+    def test_the_section_in_the_turn_passes(self):
+        entries = [self.user("do it"),
+                   self.assistant(self.tool("Write", file_path="/x")),
+                   self.tool_result(),
+                   self.assistant(self.text(
+                       "done\n\nChoices I made that you didn't ask for\n- x"))]
+        self.assertIsNone(self.stop(entries))
+
+    def test_read_only_turns_pass(self):
+        entries = [self.user("what is x"),
+                   self.assistant(self.tool("Read", file_path="/x"),
+                                  self.tool("Bash", command="git status")),
+                   self.tool_result(), self.assistant(self.text("it is y"))]
+        self.assertIsNone(self.stop(entries))
+
+    def test_only_the_current_turn_counts(self):
+        entries = [self.user("first"),
+                   self.assistant(self.tool("Edit", file_path="/x")),
+                   self.tool_result(), self.assistant(self.text("done")),
+                   self.user("and a question"),
+                   self.assistant(self.text("an answer"))]
+        self.assertIsNone(self.stop(entries))
+
+    def test_unreadable_input_passes(self):
+        for stdin in (b"not json", b"{}", b'{"transcript_path": "/nonexistent"}'):
+            proc = subprocess.run(["python3", str(self.script)], input=stdin,
+                                  capture_output=True, check=False)
+            self.assertEqual((proc.returncode, proc.stdout), (0, b""))
+
+
 class LessonReminder(unittest.TestCase):
     """lesson-reminder-pretooluse.py (#460): .agents/lessons-map.toml topics
     reach the model before the edit or command they apply to, once per
@@ -1918,7 +2284,7 @@ class LessonReminder(unittest.TestCase):
 
     def run_hook(self, payload, session=True):
         env = {name: value for name, value in os.environ.items()
-               if not name.startswith("JUST_") and name != "ZCODE_PROJECT_DIR"}
+               if not name.startswith("JUST_")}
         env["LESSON_REMINDER_STATE_DIR"] = self.state
         if session is True:
             self.session += 1
@@ -1932,9 +2298,11 @@ class LessonReminder(unittest.TestCase):
         out = proc.stdout.decode()
         return json.loads(out) if out.strip() else None
 
-    def edit(self, path, tool="Edit", **kw):
-        return self.run_hook({"tool_name": tool,
-                              "tool_input": {"file_path": str(path)}}, **kw)
+    def edit(self, path, tool="Edit", tool_use_id=None, **kw):
+        payload = {"tool_name": tool, "tool_input": {"file_path": str(path)}}
+        if tool_use_id:
+            payload["tool_use_id"] = tool_use_id
+        return self.run_hook(payload, **kw)
 
     def bash(self, command, **kw):
         return self.run_hook(bash_payload(command), **kw)
@@ -2009,6 +2377,81 @@ class LessonReminder(unittest.TestCase):
         self.assertEqual(lessons_map.split_finding("no shape"),
                          ("LESSONS MAP", ".agents/lessons-map.toml",
                           "no shape"))
+
+    def test_compaction_resets_the_once_per_session_record(self):
+        # The reminder is summarized away by compaction; the session id stays.
+        # session-start.sh runs the script with --forget for source=compact,
+        # and only for that source.
+        session_start = HOOKS / "session-start.sh"
+        env = {**os.environ, "LESSON_REMINDER_STATE_DIR": self.state}
+
+        def start(source):
+            payload = {"session_id": "compacting", "source": source,
+                       "cwd": str(REPO)}
+            proc = subprocess.run([str(session_start)], capture_output=True,
+                                  input=json.dumps(payload).encode(),
+                                  timeout=60, env=env)
+            self.assertEqual(proc.returncode, 0, proc.stderr.decode())
+
+        self.assertReminds(self.edit(REPO / self.HM, session="compacting"),
+                           "home-manager")
+        self.assertIsNone(self.edit(REPO / self.HM, session="compacting"))
+        for source in ("startup", "resume", "clear"):
+            start(source)
+            self.assertIsNone(self.edit(REPO / self.HM, session="compacting"),
+                              f"source={source} must keep the record")
+        start("compact")
+        self.assertReminds(self.edit(REPO / self.HM, session="compacting"),
+                           "home-manager")
+        # another session's record is untouched
+        self.assertReminds(self.edit(REPO / self.HM, session="other"),
+                           "home-manager")
+        start("compact")
+        self.assertIsNone(self.edit(REPO / self.HM, session="other"))
+
+    def run_post(self, payload):
+        env = {**os.environ, "LESSON_REMINDER_STATE_DIR": self.state}
+        proc = subprocess.run(
+            [str(HOOKS / "lesson-reminder-posttooluse.py")],
+            capture_output=True, input=json.dumps(payload).encode(),
+            timeout=60, env=env)
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode())
+        self.assertEqual(proc.stdout.decode(), "")
+
+    def test_a_topic_is_shown_only_once_its_call_has_run(self):
+        # A denied call never reaches PostToolUse, so its reminder is still
+        # owed. Calls carry a tool_use_id; the post hook confirms by it.
+        def call(call_id):
+            return self.edit(REPO / self.HM, session="s", tool_use_id=call_id)
+
+        self.assertReminds(call("denied"), "home-manager")
+        self.assertReminds(call("allowed"), "home-manager")  # still owed
+        self.run_post({"session_id": "s", "tool_use_id": "allowed"})
+        self.assertIsNone(call("later"))
+        # confirming an id that has nothing pending changes nothing
+        self.run_post({"session_id": "s", "tool_use_id": "unknown"})
+        self.run_post({"session_id": "s"})
+        self.assertIsNone(call("later-2"))
+
+    def test_confirmation_is_per_session(self):
+        self.assertReminds(self.edit(REPO / self.HM, session="one",
+                                     tool_use_id="x"), "home-manager")
+        self.run_post({"session_id": "two", "tool_use_id": "x"})
+        self.assertReminds(self.edit(REPO / self.HM, session="one",
+                                     tool_use_id="y"), "home-manager")
+
+    def test_compaction_also_clears_unconfirmed_reminders(self):
+        self.assertReminds(self.edit(REPO / self.HM, session="c",
+                                     tool_use_id="a"), "home-manager")
+        subprocess.run([str(HOOKS / "lesson-reminder-pretooluse.py"),
+                        "--forget"], check=True, timeout=60,
+                       input=json.dumps({"session_id": "c",
+                                         "source": "compact"}).encode(),
+                       env={**os.environ,
+                            "LESSON_REMINDER_STATE_DIR": self.state})
+        self.run_post({"session_id": "c", "tool_use_id": "a"})  # nothing left
+        self.assertReminds(self.edit(REPO / self.HM, session="c",
+                                     tool_use_id="b"), "home-manager")
 
     def test_create_only_topic(self):
         new = REPO / "flake/modules/general-config/system/zz-new-module.nix"
@@ -2086,13 +2529,6 @@ class LessonReminder(unittest.TestCase):
         for _ in range(2):
             self.assertReminds(self.bash("lsblk", session=None),
                                "mount-namespace")
-
-    def test_zcode_payload(self):
-        payload = zcode_payload(bash_payload("lsblk"))
-        payload["sessionId"] = "z"
-        self.assertReminds(self.run_hook(payload, session=None),
-                           "mount-namespace")
-        self.assertIsNone(self.run_hook(payload, session=None))
 
     def test_map_is_read_from_the_edited_tree(self):
         # A worktree carries its own map: copy it into a scratch tree and

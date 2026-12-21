@@ -6,6 +6,8 @@ when_to_use: Editing zsh, bash or starship rc content, home.file or home.session
 
 # Editing Home Manager shell/dotfile modules
 
+**Form:** reference
+
 ## Applies to
 
 Use this before editing Home Manager (HM) shell or dotfile modules (zsh, bash, starship, prompt config, anything under `home.file` or shell `initContent`), `home.sessionPath`, or when a generated dotfile looks wrong or empty.
@@ -22,7 +24,7 @@ The option type is `types.lines`, so two modules declaring one file both contrib
 
 ## Reading a generated dotfile: false negatives
 
-- **Attribute names are inconsistent.** `".zshrc"`, `"./.zshrc"` and full `/home/elly/...` paths all occur. A wrong name returns an empty result, not an error, which looks the same as a real negative. Run `just dotfiles` first to get the actual names.
+- **Attribute names are inconsistent.** `".zshrc"`, `"./.zshrc"` and full `/home/elly/...` paths all occur. A wrong name returns an empty result, not an error, which looks the same as a real negative (§22). Run `just dotfiles` first to get the actual names.
 - **Some entries have no `.text`**, only `.source` (`.bashrc`). Read the owning option instead (`programs.bash.initExtra`).
 
 ## rc ordering is load-bearing
@@ -35,3 +37,5 @@ HM emits `initContent` in this order: `mkBefore`, then `mkOrder 550`, then `prog
 just dotfiles        # every generated dotfile's attribute name
 just dotfile ./.zshrc
 ```
+
+_Last modified: 2026-12-15_

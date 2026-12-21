@@ -43,7 +43,8 @@ check left, and should check each command with `just agent guard-check`
 - A change that makes a wiki page stale fixes the page in the same change,
   and a page with a `-for-agents` sibling updates both.
 - Run `just preflight`. CI runs that recipe itself, so a green local run is
-  what CI will see. Without nix or `just`, the git hooks fall back to
+  what CI will see. Its steps are listed in
+  `flake/scripts/preflight-steps.toml`. Without nix or `just`, the git hooks fall back to
   `flake/scripts/offline_checks.py`.
 - Say how far you verified: *evaluates*, *builds* or *runs*, and nothing
   beyond what you reached.

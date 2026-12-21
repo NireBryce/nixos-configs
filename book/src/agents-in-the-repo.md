@@ -84,6 +84,16 @@ skill-files` enforces its mechanical half:
 - a `**Needs:** bash-guards` line under the title on any skill that runs a
   command the `Bash`-only guards cover (see below).
 
+The `skill-form` check (a repo plugin, `tools/docchecks/skill_form.py`) covers
+the `**Form:**` line described under [The Form line](#the-form-line). Three
+more plugins keep a skill's links honest: `skill-refs` resolves a citation of
+another skill's step against that skill's numbered steps, `skill-lessons`
+requires a skill that a lesson names as its home to cite the lesson, and
+`skill-raw-gh` fails a skill that tells an agent to read a PR, issue or CI log
+raw (use `just agent gh-text pr|issue <n>`, which prints the repository
+owner's text as written and fences every other account's). `just agent
+stale-cites` lists the pages whose cited code changed after their date.
+
 ### The Needs tag
 
 Many skills depend on [guard hooks](glossary.md#guard-hook) that match only
@@ -105,6 +115,21 @@ reminder. The
 checker fails a skill that runs `sops -d`, `nix eval`, `reset --hard` or the
 deployed-secrets path without the tag, and the check has a test that it does.
 
+### The Form line
+
+A skill also carries `**Form:** procedure`, `**Form:** heuristics` or
+`**Form:** reference` under its title, beside the Needs tag. `procedure` means the steps come in the same order
+every time, so a person can follow the skill top to bottom by hand when an
+agent breaks; the steps themselves may be fuzzy. `heuristics` means the next
+step depends on what the previous one found. `reference` means independent
+sections looked up by trigger, with no order and no chain of decisions. A
+skill that branches once, at
+the start, stays one `procedure` file with a router table first and one
+numbered runbook per branch. The `skill-form` check fails a value other than
+those three, a misplaced line and a duplicate; a missing line is only a REVIEW
+finding, so skills not yet converted do not fail the run. Skill
+`boyscouting-skills` works through the missing ones.
+
 ## The lesson loop
 
 A mistake an agent makes here becomes a numbered
@@ -125,7 +150,8 @@ applies to particular paths or commands. The loop has four parts:
 4. A topic in `.agents/lessons-map.toml` lists the paths (Claude Code
    `paths:` globs) or a command regex the lesson applies to, plus a one-line
    `remind`. The lesson-reminder hook puts that line into the agent's
-   context before a matching edit or command, once per topic per session. An
+   context before a matching edit or command, once per topic per session and again
+   after the session is compacted. An
    entry reminded this way says `none (reminded by …)` under Enforced, since
    a reminder is not a check.
 
@@ -258,7 +284,7 @@ repo happens only when the repo owner asks.
 - `AGENTS.md`: header, hard rules, "State", "Before you start", "Working in
   this repo", "Docs"
 - [00-INDEX-for-agents.md](../../wiki/00-INDEX-for-agents.md)
-- [styleguide.md](../../wiki/meta/styleguide.md): "Two audiences per page",
+- [style-guide-wiki.md](../../wiki/meta/style-guide-wiki.md): "Two audiences per page",
   "Generated tables"
 - [agent-lessons-learned.md](../../wiki/agent-lessons-learned.md)
 - `.agents/lessons-map.toml`, `.agents/rules/flake-modules.md`,

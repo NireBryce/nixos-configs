@@ -1,6 +1,6 @@
 # blesh, for agents
 
-_Last modified: 2026-10-26_
+_Last modified: 2026-12-14_
 
 Source: [blesh.md](blesh.md).
 
@@ -72,6 +72,18 @@ string.** Check with `od -c`; misreading it derailed this diagnosis once.
 
 **Do not file this upstream** without the user saying so explicitly first
 (`AGENTS.md`).
+
+## Open: intermittent input lag (konsole)
+
+Issue #718, 2026-12-14. Not reproduced; gone when checked. Scripted-pty
+baseline (warm, not konsole): median 32 ms per key, `complete_auto_complete`
+and `highlight_syntax` about 15-20 ms each, all three auto features off 8 ms.
+Not impermanence: `/home` is a separate subvolume and `~/.cache/blesh` is
+persistent. Unconfirmed: cold disk cache after boot, new
+`~/.cache/blesh/<_ble_init_version>/` after a ble.sh bump (the version
+string includes the commit; nixpkgs' package name does not), deferred
+`ble-import -d` loads while typing, slow konsole width-probe replies.
+terminal-puppeteer has no timing output (terminal-puppeteer#85).
 
 ## See also
 

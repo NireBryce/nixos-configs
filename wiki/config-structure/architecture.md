@@ -1,6 +1,6 @@
 # Architecture & module system
 
-_Last modified: 2026-10-28_
+_Last modified: 2026-12-11_
 
 `flake.nix` is a manifest: it reads every `.nix` file under `flake/modules/`
 and fills `flake.modules.<class>.<name>` from them. A folder holding modules
@@ -93,7 +93,7 @@ the shared categories they import below, wrapped into rows
 (`--wrap N` sets the width), each host's edges in its own colour (never blue or red). In
 Mermaid an edge up into the top row is a plain line, not an arrow.
 
-<!-- generated:module-layout -- from the categories under flake/modules/, drawn by the flake-module-graph input, by `just wiki-gen`; change the source, not this table -->
+<!-- diagram:module-layout -- the categories under flake/modules/, drawn by the flake-module-graph input; rebuild.sh and `just module-diagram` redraw it, no check reads it -->
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "fontSize": "14px", "lineColor": "#94a3b8"}, "flowchart": {"curve": "basis", "nodeSpacing": 24, "rankSpacing": 80, "padding": 14}}}%%
@@ -102,12 +102,12 @@ flowchart LR
         n28("<b>elly/</b><br/><i>n h d · 4</i>")
     end
     subgraph g1["packages-config"]
-        n20("<b>development/</b><br/><i>n h · 17</i>")
+        n20("<b>development/</b><br/><i>n h · 16</i>")
         n21("<b>editors/</b><br/><i>n h · 3</i>")
         n22("<b>gui-other/</b><br/><i>h · 18</i>")
         n23("<b>linux-utils/</b><br/><i>h · 17</i>")
         n24("<b>nix-utils/</b><br/><i>n h · 4</i>")
-        n25("<b>shell-apps/</b><br/><i>n h · 40</i>")
+        n25("<b>shell-apps/</b><br/><i>n h · 41</i>")
         n26("<b>terminals/</b><br/><i>h · 3</i>")
         n27("<b>test-harnesses-for-polymorph/</b><br/><i>n · 3</i>")
     end
@@ -115,10 +115,10 @@ flowchart LR
         n16("<b>cube/</b><br/><i>n · 11</i>")
         n17("<b>durandal/</b><br/><i>n · 9</i>")
         n18("<b>lysithea/</b><br/><i>d · 2</i>")
-        n19("<b>tenacity/</b><br/><i>n h · 10</i>")
+        n19("<b>tenacity/</b><br/><i>n h · 11</i>")
     end
     subgraph g3["homelab-config"]
-        n15("<b>homelab/</b><br/><i>n · 22</i>")
+        n15("<b>homelab/</b><br/><i>n · 23</i>")
     end
     subgraph g4["hardware-config"]
         n13("<b>hardware/</b><br/><i>n · 9</i>")
@@ -151,7 +151,7 @@ flowchart LR
     class n7 bymodule
 ```
 
-<!-- /generated -->
+<!-- /diagram -->
 
 ## Home Manager integration
 

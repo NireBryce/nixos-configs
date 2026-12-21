@@ -105,8 +105,7 @@ Source: `flake/modules/general-config/system/home-manager/enable-home-manager.ni
 
 A command the agent harness runs at a fixed event: session start, before a
 tool call, or after one. Its JSON reply can deny, ask, warn or add context.
-Claude Code reads the list from `.agents/settings.json`; ZCode reads the same
-scripts from `.zcode/config.json`.
+Claude Code reads the list from `.agents/settings.json`.
 Source: `.agents/rules/agent-config.md`.
 
 ## Impermanence
@@ -197,8 +196,9 @@ Source: `flake/modules/host-config/hosts.nix`.
 
 The `just preflight` recipe: the wiki lint, the test suites, `just check`,
 `just modules` and `just lint`. CI runs the recipe itself, so a step added to
-it gates every PR.
-Source: `.justfile`.
+the steps file gates every PR.
+Source: `.justfile` (the recipe) and `flake/scripts/preflight-steps.toml`
+(the steps).
 
 ## Skill
 

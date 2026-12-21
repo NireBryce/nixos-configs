@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
-# Runs factcheck's own fixture tests, from the flake input's source tree.
-# Where the source is depends on the session, same ladder as
-# flake/scripts/factcheck.sh:
-#   1. $FACTCHECK_SRC -- exported by the dev shell
-#   2. beside the factcheck binary on PATH (the package copies tests)
-#   3. `nix develop` re-entry on a nix machine
+# Runs factcheck's own fixture tests with `factcheck-test`, the command the
+# factcheck package installs: no arguments run the whole suite with one
+# process per test file; arguments go to a serial `unittest discover`.
+# The dev shell puts the package on PATH. Outside it, this script re-enters
+# the dev shell on a nix machine.
+#
+# Inside the dev shell (IN_NIX_SHELL set) without the command, it stops
+# instead of re-entering: the pinned factcheck predates `factcheck-test`,
+# and `nix develop` would run this script again with the same PATH, without
+# end.
 set -eu
 
-if [ -n "${FACTCHECK_SRC:-}" ] && [ -d "$FACTCHECK_SRC/tests" ]; then
-    src=$FACTCHECK_SRC
-elif command -v factcheck >/dev/null 2>&1; then
-    src=$(cd "$(dirname "$(readlink -f "$(command -v factcheck)")")/../share/factcheck" && pwd)
-else
-    repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-    exec nix develop "$repo/flake" -c "$0" "$@"
+if command -v factcheck-test >/dev/null 2>&1; then
+    exec factcheck-test "$@"
 fi
 
-exec python3 -m unittest discover -s "$src/tests" -t "$src" "$@"
+if [ -n "${IN_NIX_SHELL:-}" ]; then
+    echo "factcheck-test.sh: no factcheck-test on PATH inside the dev shell;" \
+        "the factcheck input's pin may predate it (flake/flake.lock)" >&2
+    exit 1
+fi
+
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+exec nix develop "$repo/flake" -c "$0" "$@"

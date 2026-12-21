@@ -108,7 +108,7 @@ rules.
 
 | Rule | Detail |
 |---|---|
-| Width | Wrap at 80 columns plus the line's indent. `just comment-wrap` reports violations. |
+| Width | Wrap at 80 columns plus the line's indent. `just comment-wrap` reports violations, and preflight fails on them. |
 | Summary | One `# summary:` per module, on one line (`# package summary:` in `packages-config/`). Tighten it rather than wrap it. |
 | Placement | Put the reasoning next to the option it explains, inside the body. |
 | `''` strings | `#` inside a `''` string is shell text and lands verbatim in the generated file. Put notes for the person editing the `.nix` above the string. |

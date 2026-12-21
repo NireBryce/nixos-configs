@@ -1,15 +1,17 @@
 ---
 name: guards-without-hooks
 description: Runs a command through the repo's Bash guard hooks by hand when the harness does not run them.
-when_to_use: Using a harness other than Claude Code or ZCode, a shell tool other than Bash, or unsure the guard hooks are active for a skill tagged Needs bash-guards.
+when_to_use: Using a harness other than Claude Code, a shell tool other than Bash, or unsure the guard hooks are active for a skill tagged Needs bash-guards.
 ---
 
 # Running the guards by hand
 
+**Form:** procedure
+
 ## Applies to
 
-The guard hooks in `.agents/hooks/` run only inside Claude Code and ZCode, and
-only on their `Bash` tool. In any other harness (Codex, Gemini, Copilot,
+The guard hooks in `.agents/hooks/` run only inside Claude Code, and
+only on its `Bash` tool. In any other harness (Codex, Gemini, Copilot,
 Cursor, OpenCode, Pi, and the rest), or through any other shell tool, nothing
 runs them, so the git, `just`, nix and sops protections are absent. A skill
 tagged `**Needs:** bash-guards` relies on them.
@@ -18,11 +20,11 @@ The table in the book's [checks, guards and hooks](../../../book/src/agent-check
 chapter lists which harnesses enforce the hooks, with dates and evidence. A
 harness not in it does not enforce them.
 
-Skip this skill in Claude Code or ZCode with `Bash`: the harness already runs
+Skip this skill in Claude Code with `Bash`: the harness already runs
 the hooks, and running them again only repeats the output. It does not replace
 the hooks either (see Limits).
 
-## What to do
+## Steps
 
 1. **Tell the user once, at the start**: this harness does not run the repo's
    guard hooks, so you will check commands by hand with `guard-check`, which
@@ -49,6 +51,11 @@ the hooks either (see Limits).
 3. **Run the command only after that**, with the same string you checked.
    A changed command needs a new check.
 
+## If something fails
+
+- `guard-check` exits 2, 3 or 4: follow its row in the table in step 2.
+- The command was edited after the check: check the new string (step 3).
+
 ## Limits
 
 - **Nothing enforces the call.** An agent that skips it has no guard at all.
@@ -65,3 +72,5 @@ the hooks either (see Limits).
 `.agents/scripts/guard_check.py` (its header lists the exit codes); the
 book's [checks, guards and hooks](../../../book/src/agent-checks-and-guards.md)
 chapter for what each hook enforces.
+
+_Last modified: 2026-12-15_

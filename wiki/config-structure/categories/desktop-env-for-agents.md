@@ -1,6 +1,6 @@
 # `desktop-env`, for agents
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-11-28_
 
 _Sibling reviewed: 2026-10-20 -- source change was filler-word removal only; no facts changed_
 
@@ -45,7 +45,9 @@ mechanism: `host-config/tenacity/configuration/plasma-tenacity.nix`
 the shortcut diff trick is column 1 vs column 2 of `kglobalshortcutsrc`
 (`active,default,…` — KDE dumps all its defaults to disk on first
 touch; on tenacity nearly every default Meta shortcut is deliberately
-unbound).
+unbound). Removing a declaration leaves its old value in the rc file:
+write the opposite value or `null` ([../plasma-manager.md](../plasma-manager.md),
+skill `plasma-manager`).
 
 ## Known: mouse/input lag ~4.5s after resume (tenacity)
 

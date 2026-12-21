@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Offline fixtures for worktree.py (new, prune), preflight-each.py and
 preflight-brief.py, in throwaway repos with a bare `origin` and a fake
-`gh` (prints nothing: no PR recorded) on PATH. prune is checked for what
-it removes AND what it must leave: dirty, unlanded, pushed-but-empty,
-too-fresh, outside the root, the main checkout. preflight-each runs a
+`gh` on PATH (it lists the PRs in $FAKE_PRS, {branch: [pr]}; none
+unless a test sets it). prune is checked for what it removes AND what it
+must leave: dirty, unlanded, pushed-but-empty, too-fresh, outside the
+root, the main checkout, a merged PR whose head is not the tip. preflight-each runs a
 stand-in check (PREFLIGHT_EACH_CMD) and must leave no worktree behind, on
 success, failure, SIGTERM, and SIGINT (to it, or its whole process
 group, with and without --jobs), must kill a job's whole group (members
@@ -39,6 +40,17 @@ GIT_ENV = dict(GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1",
                GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
 
 
+# `gh pr list --head <branch> ... --json ...`: the PRs $FAKE_PRS lists for
+# that branch, else none.
+FAKE_GH = """#!/usr/bin/env python3
+import json, os, sys
+args = sys.argv[1:]
+prs = json.loads(os.environ.get("FAKE_PRS") or "{}")
+if args[:2] == ["pr", "list"] and "--head" in args:
+    print(json.dumps(prs.get(args[args.index("--head") + 1], [])))
+"""
+
+
 def _proc_start(pid):
     """/proc start time of a live, non-zombie pid, else None."""
     try:
@@ -67,11 +79,15 @@ class Base(unittest.TestCase):
         self.t = Path(os.path.realpath(self.tmp.name))
         bin_ = self.t / "bin"
         bin_.mkdir()
-        (bin_ / "gh").write_text("#!/bin/sh\nexit 0\n")
+        (bin_ / "gh").write_text(FAKE_GH)
         (bin_ / "gh").chmod(0o755)
         self.env = dict(os.environ, PATH=f"{bin_}:{os.environ['PATH']}",
                         **GIT_ENV)
         self.env.pop("AGENT_SCRATCH", None)
+        # The settings of whatever preflight run started this test must not
+        # reach the fixture runs (limits, cached check, status file, tail).
+        for name in [name for name in self.env if name.startswith("PREFLIGHT_")]:
+            del self.env[name]
         self.origin = self.t / "origin.git"
         subprocess.run(["git", "init", "-q", "--bare", "-b", "experimental",
                         str(self.origin)], check=True)
@@ -213,6 +229,58 @@ class Prune(Base):
             self.assertIn(kept, branch_names)
         self.assertEqual((self.dirty / "base").read_text(), "changed\n")
 
+    def age(self, path, minutes):
+        """Backdates the worktree's HEAD and index, which prune ages by.
+        The checked-out files go back further, then `git status` records
+        their new stat in the index: a file not older than the index, or
+        one whose stat differs from its entry, makes prune's own `git
+        status` rewrite the index, undoing the backdating."""
+        gitdir = Path(git(path, "rev-parse", "--absolute-git-dir"))
+        when = time.time() - minutes * 60
+        for name in git(path, "ls-files").splitlines():
+            os.utime(path / name, (when - 60, when - 60))
+        git(path, "status", "--porcelain")
+        for name in ("HEAD", "index"):
+            if (gitdir / name).exists():
+                os.utime(gitdir / name, (when, when))
+
+    def merged(self, branch, oid):
+        return dict(self.env, FAKE_PRS=json.dumps(
+            {branch: [{"number": 3, "state": "MERGED", "headRefOid": oid}]}))
+
+    def test_merged_pr_counts_as_landed(self):
+        # pushed, nothing ahead, and gh records a merged PR whose head is
+        # this tip: a merge-commit landing, which patch-id can't see
+        self.age(self.pushed, 120)
+        env = self.merged("feat/pushed", git(self.pushed, "rev-parse", "HEAD"))
+        result = self.run_("prune", "--root", str(self.root), env=env)
+        line = self.line(result.stdout, self.pushed)
+        self.assertIn("landed (PR merged)", line)
+        self.assertTrue(line.startswith("remove"), line)
+
+    def test_merged_pr_of_an_old_same_named_branch_is_not_landed(self):
+        # pushed, nothing ahead; the only merged PR from that name had
+        # another head (an ancestor of this tip, as the trunk's history is)
+        self.age(self.pushed, 120)
+        env = self.merged("feat/pushed", git(self.repo, "rev-parse",
+                                             "origin/experimental~1"))
+        result = self.run_("prune", "--root", str(self.root), env=env)
+        line = self.line(result.stdout, self.pushed)
+        self.assertTrue(line.startswith("keep"), line)
+        self.assertIn("pushed, nothing ahead", line)
+
+    def test_merged_pr_does_not_bypass_min_age(self):
+        # a brand-new branch reusing a merged PR's name, even one whose head
+        # is this very tip, is kept until it is --min-age old
+        env = self.merged("feat/fresh", git(self.fresh, "rev-parse", "HEAD"))
+        result = self.run_("prune", "--root", str(self.root), "--yes",
+                           env=env)
+        line = self.line(result.stdout, self.fresh)
+        self.assertTrue(line.startswith("keep"), line)
+        self.assertIn("touched 0m ago", line)
+        self.assertTrue(self.fresh.exists())
+        self.assertIn("feat/fresh", self.branches())
+
     def test_never_removes_a_protected_branch(self):
         # a clean worktree on main/master/experimental that otherwise reads
         # as fresh or landed must keep its worktree AND its branch
@@ -237,6 +305,109 @@ class Prune(Base):
                       "--yes", cwd=self.fresh)
         self.assertIn("the worktree this runs in", result.stdout)
         self.assertTrue(self.fresh.exists())
+
+
+class Scratch(Base):
+    """scratch, reset and drop: a throwaway detached worktree, restored and
+    removed only when `scratch` marked it."""
+
+    def scratch(self, *more):
+        result = self.run_("scratch", "experimental", "--root",
+                           str(self.root), *more)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return Path(result.stdout.strip())
+
+    def test_creates_a_detached_marked_worktree(self):
+        path = self.scratch()
+        self.assertEqual(path, self.root / "scratch-experimental")
+        self.assertEqual(git(path, "rev-parse", "HEAD"),
+                         git(self.repo, "rev-parse", "experimental"))
+        self.assertEqual(git(path, "branch", "--show-current"), "")
+        admin = Path(git(path, "rev-parse", "--absolute-git-dir"))
+        marker = json.loads((admin / "agent-scratch.json").read_text())
+        self.assertEqual(marker["path"], str(path))
+        self.assertEqual(git(path, "status", "--porcelain"), "")
+
+    def test_repo_and_name(self):
+        other = self.t / "other"
+        subprocess.run(["git", "init", "-q", "-b", "main", str(other)],
+                       check=True)
+        commit(other, "elsewhere")
+        result = self.run_("scratch", "main", "--repo", str(other), "--name",
+                           "probe", "--root", str(self.root))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path = Path(result.stdout.strip())
+        self.assertEqual(path, self.root / "scratch-probe")
+        self.assertTrue((path / "elsewhere").exists())
+
+    def test_a_name_is_one_directory_under_the_root(self):
+        for name, expected in (("scratch-../../x", "scratch-..-..-x"),
+                               ("scratch-probe", "scratch-probe"),
+                               ("a/b", "scratch-a-b")):
+            result = self.run_("scratch", "experimental", "--name", name,
+                               "--root", str(self.root))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(Path(result.stdout.strip()), self.root / expected,
+                             name)
+
+    def test_refuses_an_existing_path_and_an_unknown_ref(self):
+        self.scratch()
+        again = self.run_("scratch", "experimental", "--root", str(self.root))
+        self.assertNotEqual(again.returncode, 0)
+        self.assertIn("already exists", again.stderr)
+        unknown = self.run_("scratch", "no-such-ref", "--root", str(self.root))
+        self.assertNotEqual(unknown.returncode, 0)
+        self.assertIn("names no commit", unknown.stderr)
+
+    def test_reset_drops_edits_untracked_files_and_commits(self):
+        path = self.scratch()
+        start = git(path, "rev-parse", "HEAD")
+        (path / "base").write_text("edited\n")
+        commit(path, "planted")
+        (path / "base").write_text("edited again\n")
+        (path / "untracked.txt").write_text("x\n")
+        result = self.run_("reset", str(path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(git(path, "rev-parse", "HEAD"), start)
+        self.assertEqual(git(path, "status", "--porcelain", "--ignored"), "")
+
+    def test_drop_removes_it(self):
+        path = self.scratch()
+        (path / "untracked.txt").write_text("x\n")
+        result = self.run_("drop", str(path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(path.exists())
+        self.assertNotIn(str(path), self.worktrees())
+
+    def test_refuses_a_worktree_scratch_did_not_make(self):
+        made_by_new = self.new("feat/kept")
+        (made_by_new / "work.txt").write_text("keep me\n")
+        for command in ("reset", "drop"):
+            for target in (made_by_new, self.repo):
+                result = self.run_(command, str(target))
+                self.assertNotEqual(result.returncode, 0, (command, target))
+                self.assertIn("refusing", result.stderr)
+        self.assertTrue((made_by_new / "work.txt").exists())
+        self.assertIn(str(made_by_new), self.worktrees())
+
+    def test_refuses_a_marker_naming_another_path(self):
+        path = self.scratch()
+        admin = Path(git(path, "rev-parse", "--absolute-git-dir"))
+        (admin / "agent-scratch.json").write_text(json.dumps(
+            {"commit": git(path, "rev-parse", "HEAD"), "ref": "x",
+             "path": str(self.repo)}))
+        (path / "untracked.txt").write_text("x\n")
+        result = self.run_("reset", str(path))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("names another path", result.stderr)
+        self.assertTrue((path / "untracked.txt").exists())
+
+    def test_drop_refuses_the_worktree_it_runs_in(self):
+        path = self.scratch()
+        result = self.run_("drop", str(path), cwd=path)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("runs in", result.stderr)
+        self.assertTrue(path.exists())
 
 
 class PreflightEach(Base):
@@ -557,17 +728,30 @@ class PreflightEach(Base):
 
 
 class PreflightBrief(Base):
-    """preflight-brief against a fixture repo's own `preflight` recipe."""
+    """preflight-brief against a fixture repo's own steps file
+    (flake/scripts/preflight-steps.toml) and justfile."""
 
     def setUp(self):
         super().setUp()
         if shutil.which("just") is None:
             self.skipTest("just not on PATH")
 
+    def write_steps(self, steps):
+        """Write the fixture's steps file. A step is a command string, or a
+        dict with `run` and the optional `serial_last` and `group` keys."""
+        steps_file = self.repo / "flake" / "scripts" / "preflight-steps.toml"
+        steps_file.parent.mkdir(parents=True, exist_ok=True)
+        rows = []
+        for step in steps:
+            entry = {"run": step} if isinstance(step, str) else step
+            pairs = ", ".join(f"{key} = {json.dumps(value)}"
+                              for key, value in entry.items())
+            rows.append(f"    {{ {pairs} }},\n")
+        steps_file.write_text("steps = [\n" + "".join(rows) + "]\n")
+
     def brief(self, steps, recipes="", env=None):
-        (self.repo / ".justfile").write_text(
-            "preflight:\n    # a comment line, not a step\n"
-            + "".join(f"    @{step}\n" for step in steps) + "\n" + recipes)
+        self.write_steps(steps)
+        (self.repo / ".justfile").write_text(recipes)
         return subprocess.run([str(BRIEF)], cwd=self.repo, text=True,
                               capture_output=True,
                               env=dict(self.env, **(env or {})))
@@ -588,7 +772,7 @@ class PreflightBrief(Base):
         result = self.brief(["echo ok-one",
                         "sleep 30",
                         "sleep 1; for i in $(seq 1 40); do echo line$i; done; exit 3",
-                        "just lint"],
+                        {"run": "just lint", "serial_last": True}],
                        recipes="lint:\n    @touch linted\n")
         self.assertLess(time.time() - t0, 15)   # sleep 30 was stopped
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -604,7 +788,8 @@ class PreflightBrief(Base):
         self.assertFalse((self.repo / "linted").exists())
 
     def test_lint_runs_after_the_others(self):
-        result = self.brief(["sleep 0.5; touch first", "just lint"],
+        result = self.brief(["sleep 0.5; touch first",
+                             {"run": "just lint", "serial_last": True}],
                        recipes="lint:\n    @test -e first\n")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -631,7 +816,8 @@ class PreflightBrief(Base):
                        env={"TEST_JOBS": "8"})
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("      NOTE: a-test 4", result.stdout.splitlines())
-        result = self.brief(["echo \"NOTE: test $TEST_JOBS\""] * 1 + ["echo test2"] * 7,
+        result = self.brief(["echo \"NOTE: test $TEST_JOBS\""]
+                            + [f"echo test{number}" for number in range(7)],
                        env={"TEST_JOBS": "8"})
         self.assertIn("      NOTE: test 2", result.stdout.splitlines())   # floor of 2
 
@@ -641,7 +827,7 @@ class PreflightBrief(Base):
         bin_.mkdir()
         for tool in ("just", "git", "python3", "env"):
             (bin_ / tool).symlink_to(shutil.which(tool))
-        (self.repo / ".justfile").write_text("preflight:\n    @echo hi\n")
+        self.write_steps(["echo hi"])
         result = subprocess.run(["python3", str(BRIEF)], cwd=self.repo, text=True,
                            capture_output=True, timeout=30,
                            env=dict(self.env, PATH=str(bin_)))
@@ -650,8 +836,7 @@ class PreflightBrief(Base):
         self.assertIn("could not start", result.stdout)
 
     def test_repeated_signals_stop_every_step_once(self):
-        (self.repo / ".justfile").write_text(
-            "preflight:\n    @sleep 30\n    @sleep 31\n")
+        self.write_steps(["sleep 30", "sleep 31"])
         proc = subprocess.Popen([str(BRIEF)], cwd=self.repo, text=True,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                              env=self.env)
@@ -662,6 +847,85 @@ class PreflightBrief(Base):
         _, err = proc.communicate(timeout=20)
         self.assertEqual(proc.returncode, 130, err)
         self.assertEqual(err.count("interrupted"), 1)
+
+    # Two steps that fail with exit 7 if they ever overlap: the second
+    # `mkdir` fails while the first still holds the directory.
+    EXCLUSIVE = "mkdir held || exit 7; sleep 1; rmdir held"
+
+    def test_without_a_limit_overlapping_steps_overlap(self):
+        # The control for the limit tests below: with no limit set, the
+        # exclusive pair does collide, so a pass there means the limit held.
+        result = self.brief([{"run": self.EXCLUSIVE, "group": "nix"},
+                             {"run": self.EXCLUSIVE + "; true", "group": "nix"}])
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("FAIL", result.stdout)
+
+    def test_a_group_limit_keeps_the_groups_steps_apart(self):
+        result = self.brief([{"run": self.EXCLUSIVE, "group": "nix"},
+                             {"run": self.EXCLUSIVE + "; true", "group": "nix"},
+                             "sleep 1"],
+                            env={"PREFLIGHT_NIX_JOBS": "1"})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_group_limit_does_not_hold_back_other_steps(self):
+        started = time.time()
+        result = self.brief([{"run": "sleep 2", "group": "nix"},
+                             {"run": "sleep 2.0", "group": "nix"},
+                             "sleep 2.1", "sleep 2.2"],
+                            env={"PREFLIGHT_NIX_JOBS": "1"})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # The two group steps take 4s one after the other; the others run
+        # beside them. Serial would be 8s.
+        self.assertLess(time.time() - started, 6.5)
+
+    def test_the_all_steps_limit_applies_to_every_step(self):
+        result = self.brief([self.EXCLUSIVE, self.EXCLUSIVE + "; true"],
+                            env={"PREFLIGHT_JOBS": "1"})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_limit_that_is_not_a_positive_integer_stops_the_run(self):
+        for value in ("0", "-1", "two"):
+            result = self.brief([{"run": "echo x", "group": "nix"}],
+                                env={"PREFLIGHT_NIX_JOBS": value})
+            self.assertNotEqual(result.returncode, 0, value)
+            self.assertIn("PREFLIGHT_NIX_JOBS", result.stdout + result.stderr)
+            self.assertNotIn("ok    echo x", result.stdout, value)
+
+    def test_a_failure_stops_a_step_still_waiting_for_a_slot(self):
+        result = self.brief(["touch hold-the-slot; sleep 1; exit 3",
+                             "test -e hold-the-slot && touch waited-and-ran"],
+                            env={"PREFLIGHT_JOBS": "1"})
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertFalse((self.repo / "waited-and-ran").exists())
+        self.assertRegex(result.stdout, r"stop  test -e hold-the-slot")
+
+    def test_steps_do_not_inherit_this_runs_limits(self):
+        # A step that starts a preflight of its own (these fixtures do, when
+        # the real preflight runs them) must not be bound by this run's
+        # limits.
+        result = self.brief(['echo "NOTE: [${PREFLIGHT_NIX_JOBS-}${PREFLIGHT_JOBS-}${PREFLIGHT_TAIL-}]"'],
+                            env={"PREFLIGHT_NIX_JOBS": "1", "PREFLIGHT_JOBS": "2",
+                                 "PREFLIGHT_TAIL": "9"})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("      NOTE: []", result.stdout.splitlines())
+
+    def test_tail_length_follows_preflight_tail(self):
+        result = self.brief(["for i in $(seq 1 20); do echo line$i; done; exit 3"],
+                            env={"PREFLIGHT_TAIL": "5"})
+        out = result.stdout.splitlines()
+        self.assertIn("line20", out)
+        self.assertIn("line16", out)
+        self.assertNotIn("line15", out)
+
+    def test_a_malformed_steps_file_names_the_file(self):
+        steps_file = self.repo / "flake" / "scripts" / "preflight-steps.toml"
+        steps_file.parent.mkdir(parents=True, exist_ok=True)
+        steps_file.write_text('steps = [ { run = "echo x", gruop = "nix" } ]\n')
+        result = subprocess.run([str(BRIEF)], cwd=self.repo, text=True,
+                                capture_output=True, env=self.env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unknown key", result.stdout + result.stderr)
+        self.assertIn("gruop", result.stdout + result.stderr)
 
     def test_step_member_outliving_its_leader_is_killed(self):
         pidfile = self.t / "member"

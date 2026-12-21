@@ -29,14 +29,14 @@ cat "$FAKE_ENTRIES"
 """
 
 
-def run(*args):
+def run(*args, journal_entries=None):
     with tempfile.TemporaryDirectory() as temp:
         directory = Path(temp)
         fake = directory / "journalctl"
         fake.write_text(FAKE)
         fake.chmod(0o755)
         entries = directory / "entries.jsonl"
-        entries.write_text("\n".join(json.dumps(entry) for entry in ENTRIES) + "\nnot json\n")
+        entries.write_text("\n".join(json.dumps(entry) for entry in (journal_entries or ENTRIES)) + "\nnot json\n")
         environment = {**os.environ, "PATH": f"{temp}:{os.environ['PATH']}",
                        "FAKE_ARGS": str(directory / "args"), "FAKE_ENTRIES": str(entries)}
         result = subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True,
@@ -71,6 +71,41 @@ class Journal(unittest.TestCase):
         self.assertIn("--unit=--output=export", argv)
         self.assertIn("--since=-1h", argv)
         self.assertNotIn("--output=export", argv)
+
+    def test_until_and_grep_use_the_equals_form(self):
+        _, argv = run("--kernel", "--until=-1h", "--grep=--output=export|PM: suspend")
+        self.assertIn("--until=-1h", argv)
+        self.assertIn("--grep=--output=export|PM:", argv)
+        self.assertNotIn("--output=export|PM:", argv)
+
+    def test_until_and_grep_are_absent_unless_given(self):
+        _, argv = run("--kernel")
+        self.assertFalse(any(arg.startswith(("--until", "--grep")) for arg in argv))
+
+    def test_entries_are_sorted_oldest_first_by_monotonic_time(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        import journal
+
+        # Newest first, as journalctl prints with --grep and -n; the wall clock
+        # of the middle entry jumped backwards, the monotonic clock did not.
+        output = "\n".join([
+            json.dumps({"__MONOTONIC_TIMESTAMP": "300", "__REALTIME_TIMESTAMP": "3000", "MESSAGE": "third"}),
+            json.dumps({"__MONOTONIC_TIMESTAMP": "200", "__REALTIME_TIMESTAMP": "1", "MESSAGE": "second"}),
+            "not json",
+            json.dumps(["not", "an", "object"]),
+            json.dumps({"__MONOTONIC_TIMESTAMP": "100", "__REALTIME_TIMESTAMP": "1000", "MESSAGE": "first"}),
+        ])
+        messages = [entry["MESSAGE"] for entry in journal.entries_oldest_first(output)]
+        self.assertEqual(messages, ["first", "second", "third"])
+
+    def test_a_bad_timestamp_skips_the_entry_not_the_read(self):
+        result, _ = run("--kernel", journal_entries=[
+            {"__REALTIME_TIMESTAMP": "9" * 40, "_UID": "0", "MESSAGE": "huge"},
+            {"__REALTIME_TIMESTAMP": "1700000000000000", "_UID": "0", "MESSAGE": "kept"},
+        ])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("kept", result.stdout)
+        self.assertNotIn("huge", result.stdout)
 
     def test_the_newest_entries_are_the_ones_kept(self):
         sys.path.insert(0, str(SCRIPT.parent))

@@ -1,6 +1,6 @@
 # `boot` — `general-config/boot/`
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-12-16_
 
 ## Contents
 
@@ -22,10 +22,12 @@ The files:
   shell). Recovery parameters now go through `boot.kernelParams` and a
   rebuild, an older generation, or a live USB.
 - `power-button/no-tiny-power-button.nix` blacklists the kernel module
-  `tiny_power_button` (a VM-only driver that, on 6.18.57, binds the real
-  power button and powers off at once instead of suspending). TEMPORARY: it
-  warns at eval time when the kernel version differs from the one it was
-  confirmed on; removal condition in `wiki/upkeep-and-admin/temporary-patches-and-hacks.md`.
+  `tiny_power_button`, the kernel's power-button driver for VMs. It and
+  `button` match the same devices, and when tiny binds the button, a press
+  powers off at once instead of reaching logind and the desktop. Permanent
+  since 2026-12-16 (added 2026-10-20 for a 6.18.57 bug; the module's history
+  block has the record). The VM guest does the reverse:
+  [virtualization](virtualization.md#the-guests-power-button).
 
 ## Why each file sits in a subdirectory
 
@@ -54,7 +56,7 @@ carry a host-suffixed name instead of the generic one they'd naturally want.
 ## Don't confuse this with the impermanence category
 
 `general-config/boot/` is about the bootloader (generation count,
-menu editor, a power-button workaround). It is
+menu editor, the power-button driver blacklist). It is
 **not** the category that wipes `/root` — that's [impermanence](impermanence.md),
 named `boot` itself until 2026-08-11, which is exactly the confusion the
 rename was meant to end. If you're looking for the `/root` rollback, you

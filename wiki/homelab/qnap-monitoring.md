@@ -1,6 +1,6 @@
 # Monitoring the QNAP (`ts-hive`)
 
-_Last modified: 2026-11-09_
+_Last modified: 2026-12-16_
 
 Prometheus on `nire-cube` polls the QNAP over SNMPv3 and raises alerts on
 what it reads. This page covers setting up the NAS side, checking that it
@@ -105,6 +105,10 @@ curl -s '127.0.0.1:9116/snmp?module=qnap&auth=qnap_v3&target=ts-hive' | grep -c 
   `curl -s 127.0.0.1:9090/api/v1/query --data-urlencode 'query=up{job="qnap"}'`.
 
 ## Alerts
+
+`curl -s 127.0.0.1:9090/api/v1/rules | jq -r '.data.groups[].name'` lists
+`qnap` once the rules load. They did not until 2026-12-16
+(`runner-alerts.nix` says why).
 
 | Alert | Fires when | First thing to look at |
 |---|---|---|

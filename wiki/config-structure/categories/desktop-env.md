@@ -1,6 +1,6 @@
 # `desktop-env` — `general-config/desktop-env/`
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-11-28_
 
 > **Condensed version:**
 > [desktop-env-for-agents.md](desktop-env-for-agents.md) — the same
@@ -158,6 +158,8 @@ categories enabled around a repro.
   class, wired in only through `tenacity-configuration`'s own
   `home-manager.users.elly.imports`, not this category or `elly-home-manager` —
   durandal, lysithea and cube never load plasma-manager's HM module.
+  How plasma-manager writes, and why removing a declaration does not undo
+  it: [../plasma-manager.md](../plasma-manager.md).
 
   **It is a curated subset, not a 1:1 dump**, and what was left out was
   decided deliberately rather than missed. Excluded: the panel/widget layout

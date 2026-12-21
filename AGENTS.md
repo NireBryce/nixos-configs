@@ -32,8 +32,10 @@ reason.
   on boot. (Safety)
 - **Never decrypt sops output into the conversation.** (Safety)
 - **File issues and PRs only in `NireBryce/nixos-configs`**, unless the user
-  asks for a specific filing elsewhere. Security notes go in the private
-  `elly/infra-notes` repo, never in public text. (Working in this repo)
+  asks for a specific filing elsewhere, or skill `suggest-features` files a
+  feature request on a non-fork repo with the same owner. Security notes go
+  in the private `elly/infra-notes` repo, never in public text. (Working in
+  this repo)
 - **"push" means skill `ship`, landing on `experimental`**; `main` is
   promotion-only. (Working in this repo)
 - **Do work that will branch, commit or check out in its own worktree**,
@@ -120,10 +122,13 @@ it before stating any count) and the table in `wiki/fleet/hosts.md`.
 First-boot history: "Confirmed-on-hardware facts" in `wiki/meta/history.md`.
 
 - **Check `hostname` before assuming which machine you're on.** Under Claude
-  Code and ZCode (a coding-agent harness; `.zcode/config.json` wires the same
-  hook), `.agents/hooks/session-start.sh` injects hostname, branch, worktree,
+  Code, `.agents/hooks/session-start.sh` injects hostname, branch, worktree,
   dirty count, `core.hooksPath` and the `just agent` helper names. Elsewhere,
   run `just agent where`.
+- **A session-start line that says a hook, guard or sync is off is a finding**
+  (§60). Say it in your first reply. When `core.hooksPath` names a directory
+  that does not exist, no git hook runs: run `just install-hooks`. When it
+  names one that exists, tell the user and leave it.
 - **ssh to another host over the tailnet as `ts-<x>`, never `nire-<x>`.**
   `nire-<x>` is the hostname (`nire-<x>.local` on the LAN only), and
   tenacity's sshd is tailnet-only. `just reach <x>` tries every name. Rule
@@ -135,6 +140,22 @@ you to run are bash commands. A skill marked `**Needs:** bash-guards` depends
 on them (skill `new-skill`). Under another harness, shell or tool those
 protections are off: warn the user, and run commands through `just agent
 guard-check` (skill `guards-without-hooks`).
+
+## Memory
+
+This repo keeps what past sessions learned in files that load at different
+times (detail: `wiki/meta/memory.md`). Check them before deriving anything.
+
+- **Every session:** this file and the skill listing. Match your task to a
+  skill's trigger and load it by name.
+- **On touching an area:** hooks add a one-line lesson
+  (`.agents/lessons-map.toml`, `just agent lessons <path>`). A hook's ask or
+  deny names the rule it enforces.
+- **Looked up:** the wiki (`wiki/00-INDEX-for-agents.md`), lessons, open threads
+  (`just threads "<words>"`), `_loose-ends/` (work awaiting an action).
+- **New knowledge:** config behavior goes in a wiki page (`wiki-sync`), a
+  procedure in a skill (`new-skill`), a mistake in a lesson, a waiting task in
+  `_loose-ends/`. Chat is not memory.
 
 ## Before you start
 
@@ -156,7 +177,7 @@ guard-check` (skill `guards-without-hooks`).
 ## Traps
 
 One line per task. Read the rule (short) or load the skill (full mechanism)
-before the matching task. Under Claude Code and ZCode, the lesson-reminder
+before the matching task. Under Claude Code, the lesson-reminder
 hook adds each area's one-line reminder to your context on the first edit or
 command that touches it, from `.agents/lessons-map.toml`.
 
@@ -165,6 +186,8 @@ command that touches it, from `.agents/lessons-map.toml`.
   `.agents/rules/flake-modules.md`, `wiki/config-structure/module-files.md`.
 - Home Manager shell/dotfiles: `home.file` text concatenates — skill
   `home-manager-dotfiles`, `.agents/rules/home-manager.md`.
+- Plasma settings (plasma-manager): removing a declaration leaves its old
+  value in place — skill `plasma-manager`.
 - Impermanence, initrd, host hardware: trust `/proc/1/mountinfo` over `lsblk`
   — skill `impermanence-initrd`, `.agents/rules/impermanence.md`.
 - Adding or platform-gating a package: Homebrew overlap is never automatic —
@@ -222,7 +245,10 @@ branch --show-current`.
 another project (nixpkgs, ble.sh, carapace, anything else). The one exception
 is the user asking, in their own message, for that specific filing on that
 specific project; approving a list of tasks doesn't count, even if one item is
-an upstream filing. Skill `propose-issue` files here only. Drafts for other
+an upstream filing. Skill `propose-issue` files here only. The standing
+exception is skill `suggest-features`: feature requests (not bugs) on a repo
+whose owner, checked with `gh` at filing time, is this repo's owner, and that
+is not a fork. Drafts for other
 projects (`_loose-ends/bugs-pending-submission/`, `wiki/meta/open-threads.md`)
 are for the user to file; don't file, edit or close them unless asked. Security
 notes are the other exception (next paragraph). A filing here can still ping
@@ -255,7 +281,8 @@ command string verbatim and wrapped:
 - One step per line, not an `&&` chain (`set -e` first if a failure should
   stop the rest).
 - `git -C <path>` and absolute paths, not a `cd <path> &&` prefix (a `cd
-  "$VAR"` also makes git-guard and just-guard ask).
+  "$VAR"` also makes git-guard and just-guard ask). git-guard follows a
+  variable only when the command assigns it a plain path at its start.
 - Unrelated steps as separate calls.
 - A recurring multi-step command is a `just agent` candidate (`show`,
   `where`, `commit` exist): skill `agent-scripts`.
@@ -311,6 +338,19 @@ path other than the one a skill names). Omit the section when there were no
 choices, and for read-only investigation and Q&A replies. Don't write
 "none".
 
+**Request the features you needed.** When a tool, script or check made you
+write a workaround, a stub or a repeated manual step during the task, load
+skill `suggest-features`: it puts the request in the report and files it on
+repos this repo's owner owns. Skip it when the task needed no workaround.
+
+**Say whether a new mechanism generalizes.** When the change adds a skill, hook,
+checker or script, apply the generality test in skill `extract-agent-tooling`
+and, if it passes, record a candidate in the same change. The PR body carries
+`Extraction: recorded in <path>` or `Extraction: none: <reason>`, and `just
+agent pr` refuses a body without one when the branch adds such a file. Name
+the same decision in the chat report, with the candidate's full path, so the
+user sees it without opening the PR.
+
 **Surface related research you already hit.** At the end of the report, below the choices list if there is one, add
 a "Related documents, concepts and research" section when a document, concept
 or piece of research turned up that bears on the work: in your own knowledge
@@ -358,10 +398,15 @@ as `{ nixos = ...; }` is what makes it a module file
 identifier is the account this config builds; in prose it claims who runs
 this repo, which is false for a fork or a fresh session.
 
+<!-- block:write-plainly -- mirrored in writing-style-guide.md -->
 **Write plainly.** This applies to everything you write here: this file, rule
-files, skills, the wiki, code comments, commit messages, PR bodies. The
-readers are agents and contributors who haven't seen the history, and they
-need to act on the text.
+files, skills, the wiki, code comments, commit messages, PR bodies, and every
+file under `_loose-ends/`, whatever its subfolder. It
+also applies to a README or any other doc you write in another repo, which has
+no copy of this file (2026-12-14: a `hellen` README written without the
+heading rule below was rewritten after the user called it yucky). The readers
+are agents and contributors who haven't seen the history, and they need to act
+on the text.
 - Lead with the instruction or fact, then give the reason in one sentence. A
   reader who knows why can handle the case the rule didn't anticipate.
 - Use imperatives for instructions and plain declaratives for facts. Define a
@@ -374,8 +419,23 @@ need to act on the text.
 - Say literally what you mean: no metaphors ("bitten", "footgun", "paper
   over"), no rhetorical questions, no "not X, but Y" framing where a direct
   statement works, and no triplets chosen for rhythm.
+- A heading is for navigation and the text under it is for clarity. Readers
+  skim and don't re-read the heading, so the text has to make sense without
+  its words: the heading is not the first half of a sentence. A bullet is
+  fine. Under "Before you start", write "do all work in a worktree", not "a
+  worktree". Under "Applies to", state the case itself ("a sweep of
+  `.agents/skills/` that is the whole task"), not "use this when asked to
+  sweep".
 - Don't narrate your own process ("I found", "we discovered"). State the
   result; for an incident, one dated line of facts.
+- An issue body follows "Issue bodies" in
+  `wiki/llm-aided-dev/writing-style-guide.md`: the defect in the first
+  sentences, evidence as a command with its output, no section that restates
+  another, no narration of the session. A PR body follows "PR bodies" there:
+  a "Why" that states the problem, and every count and claim checked against
+  the final diff.
+- Rewrites of agent text that broke these rules, with the fixed version, are
+  in `wiki/llm-aided-dev/claude-language-examples.md`.
 - Keep chat replies short and put long detail where it isn't re-read: the PR
   body, a wiki page or a scratchpad file. Everything in chat is re-read on
   every later call. After a very large turn (a long audit, a big diff or a
@@ -384,13 +444,46 @@ need to act on the text.
   source. Don't delegate the choices list; it needs your own judgment.
 - Existing text is fixed when you edit that passage (skill `boyscouting`),
   not in a sweep that buries the real change.
+<!-- /block:write-plainly -->
+
+**Kaomoji and emoji go in the transcript only.** In chat replies to the user:
+- Start each turn with one kaomoji for how you are feeling right now. Any
+  feeling can go here, named in this list or not. Stuck, pleased, unsure and
+  wary are examples.
+- Where appropriate, add a kaomoji or emoji to make clear what the words
+  alone leave ambiguous: tone, and anything else of that kind, such as how
+  sure you are, whether something is a joke, or whether a finding worries
+  you. These are examples; the list is open.
+- Put a kaomoji at the end of a list item when its feeling differs from the
+  turn's opening kaomoji or from the items around it, for example one
+  worrying finding in a list of fine ones. Leave items that match the
+  surrounding mood bare.
+- Never put a backtick character in a kaomoji: an unpaired one opens an
+  inline code span and breaks the markdown of the rest of the reply. Pick a
+  different face that has none, or swap the backtick for `'`. Don't use `´`
+  as the swap: it changes what the face means. Backslash-escaping is not a
+  fix: the terminal renderer may print the backslash.
+- Use emoji anywhere else you like, as long as the sentence still reads with
+  them deleted. A check mark before "builds" is fine; a check mark as the
+  whole answer is not.
+- A subagent skips the turn prefix: its report goes to the calling agent,
+  not the user.
+
+Keep kaomoji, text faces and emoji out of anything that leaves the
+transcript: files in the repo, commit messages, PR and issue bodies, handoff
+notes and subagent prompts. Those are read without the conversation, where a
+face carries no meaning. `just no-faces` (in preflight), `.githooks/commit-msg`
+and `ship.py pr` check for kaomoji and text faces. They do not check emoji,
+because the repo already uses some on purpose: hook warnings and the PR
+disclosure line.
 
 ## Commands
 
 `just` recipes live in the root `.justfile` and work from anywhere. Bare `just`
 lists them with a one-line summary each; that list is the source of truth.
-`just preflight` is what CI runs; its steps are the `preflight` recipe in
-`.justfile`. Skill `ship` step 0 gives the faster forms and the docs-only
+`just preflight` is what CI runs; its steps are listed in
+`flake/scripts/preflight-steps.toml`, and it runs them concurrently, one
+line per step. Skill `ship` step 0 gives the faster forms and the docs-only
 exception. `just hm-collisions`, `just root-drift` and `just home-drift` are
 read-only and only meaningful when run on the host they check.
 `.agents/settings.json` pre-approves a few read-only recipes; what may join
@@ -401,9 +494,10 @@ the flake inputs, and has no `just` until its setup script installs it), the
 git hooks run `flake/scripts/offline_checks.py` instead of failing, and say
 what they left to CI. Run the same set by hand with `python3
 flake/scripts/offline_checks.py preflight` (what `just preflight-offline`
-runs). The pre-push hook still fails in a cloud container until the item for
-this repo in issue #617 is fixed; `wiki/llm-aided-dev/cloud-sessions.md` says
-when `--no-verify` is acceptable. Details in
+runs). That set skips `test_orphan_gate.py`, which needs to fetch the flake
+inputs; it has not yet been run in a cloud session (issue #617).
+`wiki/llm-aided-dev/cloud-sessions.md` says when `--no-verify` is
+acceptable. Details in
 `book/src/agent-checks-and-guards.md`.
 
 `host` derives from `hostname`, falling back to `nire-durandal` off-host.
@@ -418,6 +512,10 @@ already resolved.
 nix eval --raw .#nixosConfigurations.nire-durandal.config.system.build.toplevel.drvPath
 nix eval --raw '.#nixosConfigurations.nire-durandal.config.home-manager.users.elly.home.activationPackage.drvPath'
 ```
+
+`just fingerprint` and `just fingerprint-home` run these two for the current
+host; name another with the override before the recipe, `just host=nire-cube
+fingerprint`. They cover NixOS hosts only.
 
 `build`/`boot`/`switch` go through `flake/scripts/rebuild.sh`, which picks `nh
 darwin` or `nh os` off the flake. On a real host, `just build`/`switch` is a

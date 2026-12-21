@@ -14,63 +14,37 @@ Reminders, never decisions:
     for the agent, and the human doesn't need a banner per edit. (The
     impermanence guard, a warning the human should see too, stays its own
     hook; its topic sets `delivered_by` and is skipped here.)
-  - **once per topic per session**: shown topic ids go in a state file
-    keyed by the payload's session id (`session_id`, or ZCode's
-    `sessionId`), under $LESSON_REMINDER_STATE_DIR, else
-    $XDG_RUNTIME_DIR, else the temp dir. No session id: no dedup.
+  - **once per topic per session**: a topic is recorded as shown, keyed by
+    the payload's session id (`session_id`), once the
+    call that carried it has run: this hook records it as pending under the
+    call's `tool_use_id`, and lesson-reminder-posttooluse.py (PostToolUse and
+    PostToolUseFailure) confirms it. A denied call never confirms, so the next
+    matching call reminds again. A payload with no call id, or no session id,
+    skips that: no id means recorded at once, no session means no dedup. The
+    files and their location are in reminder_state.py.
   - **fail-open, visibly**: any error is one systemMessage and exit 0, never
     a blocked call. Two exceptions stay silent: a state-file error (it
     costs the dedup, not the reminder) and a python3 older than 3.11 (no
     tomllib; a banner on every call would be worse than no reminder --
     `factcheck lessons` fails loudly there instead).
-  - a topic counts as shown once it is emitted, even if another guard then
-    denies the call.
+  - **forgotten on compaction**: compaction summarizes a shown reminder away
+    but keeps the session id, so without a reset the topic would never be
+    shown again. session-start.sh runs this script with `--forget` when the
+    SessionStart `source` is `compact`, which deletes the session's state
+    files. The next matching edit or command then reminds again.
 
 The map is read from the nearest ancestor of the edited file (or of the
 Bash call's cwd) holding .agents/lessons-map.toml, so a worktree is matched
 against its own map. Matching lives in lessons_map.py beside this file,
 shared with `just agent lessons` and `factcheck lessons`.
 """
-import hashlib
 import json
 import os
 import pathlib
 import sys
-import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-
-
-def state_file(payload):
-    sid = payload.get('session_id') or payload.get('sessionId')
-    if not sid:
-        return None
-    base = (os.environ.get('LESSON_REMINDER_STATE_DIR')
-            or os.environ.get('XDG_RUNTIME_DIR') or tempfile.gettempdir())
-    digest = hashlib.sha256(str(sid).encode()).hexdigest()[:16]
-    return pathlib.Path(base) / f'lesson-reminders-{digest}'
-
-
-def unseen(topics, path):
-    """Topics not yet shown this session; records the ones returned. State
-    is best-effort: an unreadable or unwritable state file costs the dedup,
-    never the reminder. Two hook processes racing can both remind once."""
-    if path is None:
-        return topics
-    try:
-        shown = set(path.read_text().split())
-    except OSError:
-        shown = set()
-    fresh = [topic for topic in topics if topic['id'] not in shown]
-    if fresh:
-        try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with open(path, 'a') as handle:
-                handle.write(''.join(topic['id'] + '\n' for topic in fresh))
-        except OSError:
-            pass
-    return fresh
 
 
 def topics_for(payload, lessons_map):
@@ -110,13 +84,21 @@ def topics_for(payload, lessons_map):
 
 
 def main():
+    if '--forget' in sys.argv[1:]:
+        try:
+            import reminder_state
+            reminder_state.forget(json.load(sys.stdin))
+        except Exception:  # noqa: BLE001 -- state is best-effort, never block
+            pass
+        return 0
     try:
         import lessons_map
+        import reminder_state
         if lessons_map.tomllib is None:
             return 0  # Python < 3.11: no reminders, and no banner per call
         payload = json.load(sys.stdin)
         topics = [topic for topic in topics_for(payload, lessons_map) if topic.get('remind')]
-        topics = unseen(topics, state_file(payload))
+        topics = reminder_state.unseen(topics, payload)
     except Exception as error:  # noqa: BLE001 -- fail open, but say so
         print(json.dumps({'systemMessage':
               f'lesson-reminder: {type(error).__name__}: {error} -- no lesson '

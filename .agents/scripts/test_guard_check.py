@@ -173,7 +173,10 @@ class Settings(unittest.TestCase):
         hooks = guard_check.bash_pretooluse_hooks()
         names = [Path(hook.strip('"')).name for hook in hooks]
         self.assertIn("git-guard-pretooluse.sh", names)
-        self.assertNotIn("impermanence-edit-guard-pretooluse.sh", names)
+        # A PostToolUse hook and the Stop hook are not on the Bash PreToolUse
+        # matcher.
+        self.assertNotIn("edit-check-posttooluse.sh", names)
+        self.assertNotIn("choices-reminder-stop.py", names)
 
     def test_other_matchers_are_skipped(self):
         tmp_dir = Path(tempfile.mkdtemp(prefix="guard-check-"))

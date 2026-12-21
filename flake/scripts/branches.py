@@ -30,8 +30,10 @@ default for multi-commit PRs) preserves the branch's SHAs as merge parents,
 so the branch is an ancestor of the trunk and `log TRUNK..branch` comes back
 empty -- nothing for patch-id to match. Until 2026-09-14 that read NEW, so
 prune never offered merge-landed branches and landed work accumulated
-looking like live work. They are MERGED when `gh` records their PR MERGED
--- the record that landed the branch is the evidence it landed. Ancestry
+looking like live work. They are MERGED when `gh` records a MERGED PR
+whose head commit is exactly the branch's tip -- the record that landed
+the branch is the evidence it landed, and the tip check keeps a new
+branch that reuses a merged PR's name from borrowing its record. Ancestry
 alone was considered and rejected while fixing this: it cannot tell a
 merge-landed branch from a fresh one whose base the trunk has since
 advanced past, which is #300's window exactly. One gh call is spent per
@@ -55,9 +57,9 @@ off the back; raise --depth if a known-merged branch reports UNMERGED.
 session, a hook, CI) it says so and exits 2 rather than dying on `input()`'s
 EOFError, which is what it did until 2026-09-14.
 
-Never deletes an UNMERGED branch, a NEW one (nothing ahead of the trunk
-that the forge doesn't record as a merged PR -- almost always a branch
-someone just created), a branch checked out in any worktree, `main`, the
+Never deletes an UNMERGED branch, a NEW one (nothing ahead of the trunk,
+and no merged PR in the forge's record whose head is this branch's tip --
+almost always a branch someone just created), a branch checked out in any worktree, `main`, the
 trunk, or the current branch -- not even with --yes.
 Those need a human looking at them.
 
@@ -76,7 +78,7 @@ invisibly (the failure mode this script exists to prevent, in the safe
 direction). Change classify() only with that test green; it is the safety
 net this script otherwise lacks.
 """
-import argparse, subprocess, sys
+import argparse, json, subprocess, sys
 
 TRUNK = 'experimental'
 PROTECTED = {TRUNK, 'main'}
@@ -179,9 +181,16 @@ def classify(depth):
             # a PR, so the record that landed the branch is the evidence it
             # landed. MERGED only on that record; no PR, OPEN, CLOSED, or
             # gh unavailable all read NEW -- the safe direction.
-            if git('rev-parse', branch) == trunk_tip:
+            #
+            # The record has to be this branch's: a MERGED PR whose head
+            # commit is exactly the branch's tip. gh finds PRs by head
+            # NAME, and a new branch can reuse the name of one merged long
+            # ago; an ancestor match is not enough either, since a branch
+            # cut from the trunk has old merged heads in its history.
+            tip = git('rev-parse', branch)
+            if tip == trunk_tip:
                 verdict = 'NEW'
-            elif pr_merged(branch):
+            elif pr_merged(branch, tip):
                 verdict = 'MERGED'
             else:
                 verdict = 'NEW'
@@ -214,11 +223,32 @@ def pr_state(branch):
     return '' if out in ('', 'null', '#null null') else out
 
 
-def pr_merged(branch):
-    """True when the branch's most recent PR is recorded MERGED. Empty or a
-    gh failure reads False: the ambiguous arm classifies NEW, the safe
-    direction (asks rather than deletes)."""
-    return pr_state(branch).endswith('MERGED')
+def pr_list(branch):
+    """[{number, state, headRefOid}] for every PR gh lists from a head
+    named `branch`. A gh failure or unreadable output reads []."""
+    result = subprocess.run(
+        ['gh', 'pr', 'list', '--head', branch, '--state', 'all',
+         '--json', 'number,state,headRefOid'],
+        capture_output=True, text=True)
+    if result.returncode != 0:
+        return []
+    try:
+        prs = json.loads(result.stdout or '[]')
+    except ValueError:
+        return []
+    if not isinstance(prs, list):
+        return []
+    return [pr for pr in prs if isinstance(pr, dict)]
+
+
+def pr_merged(branch, tip):
+    """True when gh records a MERGED PR from `branch` whose head commit is
+    exactly `tip`. The name alone proves nothing: a new branch can reuse
+    the name of one merged long ago. No such PR, or a gh failure, reads
+    False: the ambiguous arm classifies NEW, the safe direction (asks
+    rather than deletes)."""
+    return any(pr.get('state') == 'MERGED' and pr.get('headRefOid') == tip
+               for pr in pr_list(branch))
 
 
 def cmd_check(args):

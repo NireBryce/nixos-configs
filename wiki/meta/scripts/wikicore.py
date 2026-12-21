@@ -51,7 +51,7 @@ def doc_files(root):
     return wiki_md(root) + [root / 'AGENTS.md'] + rule_files(root)
 
 
-# The exact line styleguide.md requires right after a page's title:
+# The exact line style-guide-wiki.md requires right after a page's title:
 # `_Last modified: 2026-09-06_`. Anchored to the whole line -- a stray
 # trailing word or missing underscore is exactly the kind of drift the
 # checks exist to catch, same reasoning as the Contents items being just as

@@ -6,6 +6,8 @@ when_to_use: Touching boot.initrd options or impermanence config, or before trus
 
 # Editing impermanence or initrd, and reading real disk state
 
+**Form:** reference
+
 ## Applies to
 
 Use this before touching `flake/modules/general-config/impermanence/` or any `boot.initrd.*` option (systemd stage 1 since 2026-08-10; see History), and before trusting `lsblk`, `findmnt` or mounted-`/etc` output on a host that wipes `/root` on boot.
@@ -14,7 +16,7 @@ Read `WARN-impermanence.nix` before changing anything near this. Which hosts wip
 
 ## The shell's view is a mount namespace
 
-`lsblk`, `findmnt` and `/etc` describe the shell's own mount namespace, not the host's. On tenacity they showed `/` as tmpfs, `/dev/mapper/enc` at `/etc/xdg`, empty UUID columns, and an `/etc` missing files the system has. Read literally, that says the disk does not match the hardware module (a stop-and-ask condition). The disk matched.
+`lsblk`, `findmnt` and `/etc` describe the shell's own mount namespace, not the host's (§19). On tenacity they showed `/` as tmpfs, `/dev/mapper/enc` at `/etc/xdg`, empty UUID columns, and an `/etc` missing files the system has. Read literally, that says the disk does not match the hardware module (a stop-and-ask condition). The disk matched.
 
 Use these sources instead; none is rewritten by the namespace and none needs privileges:
 
@@ -33,3 +35,5 @@ Compare subvolids too. A `/root` far above its neighbours shows the rollback run
 ## History
 
 **The scripted stage 1 `@name@` templating trap no longer applies.** The config migrated to systemd stage 1 on 2026-08-10 (nixpkgs deprecated scripted initrd that week; removal is scheduled for 26.11). For old `boot.initrd.postResumeCommands`-shaped code: hook strings were pasted into `stage-1-init.sh` by a fixed sequence of `substituteInPlace --replace-fail` passes. Naming a later placeholder (for example `@preLVMCommands@`) inside an earlier one's string, even in a comment, pasted a whole other script in and executed most of it. This paragraph is the only full account; `WARN-impermanence.nix`'s history comments list what else the old mechanism did. `wiki/agent-lessons-learned.md` §28 covers the hibernation-resume side of the same migration, not this trap.
+
+_Last modified: 2026-12-15_

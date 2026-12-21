@@ -7,6 +7,7 @@ when_to_use: Reviewing a PR, branch or commit, or before saying your own change 
 # Reviewing a change in nixos-configs
 
 **Needs:** bash-guards
+**Form:** heuristics
 
 ## Applies to
 
@@ -90,7 +91,7 @@ A lock move is the change most likely to pass CI and still be wrong. Check:
   under `--no-build`) names where it was read (changelog, source) or says it
   is unverified. "Looked it up" is not a source.
 - **A link dropped from the docs** (an upstream issue) is dropped only because
-  the issue is closed. Check with `gh issue view`, not memory.
+  the issue is closed. Check with `just agent gh-text issue <n>`, not memory.
 
 ## Conventions worth flagging
 
@@ -117,6 +118,22 @@ A lock move is the change most likely to pass CI and still be wrong. Check:
   so explicitly. Even filings here can ping upstream through `owner/repo#123`
   autolinking, so grep the draft.
 
+## Ending with a verdict
+
+When another flow depends on the result (skill `ship`, "ship and land with
+review", [side-flows.md](../ship/side-flows.md)), end the review with one
+line, so the caller can act on it without interpreting prose:
+
+- `REVIEW: clean` when every mechanical check passed and no trap or
+  convention above applied. Name the rung reached (see below).
+- `REVIEW: findings` followed by the list, each with the file and what is
+  wrong. Any failed mechanical check is a finding. A trap you could not check
+  (a host you cannot reach, an upstream changelog you could not read) is a
+  finding too, worded as "unchecked: <what>".
+
+A review run for a person who asked for one needs no change: report the same
+way as before, and add the line at the end.
+
 ## Saying the outcome
 
 An undated "verified" means *evaluates*. State which rung you reached: in the
@@ -129,3 +146,5 @@ works" from an eval alone overclaims.
   `impermanence-initrd`, `package-platform-support`, `secrets-hygiene`.
 - `ship`: the pre-PR gate; its step 0 is "Run first" from the author's side.
 - `wiki/agent-lessons-learned.md`: every § records a past mistake.
+
+_Last modified: 2026-12-15_
