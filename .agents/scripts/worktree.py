@@ -59,8 +59,8 @@ worktree `scratch` made.
 
 `scratch`: `git worktree add --detach ROOT/scratch-<name> <commit of
 ref>` in the repository at --repo (default: the one this runs in), where
-<name> is --name or the ref with every character outside
-[A-Za-z0-9._-] as `-`. It writes the marker `agent-scratch.json` (the
+<name> is --name or the ref, less a leading `scratch-`, with every
+character outside [A-Za-z0-9._-] as `-`. It writes the marker `agent-scratch.json` (the
 commit, the ref, the worktree's real path) into the worktree's git admin
 directory, outside its tree, so no checker in the tree reads it. Prints
 only the path. Refuses when the path exists or the ref names no commit.
@@ -267,15 +267,18 @@ def cmd_prune(args):
 MARKER = "agent-scratch.json"
 
 
-def scratch_name(ref):
-    return "scratch-" + re.sub(r"[^A-Za-z0-9._-]", "-", ref)
+def scratch_name(name):
+    """`scratch-<name>`, with every character but letters, digits, `.`, `_`
+    and `-` replaced, so the result is one directory directly under the
+    root. A name that already starts with `scratch-` is not prefixed twice."""
+    name = name.removeprefix("scratch-")
+    return "scratch-" + re.sub(r"[^A-Za-z0-9._-]", "-", name)
 
 
 def cmd_scratch(args):
     repo = os.path.realpath(args.repo or git("rev-parse", "--show-toplevel"))
     root = root_of(args)
-    name = args.name or args.ref
-    path = root / (name if name.startswith("scratch-") else scratch_name(name))
+    path = root / scratch_name(args.name or args.ref)
     found = git("rev-parse", "-q", "--verify", f"{args.ref}^{{commit}}",
                 cwd=repo, check=False)
     if found.returncode != 0:

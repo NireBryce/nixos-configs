@@ -340,6 +340,16 @@ class Scratch(Base):
         self.assertEqual(path, self.root / "scratch-probe")
         self.assertTrue((path / "elsewhere").exists())
 
+    def test_a_name_is_one_directory_under_the_root(self):
+        for name, expected in (("scratch-../../x", "scratch-..-..-x"),
+                               ("scratch-probe", "scratch-probe"),
+                               ("a/b", "scratch-a-b")):
+            result = self.run_("scratch", "experimental", "--name", name,
+                               "--root", str(self.root))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(Path(result.stdout.strip()), self.root / expected,
+                             name)
+
     def test_refuses_an_existing_path_and_an_unknown_ref(self):
         self.scratch()
         again = self.run_("scratch", "experimental", "--root", str(self.root))
