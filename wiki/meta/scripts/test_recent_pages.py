@@ -132,6 +132,24 @@ class Created(Repo):
         self.write('wiki/new.md', page('New'))
         self.assertEqual(self.created()[0], ('`wiki/new.md`', '2026-12-05'))
 
+    def test_a_page_from_an_uncommitted_merge_keeps_its_branch_date(self):
+        # A merge in progress stages the other side's pages; they were
+        # committed there, so they take that date, not today's.
+        self.write('wiki/base.md', page('Base'))
+        self.commit('2026-09-01')
+        self.git('branch', 'other')
+        self.write('wiki/mine.md', page('Mine'))
+        self.commit('2026-10-01')
+        self.git('checkout', '-q', 'other')
+        self.write('wiki/theirs.md', page('Theirs'))
+        self.commit('2026-11-01')
+        self.git('checkout', '-q', '-')
+        self.git('merge', '-q', '--no-commit', '--no-ff', 'other',
+                 date='2026-12-01')
+        self.assertEqual(self.created(), [('`wiki/theirs.md`', '2026-11-01'),
+                                          ('`wiki/mine.md`', '2026-10-01'),
+                                          ('`wiki/base.md`', '2026-09-01')])
+
     def test_no_commits_yet_is_every_page_today(self):
         self.write('wiki/a.md', page('A'))
         self.assertEqual(self.created(), [('`wiki/a.md`', '2026-12-05')])
