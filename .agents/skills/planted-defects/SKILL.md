@@ -33,7 +33,7 @@ this repo relies on, which a clean run could not show.
 
 ## Before you start
 
-- Work in a throwaway detached worktree. The defects are commits nobody may
+- Work in a throwaway detached worktree. The defects are edits nobody may
   ship, so never plant them in the shared checkout or in a branch's worktree:
   `git worktree add -q --detach <scratchpad>/wt-defects origin/experimental`.
 - Have both checker versions runnable. For `factcheck`, check out each rev
@@ -45,23 +45,29 @@ this repo relies on, which a clean run could not show.
 
 ## Steps
 
-1. **List the checks to cover.** Take them from the checker's config
-   (`factcheck.toml`'s enabled checks) or its help output, not from memory.
-   Keep the checks this repo relies on in CI: for `factcheck`, at least
-   `recipes`, links, anchors, `[[mirrors]]`, `skills`, `skill-files`,
-   `docrefs`, `contents`, generated regions, `dates` and conflict markers.
+1. **List the checks to cover.** Take them from the checker itself, not
+   from memory: for `factcheck`, `flake/scripts/factcheck.sh checks` lists
+   every registered check, including the repo's own plugins that
+   `factcheck.toml`'s `[plugins] load` adds from `tools/docchecks/`. Cover at
+   least the checks this repo relies on in CI: `recipes`, `links`,
+   `anchors`, `mirrors`, `skills`, `skill-files`, `docrefs`, `contents`,
+   `generated`, `dates`, `conflicts` and `siblings` (the edit hook reads its
+   output), plus one plugin check such as `skill-form` or `lessons`, which
+   exercises the plugin interface.
 2. **Write one defect per check, each in a different file.** Each defect is
    the smallest edit the check exists to catch: remove a recipe a page names,
    point a link at a missing file, point an anchor at a missing heading,
    change one line inside a mirrored block, name a skill that does not exist,
    write a bare count of files, break a Contents block, add a conflict
-   marker, edit inside a generated region, write a date in the future. Record each as
-   `check, file, expected finding` in a scratchpad file before running
-   anything.
-3. **Plant all of them and commit** in the throwaway worktree
-   (`git -C <worktree> commit -am 'planted defects'`, never pushed). A
-   committed tree makes a checker that reads `git ls-files` see the same
-   files as one that walks the directory.
+   marker, edit inside a generated region, write a date in the future, edit
+   one half of a wiki pair only. Record each as `check, file, expected
+   finding` in a scratchpad file before running anything.
+3. **Plant all of them and stage them** in the throwaway worktree with
+   `git -C <worktree> add -A`. `factcheck` lists files with `git ls-files`,
+   which reads the index, so a staged tree is what it sees. Do not commit:
+   the pre-commit hook regenerates the recent-pages tables when a wiki page
+   is staged (overwriting a defect planted in those tables) and runs the
+   lint ratchet, and the commit opens a signing prompt for nothing.
 4. **Run each checker version** on the worktree and save each output to the
    scratchpad. Read the real exit status, not a piped one (§20): expect
    non-zero from both.
@@ -74,7 +80,7 @@ this repo relies on, which a clean run could not show.
    finding, a path printed relative). Every other difference is a change in
    behavior to explain in the PR.
 7. **Remove the worktree**: `git worktree remove --force <worktree>`. The
-   commit from step 3 is on no branch and is collected with it.
+   staged defects go with it; nothing was committed.
 8. **Say which rung you reached.** All defects reported by both versions,
    with matching output, means the checker still catches each class of
    defect planted, on this repo's config. It says nothing about a class not
