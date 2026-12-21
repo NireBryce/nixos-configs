@@ -147,7 +147,8 @@ git worktree remove --force <path>
 `git branch -d` fails ("used by worktree at ...") until the worktree is removed,
 so remove the worktree first, then the branch. `just agent ship-land` does this
 from inside the worktree: it detaches the worktree at `origin/experimental`
-(leaving the shared checkout's `experimental` alone) and deletes the branch;
+(and fast-forwards the shared checkout's `experimental` when it has no
+changes) and deletes the branch;
 you then remove the detached worktree. `-d` also refuses branches whose PR was
 merged by rebase (new SHAs upstream); `just branches` settles that by patch-id,
 and `just branches prune` deletes only provably landed ones.
