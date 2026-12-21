@@ -4,7 +4,6 @@ that cite files, and the ranking the report prints. Each test breaks one
 thing on purpose and checks the report names (or leaves out) the page.
 Git runs without the user's config (no signing prompt). Stdlib only.
 """
-import datetime
 import os
 import subprocess
 import sys

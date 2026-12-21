@@ -54,6 +54,11 @@ sources = ["flake/modules/homelab-config/homelab/reverse-proxy/caddy/caddy.nix",
            "wiki/config-structure/categories/reverse-proxy-history.md"]
 base-domain = "ts-cube.moose-micro.ts.net"
 
+[host_files]
+dir = "flake/modules/host-config"
+files = "*-configuration.nix"
+skip-prefixes = ["nire-", "ts-"]
+
 [plugins]
 # The page-convention checks became bundled plugins in factcheck on
 # 2026-12-12 and run only when listed here.
@@ -71,7 +76,8 @@ load = ["tools/docchecks/tree.py",
         "tools/docchecks/skill_refs.py",
         "tools/docchecks/skill_raw_gh.py",
         "tools/docchecks/concepts.py",
-        "tools/docchecks/recent_regions.py"]
+        "tools/docchecks/recent_regions.py",
+        "tools/docchecks/host_files.py"]
 
 # AGENTS.md "Write plainly" is copied into the writing style guide; the
 # mirrors check fails when the copy differs. Edit AGENTS.md, then run

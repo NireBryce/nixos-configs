@@ -33,7 +33,7 @@ user    := "elly"
 #     just host=nire-durandal build
 # `just build host=nire-durandal` is not a variant of that; just reads it as a
 # second recipe name and errors.
-host := `h=$(hostname); [ -e "flake/modules/host-config/${h#nire-}-configuration.nix" ] && echo "$h" || echo nire-durandal`
+host := `machine=$(hostname); [ -e "flake/modules/host-config/${machine#nire-}-configuration.nix" ] && echo "$machine" || echo nire-durandal`
 
 _default:
     @just --list
@@ -105,6 +105,17 @@ short-names *args:
 # stdlib; runs in preflight and CI
 short-names-test:
     python3 {{scripts}}/tests/test_short_names.py
+
+# Fails on the Python lint rules F401 F541 F841 E702 E731 (via ruff) and on
+# trailing whitespace in tracked .nix and .py files. ruff comes from the dev
+# shell. In preflight and CI. Rule: .agents/rules/scripts.md
+py-style *args='check':
+    python3 {{scripts}}/py_style.py {{args}}
+
+# Fixture test for py_style.py: a case per rule it must flag, and a clean
+# pass. Needs ruff (dev shell); runs in preflight and CI
+py-style-test:
+    python3 {{scripts}}/tests/test_py_style.py
 
 # Every package in packages-config/ with its one-line description, name first:
 # just package-summaries [words...] [--tsv] [--check]. Words keep matching rows;
