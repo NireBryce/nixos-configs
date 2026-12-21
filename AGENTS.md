@@ -278,8 +278,10 @@ running: ask the user. Detail: `wiki/ssh/commit-signing.md`.
 
 **Shape a Bash call to be read in a permission prompt**, which shows the
 command string verbatim and wrapped:
-- One step per line, not an `&&` chain (`set -e` first if a failure should
-  stop the rest).
+- One step per line, not an `&&` chain. End a step with `|| exit 1` if a
+  failure should stop the rest: Claude Code's Bash tool ignores `set -e`
+  (on 2026-12-21, after `set -e`, `$-` held `e` and the line after a failed
+  `false` still ran).
 - `git -C <path>` and absolute paths, not a `cd <path> &&` prefix (a `cd
   "$VAR"` also makes git-guard and just-guard ask). git-guard follows a
   variable only when the command assigns it a plain path at its start.
