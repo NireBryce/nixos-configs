@@ -2033,8 +2033,8 @@ class HeredocData(unittest.TestCase):
                            "line two\nEOF\ngit status"),
             "just agent commit -- a b <<'EOF'\ngit status")
         self.assertEqual(
-            self.mod.strip("git commit -F - <<-END\n\tbody\n\tEND"),
-            "git commit -F - <<-END")
+            self.mod.strip('git commit -F - <<-"END"\n\tbody\n\tEND'),
+            'git commit -F - <<-"END"')
 
     def test_other_heredocs_come_back_unchanged(self):
         for command in (
@@ -2047,7 +2047,9 @@ class HeredocData(unittest.TestCase):
                 "true; just agent commit -- x <<'EOF'\nbody\nEOF",
                 "just agent commit <<'EOF' <<'TWO'\nbody\nEOF\nTWO",
                 "just agent commit -- x <<'EOF'\nno terminator",
-                "just agent commit -- x <<EOF\n\tbody\n\tEOF"):
+                "just agent commit -- x <<'EOF'\n\tbody\n\tEOF",
+                "just agent commit -- x <<EOF\nbody\nEOF",
+                "git commit -F - <<-END\n\tbody\n\tEND"):
             self.assertEqual(self.mod.strip(command), command, command)
 
     def test_reads_stdin_and_writes_stdout(self):

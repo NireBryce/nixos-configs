@@ -76,7 +76,8 @@ require_jq git-guard "this Bash command was NOT checked for destructive git acti
 input=$(cat)
 command=$(jq -r '.tool_input.command // empty' <<<"$input")
 # A heredoc that only a commit-message reader reads (`just agent commit`,
-# `git commit -F -`) is a message, not code: heredoc_data.py drops its body,
+# `git commit -F -`) under a quoted delimiter is a message, not code:
+# heredoc_data.py drops its body,
 # so a message quoting a discarding git command doesn't read as one. Every
 # other heredoc stays, since `bash <<EOF` or `python3 - <<EOF` runs it.
 # Without python3, or on any error, the command stays unchanged.

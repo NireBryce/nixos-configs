@@ -12,8 +12,11 @@ This removes a heredoc's body and its terminator line only when the line
 that opens it is one of the commands below and nothing else, so the body
 can only become a commit message:
 
-    just agent commit [<args>] <<['"]WORD['"]
-    git [-C <path>] commit [<args>] (-F -|--file=-|--file -) [<args>] <<['"]WORD['"]
+    just agent commit [<args>] <<'WORD'
+    git [-C <path>] commit [<args>] (-F -|--file=-|--file -) [<args>] <<'WORD'
+
+The delimiter must be quoted (`'WORD'` or `"WORD"`): with a bare WORD the
+shell still expands `$(...)` and backticks in the body, so it is not data.
 
 The line may not hold `|`, `;`, `&`, `(`, `)`, `$(`, a backtick or a
 second `<<`, so the body feeds that one command. The terminator must be a
@@ -27,7 +30,7 @@ Usage: heredoc_data.py < command   prints the command on stdout.
 import re
 import sys
 
-WORD = r"(?P<quote>['\"]?)(?P<word>[A-Za-z_][A-Za-z0-9_]*)(?P=quote)"
+WORD = r"(?P<quote>['\"])(?P<word>[A-Za-z_][A-Za-z0-9_]*)(?P=quote)"
 OPENER = re.compile(rf"<<(?P<dash>-?)[ \t]*{WORD}[ \t]*$")
 PLAIN_ARG = r"[ \t]+[^ \t|;&()`<>$]+"
 MESSAGE_READERS = (
