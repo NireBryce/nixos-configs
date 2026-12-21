@@ -307,6 +307,99 @@ class Prune(Base):
         self.assertTrue(self.fresh.exists())
 
 
+class Scratch(Base):
+    """scratch, reset and drop: a throwaway detached worktree, restored and
+    removed only when `scratch` marked it."""
+
+    def scratch(self, *more):
+        result = self.run_("scratch", "experimental", "--root",
+                           str(self.root), *more)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return Path(result.stdout.strip())
+
+    def test_creates_a_detached_marked_worktree(self):
+        path = self.scratch()
+        self.assertEqual(path, self.root / "scratch-experimental")
+        self.assertEqual(git(path, "rev-parse", "HEAD"),
+                         git(self.repo, "rev-parse", "experimental"))
+        self.assertEqual(git(path, "branch", "--show-current"), "")
+        admin = Path(git(path, "rev-parse", "--absolute-git-dir"))
+        marker = json.loads((admin / "agent-scratch.json").read_text())
+        self.assertEqual(marker["path"], str(path))
+        self.assertEqual(git(path, "status", "--porcelain"), "")
+
+    def test_repo_and_name(self):
+        other = self.t / "other"
+        subprocess.run(["git", "init", "-q", "-b", "main", str(other)],
+                       check=True)
+        commit(other, "elsewhere")
+        result = self.run_("scratch", "main", "--repo", str(other), "--name",
+                           "probe", "--root", str(self.root))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path = Path(result.stdout.strip())
+        self.assertEqual(path, self.root / "scratch-probe")
+        self.assertTrue((path / "elsewhere").exists())
+
+    def test_refuses_an_existing_path_and_an_unknown_ref(self):
+        self.scratch()
+        again = self.run_("scratch", "experimental", "--root", str(self.root))
+        self.assertNotEqual(again.returncode, 0)
+        self.assertIn("already exists", again.stderr)
+        unknown = self.run_("scratch", "no-such-ref", "--root", str(self.root))
+        self.assertNotEqual(unknown.returncode, 0)
+        self.assertIn("names no commit", unknown.stderr)
+
+    def test_reset_drops_edits_untracked_files_and_commits(self):
+        path = self.scratch()
+        start = git(path, "rev-parse", "HEAD")
+        (path / "base").write_text("edited\n")
+        commit(path, "planted")
+        (path / "base").write_text("edited again\n")
+        (path / "untracked.txt").write_text("x\n")
+        result = self.run_("reset", str(path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(git(path, "rev-parse", "HEAD"), start)
+        self.assertEqual(git(path, "status", "--porcelain", "--ignored"), "")
+
+    def test_drop_removes_it(self):
+        path = self.scratch()
+        (path / "untracked.txt").write_text("x\n")
+        result = self.run_("drop", str(path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(path.exists())
+        self.assertNotIn(str(path), self.worktrees())
+
+    def test_refuses_a_worktree_scratch_did_not_make(self):
+        made_by_new = self.new("feat/kept")
+        (made_by_new / "work.txt").write_text("keep me\n")
+        for command in ("reset", "drop"):
+            for target in (made_by_new, self.repo):
+                result = self.run_(command, str(target))
+                self.assertNotEqual(result.returncode, 0, (command, target))
+                self.assertIn("refusing", result.stderr)
+        self.assertTrue((made_by_new / "work.txt").exists())
+        self.assertIn(str(made_by_new), self.worktrees())
+
+    def test_refuses_a_marker_naming_another_path(self):
+        path = self.scratch()
+        admin = Path(git(path, "rev-parse", "--absolute-git-dir"))
+        (admin / "agent-scratch.json").write_text(json.dumps(
+            {"commit": git(path, "rev-parse", "HEAD"), "ref": "x",
+             "path": str(self.repo)}))
+        (path / "untracked.txt").write_text("x\n")
+        result = self.run_("reset", str(path))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("names another path", result.stderr)
+        self.assertTrue((path / "untracked.txt").exists())
+
+    def test_drop_refuses_the_worktree_it_runs_in(self):
+        path = self.scratch()
+        result = self.run_("drop", str(path), cwd=path)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("runs in", result.stderr)
+        self.assertTrue(path.exists())
+
+
 class PreflightEach(Base):
     CHECK = ('if [ -e bad ]; then echo "FAIL  step"; echo boom; exit 1; fi;'
              ' echo "preflight passed: 3 steps"')
