@@ -88,7 +88,13 @@ The guard works in two tiers.
   segments), it asks. A path held in a variable counts as known only when
   the command assigns the variable a plain path at its start, before
   anything else runs (`.agents/hooks/shell_vars.py` substitutes it in);
-  any other variable leaves the repository unknown.
+  any other variable leaves the repository unknown. The guard reads heredoc
+  bodies as commands, because a heredoc fed to a shell or an interpreter
+  runs. The one exception is a heredoc that only a commit-message reader
+  reads (`just agent commit` or `git commit -F -` alone on the line that
+  opens it, with a quoted delimiter such as `<<'EOF'`): its body is a
+  message, and `.agents/hooks/heredoc_data.py`
+  drops it before the checks.
 - Ask tier: a force push without `--force-with-lease`, a remote branch
   deletion, `push --mirror`, `branch -D`, `filter-branch` or `filter-repo`,
   `stash drop` or `clear`, `restore` onto the worktree, `read-tree -u`,
