@@ -122,8 +122,17 @@ def creation_dates(root):
         capture_output=True, env=git_env(), check=False).returncode == 0
     if not has_commits:
         return {}
+    # During a merge, the other side's pages are staged but already
+    # committed there: walking MERGE_HEAD too dates them as the merge
+    # commit's own history will, not as today's.
+    revisions = ['HEAD']
+    if subprocess.run(
+            ['git', '-C', str(root), 'rev-parse', '--verify', '-q',
+             'MERGE_HEAD'],
+            capture_output=True, env=git_env(), check=False).returncode == 0:
+        revisions.append('MERGE_HEAD')
     log = git(root, 'log', '-M', '--reverse', '--name-status',
-              '--format=@%as', '--', 'wiki')
+              '--format=@%as', *revisions, '--', 'wiki')
     created, date, sequence = {}, None, 0
     for line in log.splitlines():
         if line.startswith('@'):
