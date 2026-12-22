@@ -312,16 +312,27 @@ classify() {
         if parse_rm "$a"; then echo rmpaths; return; fi
     done < <(sub_args "$seg" rm)
     [ "${2:-}" = loose ] || return 0
+    # An `rm` where a program name goes -- the start of a line or a list
+    # element, or the program a launcher runs (find -exec, xargs, sudo) --
+    # is the shell's rm, not `git rm`, so its force flag is no git op.
+    # `git rm`, and git through a variable (`$g rm -f`), keep a word before
+    # `rm` that is not a launcher, and still count. The placeholder has no
+    # word boundary in it, so `\brm\b` below cannot match inside it.
+    local git_seg
+    git_seg=$(sed -E \
+        -e 's/(^|[^[:alnum:]_-])(-exec|-execdir|-ok|-okdir|xargs|sudo|doas|command|exec|nohup|time|nice)[[:space:]]+rm([[:space:]]|$)/\1\2 shellrm\3/g' \
+        -e 's/(^|[;&|(])[[:space:]]*rm([[:space:]]|$)/\1 shellrm\2/g' <<<"$seg")
     if { grep -qE '\breset\b' <<<"$seg" && grep -qE -- '--ha(rd?)?\b' <<<"$seg"; } \
         || grep -qE '\bcheckout\b[[:space:]]+(--[[:space:]]+)?\.([[:space:]]|$)' <<<"$seg" \
-        || { grep -qE '\b(checkout|switch|clean|rm)\b' <<<"$seg" \
-             && grep -qE -- "$force_flag_re|--discard-changes\b" <<<"$seg"; }; then
+        || { grep -qE '\b(checkout|switch|clean|rm)\b' <<<"$git_seg" \
+             && grep -qE -- "$force_flag_re|--discard-changes\b" <<<"$git_seg"; }; then
         echo loose
     fi
 }
 
 # Only look at commands that invoke git -- however it's spelled -- or carry
-# a tier-1 verb even with no git word in sight.
+# a tier-1 verb even with no git word in sight (git through a variable or
+# alias). The shell's own `rm` is not one: classify skips it.
 git_word_re='(^|[^[:alnum:]_-])git([[:space:]]|$)'
 if ! [[ $command =~ $git_word_re ]] && [ -z "$(classify "$command" loose)" ]; then
     exit 0
