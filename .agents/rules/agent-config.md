@@ -49,8 +49,9 @@ paths:
 - `git-guard-pretooluse.sh` first runs a command with a heredoc through
   `heredoc_data.py` (a module beside the hooks, not a hook). It drops the
   body of a heredoc whose opening line is only `just agent commit ...` or
-  `git commit ... -F -` and whose delimiter is quoted (`<<'EOF'`; a bare
-  `<<EOF` still expands `$(...)` in the body), so a commit message quoting
+  `git commit ... -F -`, optionally ending in `|| exit N`, and whose
+  delimiter is quoted (`<<'EOF'`; a bare `<<EOF` still expands `$(...)` in
+  the body), so a commit message quoting
   a discarding git command is not read as one. Every other heredoc is read
   as before, since `bash <<EOF` or `python3 - <<EOF` runs its body;
   `HeredocData` in `test_guards.py` holds the shapes. Add a reader only if
