@@ -251,14 +251,20 @@ FEEDBACK_SHOWN = 400  # characters of each comment printed
 IGNORED_REVIEW_STATES = {"PENDING", "DISMISSED"}
 
 
-def api_list(path):
+def api_list(path, tries=3):
     """The JSON list at a GitHub API path for this repo, or None when gh
-    fails. gh fills in {owner} and {repo} from the current repository."""
-    completed = run(["gh", "api", f"repos/{{owner}}/{{repo}}/{path}?per_page=100"],
-                    capture_output=True)
-    if completed.returncode != 0:
-        return None
-    return json.loads(completed.stdout)
+    fails on every one of `tries` reads. gh fills in {owner} and {repo}
+    from the current repository. One read failing alone and the next
+    succeeding was seen on 2026-12-21 (#798's reviews), so a failure is
+    re-read before the gate reports the feedback unreadable."""
+    for attempt in range(tries):
+        completed = run(["gh", "api", f"repos/{{owner}}/{{repo}}/{path}?per_page=100"],
+                        capture_output=True)
+        if completed.returncode == 0:
+            return json.loads(completed.stdout)
+        if attempt < tries - 1:
+            time.sleep(RETRY_SECONDS)
+    return None
 
 
 def feedback(pr, owner=None, kinds=("comment", "review", "inline")):

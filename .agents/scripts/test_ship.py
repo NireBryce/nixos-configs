@@ -37,6 +37,10 @@ if a[:2] == ["repo", "view"]:
 if a[0] == "api":
     if st.get("api_rc"):
         print("api failed", file=sys.stderr); sys.exit(st["api_rc"])
+    if st.get("api_fail_times"):
+        st["api_fail_times"] -= 1
+        json.dump(st, open(st_path, "w"))
+        print("api failed once", file=sys.stderr); sys.exit(1)
     if "/reviews" in a[1]:
         print(json.dumps(st.get("reviews", [])))
     elif "issues/" in a[1]:
@@ -387,6 +391,11 @@ class Feedback(Base):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("could not read the PR's comment feedback", result.stdout)
         self.assertNotIn("READY: ask", result.stdout)
+
+    def test_a_feedback_read_that_fails_once_is_retried(self):
+        result = self.ready(api_fail_times=1)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("READY: ask", result.stdout)
 
     def test_land_refuses_feedback_that_appeared_after_ready(self):
         self.set_state(self.pr("feat/x", self.oid), reviews=[review()])
