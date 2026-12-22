@@ -251,9 +251,9 @@ instead of copying it here.
 
 The `skill-files` check (the `factcheck` input, run by `just wiki-lint`)
 rejects a key outside that table: its default `[skill-files] allowed-keys` is
-the list of keys Claude Code documents. `factcheck.toml` sets no
-`[skill-files] banned-keys`, so the check does not reject the banned keys
-below; review keeps them out.
+the list of keys Claude Code documents. It also rejects `allowed-tools`, which
+`factcheck.toml` lists under `[skill-files] banned-keys`. The check rejects
+injection syntax, the other ban below, without any setting.
 
 Banned on purpose:
 
