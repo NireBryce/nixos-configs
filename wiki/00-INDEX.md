@@ -70,6 +70,7 @@ root holds only entry points.
   [where modules go](config-structure/where-modules-go.md), the style guides,
   [impermanence and secrets](config-structure/impermanence-and-secrets.md),
   [plasma-manager](config-structure/plasma-manager.md),
+  [Rust toolchain](config-structure/rust-toolchain.md),
   and [`categories/`](config-structure/categories/00-INDEX.md), one page per category.
 - [`fleet/`](fleet/) — the machines: [hosts](fleet/hosts.md),
   [disk formatting](fleet/disk-formatting.md),

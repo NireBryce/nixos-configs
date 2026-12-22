@@ -19,6 +19,7 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
+| [Rust toolchain](../config-structure/rust-toolchain.md) | `wiki/config-structure/rust-toolchain.md` | 2026-12-22 |
 | [Claude language examples](../llm-aided-dev/claude-language-examples.md) | `wiki/llm-aided-dev/claude-language-examples.md` | 2026-12-22 |
 | [20. A pipeline reports the exit status of its last command](../agent-lessons-learned/20-pipeline-exit-status.md) | `wiki/agent-lessons-learned/20-pipeline-exit-status.md` | 2026-12-21 |
 | [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-20 |
@@ -33,7 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [57. Run a new check on the real repo before wiring it in](../agent-lessons-learned/57-run-a-new-check-on-the-real-repo.md) | `wiki/agent-lessons-learned/57-run-a-new-check-on-the-real-repo.md` | 2026-12-15 |
 | [58. Look at usage before building a helper](../agent-lessons-learned/58-look-at-usage-before-building-a-helper.md) | `wiki/agent-lessons-learned/58-look-at-usage-before-building-a-helper.md` | 2026-12-15 |
 | [59. A rule's documentation can trip its own check](../agent-lessons-learned/59-a-rules-documentation-can-trip-its-own-check.md) | `wiki/agent-lessons-learned/59-a-rules-documentation-can-trip-its-own-check.md` | 2026-12-15 |
-| [60. A session-start line that says a safety net is off is a finding](../agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md) | `wiki/agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md` | 2026-12-15 |
 
 <!-- /generated -->
 
