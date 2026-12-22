@@ -19,7 +19,9 @@ The delimiter must be quoted (`'WORD'` or `"WORD"`): with a bare WORD the
 shell still expands `$(...)` and backticks in the body, so it is not data.
 
 The line may not hold `|`, `;`, `&`, `(`, `)`, `$(`, a backtick or a
-second `<<`, so the body feeds that one command. The terminator must be a
+second `<<`, so the body feeds that one command. The one exception is a
+`|| exit` or `|| exit N` right after the delimiter, which only stops the
+call when the commit fails. The terminator must be a
 line of WORD alone (tabs allowed before it with `<<-`); with none, the
 shell reads to the end, and the command is left unchanged. Every other
 heredoc, and every other line, is copied as written, so the guard reads
@@ -31,7 +33,10 @@ import re
 import sys
 
 WORD = r"(?P<quote>['\"])(?P<word>[A-Za-z_][A-Za-z0-9_]*)(?P=quote)"
-OPENER = re.compile(rf"<<(?P<dash>-?)[ \t]*{WORD}[ \t]*$")
+# `|| exit [N]` after the delimiter stops the call when the commit fails
+# (AGENTS.md, "Shape a Bash call"); it runs nothing the body reaches.
+EXIT_TAIL = r"(?:[ \t]*\|\|[ \t]*exit(?:[ \t]+[0-9]+)?)?"
+OPENER = re.compile(rf"<<(?P<dash>-?)[ \t]*{WORD}{EXIT_TAIL}[ \t]*$")
 PLAIN_ARG = r"[ \t]+[^ \t|;&()`<>$]+"
 MESSAGE_READERS = (
     re.compile(rf"^[ \t]*just[ \t]+agent[ \t]+commit(?:{PLAIN_ARG})*[ \t]*$"),

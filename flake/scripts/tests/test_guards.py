@@ -797,7 +797,8 @@ class GitGuardPreToolUse(GuardCase):
         message = "fix: stop asking\n\nThe guard asked on git reset --hard and git checkout -- .\n"
         for opener in ("just agent commit -- tracked.txt <<'EOF'",
                        "git commit -F - -- tracked.txt <<'EOF'",
-                       "git -C . commit --file=- <<\"EOF\""):
+                       "git -C . commit --file=- <<\"EOF\"",
+                       "just agent commit -- tracked.txt <<'EOF' || exit 1"):
             cmd = f"{opener}\n{message}EOF"
             self.assertIsNone(run_guard(self.script, bash_payload(cmd, repo)),
                               cmd)
@@ -2056,6 +2057,15 @@ class HeredocData(unittest.TestCase):
             self.mod.strip('git commit -F - <<-"END"\n\tbody\n\tEND'),
             'git commit -F - <<-"END"')
 
+    def test_a_trailing_exit_on_failure_is_allowed(self):
+        # `|| exit N` after the delimiter only stops the call when the
+        # commit fails; the body still feeds the commit alone.
+        for opener in ("just agent commit -- a <<'EOF' || exit 1",
+                       "git commit -F - <<'EOF' || exit",
+                       "just agent commit -- a <<'EOF'  ||  exit 7"):
+            self.assertEqual(self.mod.strip(opener + "\nbody\nEOF"), opener,
+                             opener)
+
     def test_other_heredocs_come_back_unchanged(self):
         for command in (
                 "bash <<'EOF'\nbody\nEOF",
@@ -2069,7 +2079,9 @@ class HeredocData(unittest.TestCase):
                 "just agent commit -- x <<'EOF'\nno terminator",
                 "just agent commit -- x <<'EOF'\n\tbody\n\tEOF",
                 "just agent commit -- x <<EOF\nbody\nEOF",
-                "git commit -F - <<-END\n\tbody\n\tEND"):
+                "git commit -F - <<-END\n\tbody\n\tEND",
+                "just agent commit -- x <<'EOF' || bash\nbody\nEOF",
+                "just agent commit -- x <<'EOF' || exit 1; bash\nbody\nEOF"):
             self.assertEqual(self.mod.strip(command), command, command)
 
     def test_reads_stdin_and_writes_stdout(self):
