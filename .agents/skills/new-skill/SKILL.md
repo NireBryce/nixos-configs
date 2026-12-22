@@ -249,9 +249,11 @@ Code ignores an unknown or misspelt key without an error, so a key outside the
 table is rejected, not passed through. Read the table for the current list
 instead of copying it here.
 
-The `skill-files` check (the `factcheck` input) still fixes the allowed set at
-`name`, `description` and `when_to_use`, so a skill that adds another key fails
-`just wiki-lint` until NireBryce/factcheck#88 makes the list configurable.
+The `skill-files` check (the `factcheck` input, run by `just wiki-lint`)
+rejects a key outside that table: its default `[skill-files] allowed-keys` is
+the list of keys Claude Code documents. `factcheck.toml` sets no
+`[skill-files] banned-keys`, so the check does not reject the banned keys
+below; review keeps them out.
 
 Banned on purpose:
 
@@ -348,4 +350,4 @@ Good:
 - `wiki-sync` skill: if the new skill's task touches something `wiki/`
   documents, that skill covers keeping the docs in sync as a separate step.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-22_
