@@ -587,6 +587,26 @@ class GitGuardPreToolUse(GuardCase):
         self.addCleanup(shutil.rmtree, repo, ignore_errors=True)
         return repo
 
+    def test_the_shell_rm_is_not_a_git_command(self):
+        # `rm` where a program name goes is the shell's, not `git rm`, so a
+        # force flag on it is no git op to check.
+        repo = self.repo()
+        for cmd in ("rm -rf /tmp/x",
+                    "find /tmp/x -mindepth 1 -exec rm -rf {} +",
+                    "gh pr view 1 --json state\nfind /tmp/x -exec rm -rf {} +",
+                    "ls /tmp && rm -f /tmp/x",
+                    "xargs rm -f < list.txt",
+                    "sudo rm -rf /tmp/x"):
+            self.assertIsNone(run_guard(self.script, bash_payload(cmd, repo)),
+                              cmd)
+
+    def test_a_git_rm_spelled_without_git_still_asks(self):
+        # A word before `rm` that is not a program launcher may be git
+        # through a variable or alias, so it is still checked.
+        repo = self.repo()
+        for cmd in ('"$g" rm -f tracked.txt', "$GIT rm -rf ."):
+            self.assertAsk(self.script, cmd, cwd=repo)
+
     def test_clean_tree_allows_silently(self):
         # The ship skill's `reset --hard origin/experimental` recovery after
         # `git branch <b>` has nothing to lose on a clean tree.
