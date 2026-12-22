@@ -148,9 +148,11 @@
         # checkers and regions live in tools/docchecks/ and register into its
         # registry through factcheck.toml; `just wiki-gen` still writes the
         # generated regions, byte-identically (tools/docchecks/nixos_regions.py
-        # carries wiki_gen's marker strings for exactly that).
+        # carries wiki_gen's marker strings for exactly that). The URL names
+        # a release tag, so `nix flake update` leaves factcheck where it is;
+        # to upgrade, change the tag and run `nix flake update factcheck`.
         factcheck = {
-            url = "github:NireBryce/factcheck";
+            url = "github:NireBryce/factcheck/v0.2.0";
             inputs.nixpkgs.follows = "nixpkgs";
         };
 
