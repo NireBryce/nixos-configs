@@ -5,6 +5,10 @@
 {
     nixos = { pkgs, ... }: {
         # package summary: rust -- Rust toolchain (rustc, cargo, rustup, clippy, LSP)
+
+        # rustup's proxies take the place of nixpkgs' rustc, rustfmt, clippy
+        # and rust-analyzer on PATH, and fail until a rustup toolchain is set:
+        # wiki/config-structure/rust-toolchain.md.
         environment.systemPackages = with pkgs; [
             cargo
             # Without its `doc` output: the standard library's HTML docs, about
