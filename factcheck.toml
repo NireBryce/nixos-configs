@@ -38,6 +38,9 @@ dirs = [".agents/skills"]
 # line"); a date older than the skill's last commit is a REVIEW.
 [skill-files]
 last-modified = true
+# allowed-tools lets a skill run commands without a prompt, which the
+# hooks cannot see (skill new-skill, "Frontmatter keys").
+banned-keys = ["allowed-tools"]
 
 [docrefs]
 moved-dirs = { ".claude/hooks" = ".agents/hooks" }
