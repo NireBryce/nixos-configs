@@ -2,8 +2,8 @@
 
 _Last modified: 2026-12-05_
 
-- **Source:** `wiki/meta/scripts/concepts.py` (format, rotation, brief),
-  `tools/docchecks/concepts.py` (the lint check),
+- **Source:** `wiki/meta/scripts/concepts.py`, for the format, rotation and
+  brief; `tools/docchecks/concepts.py` (the lint check),
   `.agents/skills/wiki-concepts/SKILL.md`, `wiki/concepts/`
 - **General kernel:** a docs page lists newly introduced project terms
   newest first under a word cap, overflow rotates into an alphabetical
