@@ -26,7 +26,7 @@ Traced it by patching a throwaway copy of the hook to print `git status
 triggering it with a real commit rather than a manual invocation, since that
 distinction was itself the reproduction condition. The index right after
 `git add` already had two entries with the *identical blob hash* — one at
-`flake/scripts/lint-baseline.json` (correct), one at
+`flake/scripts/lint-baseline.json`, the correct path, and one at
 `scripts/lint-baseline.json` (staged as added, missing from the working
 tree — `AD` in `--short`). Minimal repro, no hook involved at all: `cd
 <worktree>/flake && GIT_DIR=<worktree's-own-gitdir> git add

@@ -45,6 +45,12 @@ banned-keys = ["allowed-tools"]
 [docrefs]
 moved-dirs = { ".claude/hooks" = ".agents/hooks" }
 
+# A name in parentheses after a path, such as `ship.py` (`cmd_land`), must
+# occur in that file. Reword prose in parentheses that reads as a name, or
+# mark the line <!-- symbol-ok: reason -->.
+[symbol-refs]
+enable = true
+
 [counts]
 source = "hosts.nix"
 
