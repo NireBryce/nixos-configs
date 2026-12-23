@@ -3,10 +3,12 @@
 
 A skill or wiki page ends with `_Last modified: YYYY-MM-DD_` (skills at the
 bottom, wiki pages after the title; the same line the wiki's `dates` check
-reads, template from factcheck.toml `[dates] line`). The date says when a
-person last checked the text against the repo. This lists the pages that cite
-a repo file changed in a later commit, ranked, so the next re-check starts
-where the text most likely moved. It does not say a page is wrong.
+reads, template from factcheck.toml `[dates] line`). `just wiki-lint` checks
+where the line is and that its date is real and not in the future; this
+script finds it anywhere in the file. The date says when a person last
+checked the text against the repo. This lists the pages that cite a repo file
+changed in a later commit, ranked, so the next re-check starts where the text
+most likely moved. It does not say a page is wrong.
 
   stale_cites.py [--root DIR] [--top N] [--scope skills|wiki|all]
 

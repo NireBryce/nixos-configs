@@ -8,9 +8,14 @@
 [scopes]
 docs = ["wiki/**/*.md", "AGENTS.md", ".agents/rules/**/*.md", "_loose-ends/**/*.md"]
 pages = ["wiki/**/*.md"]
+skills = [".agents/skills/*/SKILL.md"]
 
 [dates]
 line = '_Last modified: {date}_'
+# Wiki pages carry the line after the title, and skills carry it last. For
+# skills this adds the test that the date is not in the future; `[skill-files]
+# last-modified` compares it with the skill's last commit.
+scopes = { skills = "bottom" }
 
 [contents]
 # The concept pages hold one `## Entries` section; a Contents block
