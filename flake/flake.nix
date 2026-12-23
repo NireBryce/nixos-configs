@@ -152,7 +152,7 @@
         # a release tag, so `nix flake update` leaves factcheck where it is;
         # to upgrade, change the tag and run `nix flake update factcheck`.
         factcheck = {
-            url = "github:NireBryce/factcheck/v0.2.0";
+            url = "github:NireBryce/factcheck/v0.3.0";
             inputs.nixpkgs.follows = "nixpkgs";
         };
 
