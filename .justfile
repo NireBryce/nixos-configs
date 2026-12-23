@@ -267,6 +267,10 @@ skill-form-test:
 skill-lessons-test:
     python3 flake/scripts/tests/test_skill_lessons.py
 
+# Fixture tests for the line numbers in the findings of tools/docchecks/; needs $FACTCHECK_SRC (the dev shell), skips without it; in preflight and CI
+docchecks-lines-test:
+    python3 flake/scripts/tests/test_docchecks_lines.py
+
 # Fixture tests for the skill-refs wiki-lint check (a "`skill` step N" citation must resolve to a numbered step); pure stdlib; in preflight and CI
 skill-refs-test:
     python3 flake/scripts/tests/test_skill_refs.py

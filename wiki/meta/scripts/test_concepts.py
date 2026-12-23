@@ -5,8 +5,8 @@
 Each test builds a small repo in a temp directory with the two concept
 pages and the files their entries point at, breaks one thing on purpose,
 and asserts the check or the script notices. The lint check imports
-factcheck, which a bare python3 lacks, so this stubs the two names it uses
-(Finding, check) rather than needing the dev shell. Pure stdlib; runs via
+factcheck, which a bare python3 lacks, so this stubs the three names it uses
+(Finding, at_line, check) rather than needing the dev shell. Pure stdlib; runs via
 `just wiki-concepts-test`, part of `just preflight` and so of CI.
 """
 import dataclasses
@@ -80,6 +80,8 @@ def load_check():
 
     findings_mod = types.ModuleType('factcheck.findings')
     findings_mod.Finding = Finding
+    findings_mod.at_line = lambda path, text, offset: \
+        f"{path}:{text.count(chr(10), 0, offset) + 1}"
     registry_mod = types.ModuleType('factcheck.registry')
     registry_mod.check = lambda *args, **kwargs: (lambda func: func)
     sys.modules.setdefault('factcheck', types.ModuleType('factcheck'))

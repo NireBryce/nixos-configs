@@ -30,6 +30,7 @@ steps = [
     { run = "just wiki-concepts-test" },
     { run = "just skill-form-test" },
     { run = "just skill-lessons-test" },
+    { run = "just docchecks-lines-test" },
     { run = "just skill-refs-test" },
     { run = "just skill-raw-gh-test" },
     { run = "just factcheck-test" },
