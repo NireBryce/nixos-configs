@@ -223,10 +223,11 @@ body.
   commands or files changed since its date is a candidate for review:
   `just agent stale-cites` ranks the pages that cite code or configuration
   changed after their date, and `docs-audit-all` audits the claims.
-- `just wiki-lint` (factcheck `skill-files`, `last-modified` in
-  `factcheck.toml`) fails a `SKILL.md` whose last non-blank line is not this
-  line, and reports a REVIEW when the date is older than the skill's last
-  commit.
+- `just wiki-lint` fails a `SKILL.md` whose last non-blank line is not this
+  line, or whose date is not a real one or is in the future. It reports a
+  REVIEW when the date is older than the skill's last commit. The checks are
+  factcheck's `dates` and `skill-files`, set up in `factcheck.toml`
+  (`[dates] scopes` and `[skill-files] last-modified`).
 - Write it as the last line. Content after it is not part of the skill.
 
 ## Reading remote text
