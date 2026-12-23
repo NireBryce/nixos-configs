@@ -26,7 +26,7 @@ all, which is the whole claim.
 """
 import re
 
-from factcheck.findings import Finding
+from factcheck.findings import Finding, at_line
 from factcheck.registry import check
 
 DEFAULT_KEPT = r'path\s+/([\w-]+)\s+/\1/\*'
@@ -62,11 +62,12 @@ def check_routes(root, cfg):
     primary = (section.get('sources') or ['the proxy config'])[0]
     findings = []
     for path in cfg.scope('docs'):
-        for match in mention.finditer(path.read_text()):
+        text = path.read_text()
+        for match in mention.finditer(text):
             name = match.group(1) or match.group(2)
             if name not in known:
                 findings.append(Finding(
-                    'UNKNOWN ROUTE', str(path),
+                    'UNKNOWN ROUTE', at_line(path, text, match.start()),
                     f"'/{name}/' is mentioned but {primary.rpartition('/')[2]}"
                     f" has no matching route"))
     return findings

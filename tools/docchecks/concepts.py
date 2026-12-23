@@ -25,7 +25,7 @@ sweep date is a hard finding.
 import datetime
 import sys
 
-from factcheck.findings import Finding
+from factcheck.findings import Finding, at_line
 from factcheck.registry import check
 
 SEE = 'skill `wiki-concepts`'
@@ -58,6 +58,12 @@ def check_concepts(root, cfg):
             hard(page, f'no `{concepts.ENTRIES_HEADING}` heading')
         pages[page] = (text, concepts.split_page(text)[1])
 
+    def place(page, words):
+        """`page:line` of the first line of the page that starts with
+        `words`."""
+        text = '\n' + pages[page][0]
+        return at_line(page, text[1:], text.index(f'\n{words}'))
+
     if concepts.RECENT in pages:
         text, entries = pages[concepts.RECENT]
         limit = int(cfg.section('siblings').get('required-words',
@@ -77,16 +83,17 @@ def check_concepts(root, cfg):
             hard(concepts.RECENT,
                  'no `_Last swept for new concepts: YYYY-MM-DD_` line')
         else:
+            swept_at = place(concepts.RECENT, '_Last swept')
             try:
                 swept_on = datetime.date.fromisoformat(swept)
             except ValueError:
                 swept_on = None
-                hard(concepts.RECENT, f'sweep date {swept} is not a real date')
+                hard(swept_at, f'sweep date {swept} is not a real date')
             if swept_on and swept_on > today:
-                hard(concepts.RECENT, f'sweep date {swept} is in the future')
+                hard(swept_at, f'sweep date {swept} is in the future')
             elif swept_on and (today - swept_on).days >= concepts.REVIEW_DAYS:
                 findings.append(Finding(
-                    'CONCEPTS', concepts.RECENT,
+                    'CONCEPTS', swept_at,
                     f'last swept for new concepts on {swept}, '
                     f'{concepts.REVIEW_DAYS}+ days ago: run the new-concepts '
                     'sweep in skill `wiki-concepts`',
@@ -104,18 +111,19 @@ def check_concepts(root, cfg):
         for entry in entries:
             label = f'`{entry.term}`'
             key = entry.term.casefold()
+            where = place(page, entry.raw.rstrip('\n'))
             if key in seen:
-                hard(page, f'{label} is also an entry on {seen[key]}')
+                hard(where, f'{label} is also an entry on {seen[key]}')
             seen[key] = page
             problems = entry.problems(today)
             for problem in problems:
-                hard(page, f'{label}: {problem}')
+                hard(where, f'{label}: {problem}')
             if problems:
                 continue
             for missing in concepts.missing_paths(root, entry):
-                hard(page, f'{label}: Where path `{missing}` does not exist')
+                hard(where, f'{label}: Where path `{missing}` does not exist')
             if not concepts.anchor_found(root, entry):
-                hard(page, f'{label}: anchor `{entry.anchor}` is in none of '
+                hard(where, f'{label}: anchor `{entry.anchor}` is in none of '
                      'its Where files; the concept moved, was renamed or '
                      'is gone')
             if concepts.due(entry, today, concepts.REVIEW_DAYS):

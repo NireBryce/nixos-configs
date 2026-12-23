@@ -16,7 +16,7 @@ Config (`[secrets]`):
 import re
 
 from factcheck.checks.recipes import COMMENT
-from factcheck.findings import Finding
+from factcheck.findings import Finding, at_line
 from factcheck.registry import check
 
 DEFAULT_CLAIM = r'enrolls\s+(.*?)—'
@@ -35,18 +35,20 @@ def check_secrets(root, cfg):
                             COMMENT.sub('', sops_path.read_text())))
     findings = []
     for path in cfg.scope('docs'):
-        for match in claim_rx.finditer(path.read_text()):
+        text = path.read_text()
+        for match in claim_rx.finditer(text):
+            where = at_line(path, text, match.start())
             claimed = set(token_rx.findall(match.group(1)))
             if not claimed:
                 continue  # some other "enrolls ... --" sentence, not this one
             for host in sorted(actual - claimed):
                 findings.append(Finding(
-                    'MISSING', str(path),
+                    'MISSING', where,
                     f"{sops_path.name} enrolls '{host}' but the enrolls claim "
                     f"doesn't name it"))
             for host in sorted(claimed - actual):
                 findings.append(Finding(
-                    'EXTRA', str(path),
+                    'EXTRA', where,
                     f"the enrolls claim names '{host}' but {sops_path.name} doesn't "
                     f"enroll it", sep='    '))
     return findings

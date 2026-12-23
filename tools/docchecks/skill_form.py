@@ -36,7 +36,7 @@ SEE = 'skill `new-skill`'
 def prose_lines(text):
     """(line number, line) for each line outside a fenced code block."""
     fence = None
-    for number, line in enumerate(text.splitlines(), 1):
+    for number, line in enumerate(text.split('\n'), 1):
         stripped = line.lstrip()
         if fence is None and stripped.startswith(('```', '~~~')):
             fence = stripped[:3]
@@ -59,14 +59,16 @@ def check_skill_form(root, cfg):
         rel = str(path.relative_to(root))
         text = path.read_text()
         body = text.split('---', 2)[2] if text.startswith('---') else text
+        lines_before = text[:len(text) - len(body)].count('\n')
         seen_h2 = False
         forms = []
-        for _, line in prose_lines(body):
+        for number, line in prose_lines(body):
             if line.startswith('## '):
                 seen_h2 = True
             match = FORM_LINE.match(line)
             if match:
-                forms.append((match.group(1).strip(), seen_h2))
+                forms.append((match.group(1).strip(), seen_h2,
+                              f'{rel}:{lines_before + number}'))
         if not forms:
             findings.append(Finding(
                 'FORM MISSING', rel,
@@ -76,17 +78,17 @@ def check_skill_form(root, cfg):
             continue
         if len(forms) > 1:
             findings.append(Finding(
-                'FORM DUPLICATE', rel,
+                'FORM DUPLICATE', forms[1][2],
                 f"{len(forms)} **Form:** lines; a skill has one", see=SEE))
-        for value, after_h2 in forms:
+        for value, after_h2, where in forms:
             if after_h2:
                 findings.append(Finding(
-                    'FORM PLACEMENT', rel,
+                    'FORM PLACEMENT', where,
                     "the **Form:** line belongs between the H1 and the "
                     "first '## ' heading", see=SEE))
             if value not in FORMS:
                 findings.append(Finding(
-                    'FORM VALUE', rel,
+                    'FORM VALUE', where,
                     f"**Form:** '{value}' -- not one of {list(FORMS)}",
                     see=SEE))
     return findings

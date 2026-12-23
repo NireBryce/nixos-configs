@@ -18,7 +18,7 @@ those 25 findings).
 import re
 
 from factcheck.checks.counts import NUMWORD
-from factcheck.findings import Finding
+from factcheck.findings import Finding, at_line
 from factcheck.registry import check
 
 import tree
@@ -60,13 +60,25 @@ def _blanket_phrase(count, tail):
 
 
 def _clauses_mentioning(section, host):
-    return [clause for clause in _CLAUSE_SPLIT.split(section) if host in clause]
+    """(offset of the host's name in `section`, clause) for each clause
+    that names `host`."""
+    start = 0
+    for end, next_start in [*(match.span() for match
+                              in _CLAUSE_SPLIT.finditer(section)),
+                            (len(section), len(section))]:
+        clause = section[start:end]
+        if host in clause:
+            yield start + clause.index(host), clause
+        start = next_start
 
 
-def imported_by_findings(where, category, hosts, section, shorts, nixos):
+def imported_by_findings(path, text, span, named_at, category, hosts,
+                         shorts, nixos):
     """Shared by check_imports (a page's own section) and check_table (one
-    cell) -- same heuristic, same two shapes, a different label for where
-    it came from."""
+    cell) -- same heuristic, same two shapes. `span` is where the hosts are
+    named in `text`, the page at `path`. A host that is missing there is
+    reported at offset `named_at`, the section's heading or the row."""
+    section = text[slice(*span)]
     findings = []
     covered = set()
     if _blanket_phrase(len(nixos), CLASS_LABEL + r'\s+hosts').search(section):
@@ -76,16 +88,16 @@ def imported_by_findings(where, category, hosts, section, shorts, nixos):
     for host in hosts - covered:
         if host not in section:
             findings.append(Finding(
-                'MISSING', str(where),
+                'MISSING', at_line(path, text, named_at),
                 f"'{category}' is imported by '{host}' but the host isn't "
                 f"named in Imported by", see=SEE))
     for host in shorts:
         if host not in hosts:
-            for clause in _clauses_mentioning(section, host):
+            for offset, clause in _clauses_mentioning(section, host):
                 if EXCLUSION_CUE.search(clause) or INDIRECT_CUE.search(clause):
                     continue
                 findings.append(Finding(
-                    'REVIEW', str(where),
+                    'REVIEW', at_line(path, text, span[0] + offset),
                     f"'{host}' is named in Imported by but does not actually "
                     f"import '{category}' -- confirm this is phrased as an "
                     f"exclusion, not a stale inclusion", review=True))
@@ -125,11 +137,11 @@ def check_imports(root, cfg):
             if not match:
                 continue
             checked = True
-            rest = text[match.end():]
-            end = NEXT_HEADING.search(rest)
-            section = rest[:end.start()] if end else rest
+            end = NEXT_HEADING.search(text, match.end())
             findings += imported_by_findings(
-                candidate, category, hosts, section, shorts, nixos)
+                candidate, text,
+                (match.end(), end.start() if end else len(text)),
+                match.start(), category, hosts, shorts, nixos)
         if not checked:
             findings.append(Finding(
                 "NO 'Imported by' SECTION", str(page),
@@ -150,15 +162,14 @@ def check_table(root, cfg):
     match = INDEX_HEADING.search(text)
     if not match:
         return [Finding("NO 'Index' SECTION", str(index_page), "")]
-    rest = text[match.end():]
-    end = NEXT_HEADING.search(rest)
-    section = rest[:end.start()] if end else rest
+    end = NEXT_HEADING.search(text, match.end())
     findings = []
-    for row in INDEX_ROW.finditer(section):
+    for row in INDEX_ROW.finditer(text, match.end(),
+                                  end.start() if end else len(text)):
         name = row.group('name')
         if name not in tree.find_categories(root):
             continue  # the header or separator row
         findings += imported_by_findings(
-            f"{index_page} row for '{name}'", name,
-            by_category.get(name, set()), row.group('imp'), shorts, nixos)
+            index_page, text, row.span('imp'), row.start(), name,
+            by_category.get(name, set()), shorts, nixos)
     return findings

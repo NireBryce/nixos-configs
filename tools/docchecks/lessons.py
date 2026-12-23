@@ -21,6 +21,7 @@ import sys
 from factcheck.findings import Finding
 from factcheck.gitfiles import tracked_files
 from factcheck.registry import check
+from factcheck.textfile import split_lines
 from factcheck.checks.rules import RULE_FRONTMATTER, RULE_PATH_ITEM, \
     rule_files
 
@@ -56,26 +57,27 @@ def check_lessons(root, cfg):
     art_dir = root / ART_DIR
     findings = []
     entries = {}
-    for line in page.read_text().splitlines():
+    for line_number, line in enumerate(split_lines(page.read_text()), 1):
         if not line.startswith('- **§'):
             continue
+        where = f'{PAGE}:{line_number}'
         match = ENTRY.match(line)
         if not match:
-            findings.append(Finding('MALFORMED LESSON', PAGE, line[:70]))
+            findings.append(Finding('MALFORMED LESSON', where, line[:70]))
             continue
         number, link = int(match.group(1)), match.group(2)
         if number in entries:
             findings.append(Finding(
-                'DUPLICATE LESSON', PAGE, f"§{number} has two entries"))
+                'DUPLICATE LESSON', where, f"§{number} has two entries"))
         entries[number] = link
         if not link.startswith(f'agent-lessons-learned/{number}-'):
             findings.append(Finding(
-                'LESSON LINK', PAGE, f"§{number} links {link}, not its own "
+                'LESSON LINK', where, f"§{number} links {link}, not its own "
                                      f"article"))
         for field in ('Home: ', 'Enforced: '):
             if f'. {field}' not in line:
                 findings.append(Finding(
-                    'LESSON FIELD', PAGE, f"§{number} has no `{field.strip()}`"))
+                    'LESSON FIELD', where, f"§{number} has no `{field.strip()}`"))
 
     articles = {}
     for article_path in sorted(art_dir.glob('*.md')):
