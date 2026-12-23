@@ -13,15 +13,10 @@ wiki-gen` runs. The pre-commit hook runs `just wiki-gen --recent` when a
 commit touches a wiki page, so with the hook installed the tables move in
 the same commit.
 """
-import pathlib
-import sys
-
 from factcheck import genregions
 from factcheck.genregions import GenError, Region
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]
-                       / 'wiki' / 'meta' / 'scripts'))
-import recent_pages  # noqa: E402
+import recent_pages  # from wiki/meta/scripts, by `[plugins] paths`
 
 
 def _rows(rows_fn):

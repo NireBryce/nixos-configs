@@ -157,10 +157,10 @@ applies to particular paths or commands. The loop has four parts:
 
 `just agent lessons <path>` prints every topic a path falls under, with the
 index lines of its lessons. With no argument it covers the files the current
-branch changes. `factcheck lessons` fails on a lesson number with no entry
-or article, an entry missing `Home:` or `Enforced:`, and a lessons map that has
-drifted from the repo (a glob matching no tracked file, a missing skill or
-rules file).
+branch changes. `factcheck lessons-index` fails on a lesson number with no
+entry or article and on an entry missing `Home:` or `Enforced:`.
+`factcheck lessons` fails on a lessons map that has drifted from the repo (a
+glob matching no tracked file, a missing skill or rules file).
 
 ## Keeping docs current
 
