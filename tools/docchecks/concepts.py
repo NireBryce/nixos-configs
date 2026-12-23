@@ -32,8 +32,10 @@ SEE = 'skill `wiki-concepts`'
 
 
 def _load(root):
+    # The shared parser; see the docstring. It has this file's name, and
+    # factcheck puts this directory before `[plugins] paths`, so without this
+    # line the import would find this file.
     sys.path.insert(0, str(root / 'wiki' / 'meta' / 'scripts'))
-    # The shared parser; see the docstring.
     import concepts
     return concepts
 

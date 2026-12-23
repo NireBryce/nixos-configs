@@ -54,6 +54,13 @@ enable = true
 [counts]
 source = "hosts.nix"
 
+# The lessons index: every number has an entry and an article, and every
+# entry has its Home: and Enforced: fields. tools/docchecks/lessons.py
+# checks .agents/lessons-map.toml.
+[lessons]
+page = "wiki/agent-lessons-learned.md"
+exempt = ["0-human-README.md"]
+
 [secrets]
 file = "flake/modules/general-config/system/secrets/.sops.yaml"
 name-prefix = "nire-"
@@ -71,7 +78,9 @@ skip-prefixes = ["nire-", "ts-"]
 [plugins]
 # The page-convention checks became bundled plugins in factcheck on
 # 2026-12-12 and run only when listed here.
-bundled = ["contents", "dates", "siblings"]
+bundled = ["contents", "dates", "siblings", "lessons-index"]
+# Directories the plugins import shared code from.
+paths = ["wiki/meta/scripts", ".agents/hooks"]
 load = ["tools/docchecks/tree.py",
         "tools/docchecks/roster.py",
         "tools/docchecks/imports_table.py",

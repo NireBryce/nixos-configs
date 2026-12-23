@@ -111,27 +111,6 @@ class Lines(Tree if SOURCE else unittest.TestCase):
         self.assertEqual(self.places(found),
                          {('MISSING', line), ('REVIEW', line)})
 
-    def test_lessons_index(self):
-        lessons = load('lessons')
-        text = ('# Lessons\n\ntext\n\n'
-                '- **§1** [A](agent-lessons-learned/1-a.md) — rule. '
-                'Home: x. Enforced: y.\n'
-                '- **§1** [A](agent-lessons-learned/2-a.md) — rule. '
-                'Home: x.\n- **§3** bad\n')
-        self.write(lessons.PAGE, text)
-        self.write(f'{lessons.ART_DIR}/1-a.md', '# 1. A\n')
-        with mock.patch.object(lessons, 'tracked_files', lambda root: []), \
-                mock.patch('lessons_map.validate', lambda *_args: []):
-            found = lessons.check_lessons(self.root, self.cfg())
-        numbered = [finding for finding in found
-                    if finding.tag not in ('MISSING LESSON',
-                                           'MISSING ARTICLE')]
-        second = line_of(text, '2-a.md')
-        self.assertEqual(self.places(numbered),
-                         {('DUPLICATE LESSON', second),
-                          ('LESSON LINK', second), ('LESSON FIELD', second),
-                          ('MALFORMED LESSON', line_of(text, 'bad'))})
-
     def test_skill_form(self):
         text = ('---\nname: a\ndescription: A.\n---\n# A\n\n'
                 '**Form:** odd\n\n```\n## not a heading\n```\n\n## Steps\n\n'

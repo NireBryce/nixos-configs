@@ -1,6 +1,6 @@
 # Lessons learned
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-22_
 
 > **Written by Claude Code, for Claude Code**, and largely a record of its own
 > mistakes, so the "I" in the articles is a machine with no memory of having
@@ -26,9 +26,9 @@ mechanically, or `none`. The full account of §N is
   too, so the lesson-reminder hook puts it in front of the next agent at that
   moment. `none` under Enforced is an honest answer and a candidate for a
   check; a reminder is noted as `none (reminded by …)`, because a reminder
-  is not a check. `factcheck lessons` (in `just wiki-lint`) fails on a
+  is not a check. In `just wiki-lint`, `factcheck lessons-index` fails on a
   number with no entry, no article, or an entry missing either field, and
-  on a map that has drifted from the repo.
+  `factcheck lessons` fails on a map that has drifted from the repo.
 - **Look up what applies to a file:** `just agent lessons <path>` (no
   argument: this branch's changed files).
 
