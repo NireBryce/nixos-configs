@@ -86,9 +86,10 @@ Run `git add` first (flakes ignore untracked files):
 ```sh
 git add -A flake/modules/host-config/<name> flake/modules/host-config/<name>-configuration.nix flake/modules/host-config/hosts.nix
 just modules      # category-membership check; catches name collisions
+just host=nire-<name> fingerprint
 ```
 
-Then run `just host=nire-<name> fingerprint`. It forces the real toplevel; cheap attributes can resolve while something else is broken. If `just check` fails, confirm the failure is not pre-existing (run it in a throwaway worktree of `origin/experimental`) before blaming the new host.
+`fingerprint` forces the real toplevel; cheap attributes can resolve while something else is broken. If `just check` fails, confirm the failure is not pre-existing (run it in a throwaway worktree of `origin/experimental`) before blaming the new host.
 
 This does not prove the host boots. Write "evaluates", not "verified": the first real boot found four defects that a green eval and build missed. Say which rung you reached (AGENTS.md, "Before calling it done").
 
@@ -98,4 +99,4 @@ This does not prove the host boots. Write "evaluates", not "verified": the first
 - Evaluation errors that name two paths for one name: a file lacks its host suffix. Go back to step 3.
 - The new module seems not to exist: it is untracked. Run the `git add` in step 7.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-22_
