@@ -85,6 +85,11 @@ worktree *args:
 lock-changes *args:
     @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/new-flake-input/scripts/lock_changes.py" "$@"
 
+# Every commit that added or removed a piece of text, through renames: find-change '<text>'
+# (script from helen)
+find-change *args:
+    @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/git-archaeology/scripts/find_change.py" "$@"
+
 # preflight-brief on each commit, throwaway worktrees: preflight-each [--jobs N] [<range>]
 preflight-each *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/preflight-each.py" "$@"

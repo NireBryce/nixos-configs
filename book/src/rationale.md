@@ -19,7 +19,7 @@ including the tip of the deleted `flake-parts` branch: `git cat-file -t
 For anything older than your clone's history, the sections below rely on the
 dated working notes in `flake/doc/` and `wiki/` rather than `git log`. To
 check a claim against a full history, use the `git-archaeology`
-[skill](glossary.md#skill) (`.agents/skills/git-archaeology/SKILL.md`) in a
+[skill](glossary.md#skill) (`.helen/skills/remote/git-archaeology/SKILL.md`) in a
 full clone.
 
 ## Decision: flake-parts, for one option
@@ -228,7 +228,7 @@ not a verdict on them.
 - `flake/flake.nix` (`touchup`), `AGENTS.md`
 - `.agents/skills/new-flake-module/SKILL.md`,
   `.agents/skills/fact-hygiene/SKILL.md`,
-  `.agents/skills/git-archaeology/SKILL.md`
+  `.helen/skills/remote/git-archaeology/SKILL.md`
 - [flake-parts.md](../../wiki/config-structure/flake-parts.md)
 - [flake-parts-port-notes.md](../../wiki/config-structure/flake-parts-port-notes.md)
 - [module-files.md](../../wiki/config-structure/module-files.md)
