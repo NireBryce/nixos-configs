@@ -11,18 +11,21 @@ mismatched, nested or main checkout, whatever its name. It also must keep
 commit order under --jobs, clamp --jobs by memory (cgroup included; 1
 when unreadable), and cache only passing checks by flake tree.
 preflight-brief runs a fixture repo's own `preflight` recipe: order,
-tails, fail-fast, the serial-last step, the cached check, TEST_JOBS
+tails, fail-fast (a step waiting for a slot included), the serial-last step, the cached check, TEST_JOBS
 split, a step that can't start, repeated signals. Stdlib (plus `just`
 for preflight-brief); runs in `just preflight`.
 """
+import importlib.util
 import json
 import os
+import queue
 import shutil
 import signal
 import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -583,6 +586,40 @@ class PreflightBrief(Base):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertFalse((self.repo / "waited-and-ran").exists())
         self.assertRegex(result.stdout, r"stop  test -e hold-the-slot")
+
+    def test_a_failure_is_reported_before_its_slot_is_free(self):
+        # The test above needs a busy machine to fail on the wrong order.
+        # Here a second passes between freeing the slot and what follows, so
+        # a waiting step has time to start if nothing stops it.
+        spec = importlib.util.spec_from_file_location("preflight_brief", BRIEF)
+        brief = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(brief)
+
+        class SlowRelease(threading.Semaphore):
+            def release(self, count=1):
+                super().release(count)
+                time.sleep(1)
+
+        slots = {"": SlowRelease(1)}
+        marker = self.repo / "waited-and-ran"
+        steps = [brief.Step(index, {"run": command, "serial_last": False,
+                                    "group": None}, str(self.repo), slots)
+                 for index, command in enumerate(
+                     ("sleep 0.5; exit 3", f"touch {marker}"))]
+        done = queue.Queue()
+        env = dict(self.env, PWD=str(self.repo))
+        threads = [threading.Thread(target=step.run, args=(env, done))
+                   for step in steps]
+        threads[0].start()
+        while not slots[""]._value == 0:   # the first step has the slot
+            time.sleep(0.01)
+        threads[1].start()
+        for thread in threads:
+            thread.join(timeout=20)
+        self.assertFalse(marker.exists())
+        # The failed step is reported first, so the run blames that one.
+        self.assertEqual([done.get_nowait().index for _ in steps], [0, 1])
+        self.assertEqual(brief.stopped, {1})
 
     def test_steps_do_not_inherit_this_runs_limits(self):
         # A step that starts a preflight of its own (these fixtures do, when
