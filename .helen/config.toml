@@ -9,9 +9,9 @@ protected = ["experimental"]
 [new-flake-input]
 flake = "flake"
 
-# Names helen's move-skill-to-helen keeps out of the public skills it writes:
-# hosts, the account, the tailnet and the private notes repo. Add a new host
-# here when it joins flake/modules/host-config/hosts.nix.
+# Names helen's move-skill-to-helen looks for in a skill it takes from here.
+# `nire` matches every nire-<x> host. The list need not be complete: the skill
+# also has the agent look for names itself.
 [move-skill]
-private = ["elly", "durandal", "tenacity", "lysithea", "nire-cube", "ts-cube",
-           "forge-runner", "ts-hive", "moose-micro", "infra-notes"]
+private = ["nire", "elly", "durandal", "tenacity", "lysithea", "ts-cube",
+           "ts-hive", "moose-micro", "infra-notes"]
