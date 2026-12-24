@@ -40,7 +40,7 @@ there; "this file" in it means AGENTS.md.
 files, skills, the wiki, code comments, commit messages, PR bodies, and every
 file under `_loose-ends/`, whatever its subfolder. It
 also applies to a README or any other doc you write in another repo, which has
-no copy of this file (2026-12-14: a `hellen` README written without the
+no copy of this file (2026-12-14: a `helen` README written without the
 heading rule below was rewritten after the user called it yucky). The readers
 are agents and contributors who haven't seen the history, and they need to act
 on the text.

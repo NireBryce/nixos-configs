@@ -1,25 +1,26 @@
-# Shared skills in `NireBryce/hellen`: plan
+# Shared skills in `NireBryce/helen`: plan
 
 _Last modified: 2026-12-24_
 
 Written 2026-12-14. Delete this note when every plugin in "Plugin split" has
-moved to `NireBryce/hellen` and this repo installs it from there, or when the
+moved to `NireBryce/helen` and this repo installs it from there, or when the
 user drops the plan. Trackers: [nixos-configs#722](https://github.com/NireBryce/nixos-configs/issues/722)
-and [hellen#1](https://github.com/NireBryce/hellen/issues/1). The pick-up issue is
+and [helen#1](https://github.com/NireBryce/helen/issues/1). The pick-up issue is
 [nixos-configs#730](https://github.com/NireBryce/nixos-configs/issues/730).
 
 ## What it is
 
 Skills are developed here and copied by hand into other repos, generalizing
 each copy. That duplicates the work and the copies drift. The plan is to make
-`NireBryce/hellen` the home of the generic skills, published as a Claude Code
+`NireBryce/helen` the home of the generic skills, published as a Claude Code
 plugin marketplace, and to leave in each repo only the facts that repo owns.
-`hellen` is public, so other people can install the plugins.
+`helen` is public, so other people can install the plugins.
+It was named `hellen` until 2026-12-24; older commits and PRs use that name.
 
 As of 2026-12-24 the `agent-workflow` plugin, `use-a-worktree` with its
-script, and the sync tool are on `hellen`'s `main`
-([hellen PR 2](https://github.com/NireBryce/hellen/pull/2)). No skill has been
-removed from this repo.
+script, and the sync tool are on `helen`'s `main`
+([helen PR 2](https://github.com/NireBryce/helen/pull/2)). This repo uses
+`use-a-worktree` from there, through `just helen sync`.
 
 ## Decisions already made
 
@@ -38,16 +39,16 @@ without the user.
 - **Split by domain, not one bucket.** A repo installs only the plugins it
   uses.
 
-- **`hellen` is a base repo** (2026-12-24). The user starts agents in a `hellen`
+- **`helen` is a base repo** (2026-12-24). The user starts agents in a `helen`
   checkout and they work on other repos from there. A sync command also copies
   chosen skills into a repo, for sessions that start in that repo.
-- **Each repo has a config folder**, `.hellen/` or `.agents/.hellen/`
+- **Each repo has a config folder**, `.helen/` or `.agents/.helen/`
   (2026-12-24). It holds `config.toml`, `skills/remote/` (exact copies from
-  `hellen`), `skills/extensions/<name>.md` (this repo's additions to a shared
+  `helen`), `skills/extensions/<name>.md` (this repo's additions to a shared
   skill) and `skills/local/` (skills only this repo has).
 - **An extension is read when the skill runs** (2026-12-24). It is not merged
   into the copy, so a copy can be checked against its hash.
-- **Scripts move with their skills** and are a core part of `hellen`
+- **Scripts move with their skills** and are a core part of `helen`
   (2026-12-24), including ones an agent has to drive.
 
 ## Layering rule
@@ -77,12 +78,12 @@ moves, and its place can change then.
 | stay here | `new-host-config`, `new-homelab-service`, `new-tailscale-service`, `maintenance-schedule`, `keybinding-cheatsheet`, `cod-completions`, `new-flake-module` (about dirs-as-categories and this repo's recipes), `comment-wrap` (wraps `just comment-wrap`) |
 
 The `extract-agent-tooling*` and `extract-nix-tooling*` skills exist to find
-what belongs in a shared repo. Once `hellen` exists they point at it, and
+what belongs in a shared repo. Once `helen` exists they point at it, and
 `_loose-ends/extraction-candidates/` becomes the migration list.
 
 ## The move skill
 
-A new skill, provisionally `extract-skill-to-hellen`, does the move itself:
+A new skill, provisionally `extract-skill-to-helen`, does the move itself:
 split a skill into its shared and repo layers, scrub it for a public repo,
 write the thin repo layer, repoint references, and install it somewhere to
 test. The `extract-*` skills find and record candidates; this one moves them,
@@ -98,28 +99,31 @@ being developed here and each generic one needs the same move.
 
 ## Design questions
 
-1. **Delivery here: settled.** `hellen.py sync` copies the skills in, and the
+1. **Delivery here: settled.** `helen.py sync` copies the skills in, and the
    copies are committed. Project settings alone do not work: on 2026-12-24, with
    Claude Code 2.1.357, a fresh config directory loaded no plugin from a repo's
    committed `enabledPlugins`, and the
    [plugin loading docs](https://code.claude.com/docs/en/plugins/loading) say a
    cloud session does not add a repo's marketplaces.
-2. **Local iteration: settled.** `hellen.py sync --from <hellen checkout>`
+2. **Local iteration: settled.** `helen.py sync --from <helen checkout>`
    copies uncommitted edits, and `check` fails until they are committed.
 3. **Name collisions: settled.** Both skills load. A plugin skill is listed as
    `plugin:skill` and a repo skill by its bare name (seen 2026-12-24). A synced
    skill has a bare name, so existing references to it keep working.
-4. **polymorph: settled** (2026-12-24). `hellen` owns which skills a repo has
+4. **polymorph: settled** (2026-12-24). `helen` owns which skills a repo has
    and where they come from. polymorph adapts whatever is in `.agents/` for
    other harnesses and stops storing skills, so `.polymorph/basecamp/` holds
    only `AGENTS.md`, mappings and decisions. Neither tool needs the other. The
    polymorph side is not built: `polymorph manage adopt` has to leave skills
-   alone in a repo that uses `hellen`, and polymorph's own skills move out of
-   its basecamp when it adopts `hellen`.
-5. **Checks: open.** Preflight and `new-skill` assume skills live under
-   `.agents/skills/`. Find what breaks when some are links into `.hellen/`, and
-   whether `just wiki-lint` or `factcheck` read skill files that move.
-6. **Scrubbing.** `hellen` is public. Each skill is checked before it moves for
+   alone in a repo that uses `helen`, and polymorph's own skills move out of
+   its basecamp when it adopts `helen`.
+5. **Checks: settled** (2026-12-24). Checks that glob
+   `.agents/skills/*/SKILL.md` read through the links, so the index and the
+   cross-references keep working. Two things changed for a shared skill: the
+   `skill-lessons` check also reads the extension, because a shared skill
+   cannot cite this repo's lessons, and preflight runs `helen.py check`. When a
+   script moves, its tests move to `helen` too.
+6. **Scrubbing.** `helen` is public. Each skill is checked before it moves for
    host names, account names and anything that belongs in the private
    `elly/infra-notes` repo, per `AGENTS.md`.
 
@@ -129,11 +133,9 @@ being developed here and each generic one needs the same move.
 2. Done 2026-12-24: the marketplace file, the
    `agent-workflow` plugin, the sync tool and a README.
 3. Pilot `use-a-worktree`. Done on 2026-12-24: the shared version, and a run
-   where an agent started in `hellen` used it on a clone of this repo. Left:
-   write this repo's extension and
-   `config.toml`, replace the copy here through sync, move `just agent
-   worktree` to the synced script, and settle design question 5. Then do the
-   same in factcheck, polymorph and dirs-as-categories, which each have a copy.
+   where an agent started in `helen` used it on a clone of this repo. This
+   repo switched to the synced skill and script the same day. Left: do the same
+   in factcheck, polymorph and dirs-as-categories, which each have a copy.
 4. Pilot a second skill that carries tool-level traps, such as
    `new-flake-input`, in the `nix-flakes` plugin. Write down each
    shared-or-local decision as it is made.
@@ -146,9 +148,9 @@ being developed here and each generic one needs the same move.
    pointers and `.agents/lessons-map.toml` entries that name a moved skill
    (skill `wiki-sync`).
 8. Repoint the `extract-*` skills at the move skill, and
-   `_loose-ends/extraction-candidates/` at `hellen`.
-9. Keep the move skill here, or move it to `hellen` if it works in any repo.
-   Delete this note, the `_loose-ends/README.md` row for `hellen/`, and the
+   `_loose-ends/extraction-candidates/` at `helen`.
+9. Keep the move skill here, or move it to `helen` if it works in any repo.
+   Delete this note, the `_loose-ends/README.md` row for `helen/`, and the
    `wiki/meta/open-threads.md` section.
 
 ## Related

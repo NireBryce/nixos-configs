@@ -12,6 +12,9 @@ Hard finding (a run fails):
   .agents/skills/x/SKILL.md does not cite §N anywhere. A citation is `§N`,
   or a list such as `§§36, 37` or `§36 and §37`.
 
+A skill copied from helen cannot cite this repo's lessons, so its citations
+go in `.helen/skills/extensions/<name>.md`, and the check reads both files.
+
 Only the Home field counts, and only a backticked name after the word
 "skill". Other mentions of a skill in an entry's rule text are not claims
 that the skill carries the rule.
@@ -23,6 +26,7 @@ from factcheck.registry import check
 
 PAGE = 'wiki/agent-lessons-learned.md'
 SEE = 'skill `new-skill`'
+EXTENSIONS = '.helen/skills/extensions'
 ENTRY = re.compile(r'^- \*\*§(\d+)\*\* \[([^\]]+)\]\([^)]+\) — (.+)$')
 HOME = re.compile(r'Home:\s*(.*?)\s*Enforced:', re.S)
 HOME_SKILL = re.compile(r'skills? `([a-z][a-z0-9-]*)`')
@@ -68,6 +72,9 @@ def check_skill_lessons(root, cfg):
         if not path.exists():
             continue
         cited = cited_lessons(path.read_text())
+        extension = root / EXTENSIONS / f'{skill}.md'
+        if extension.exists():
+            cited |= cited_lessons(extension.read_text())
         for number, title in lessons:
             if number not in cited:
                 findings.append(Finding(

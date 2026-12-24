@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
-"""Offline fixtures for worktree.py (new, prune), preflight-each.py and
-preflight-brief.py, in throwaway repos with a bare `origin` and a fake
-`gh` on PATH (it lists the PRs in $FAKE_PRS, {branch: [pr]}; none
-unless a test sets it). prune is checked for what it removes AND what it
-must leave: dirty, unlanded, pushed-but-empty, too-fresh, outside the
-root, the main checkout, a merged PR whose head is not the tip. preflight-each runs a
+"""Offline fixtures for preflight-each.py and preflight-brief.py, in
+throwaway repos with a bare `origin`. preflight-each runs a
 stand-in check (PREFLIGHT_EACH_CMD) and must leave no worktree behind, on
 success, failure, SIGTERM, and SIGINT (to it, or its whole process
 group, with and without --jobs), must kill a job's whole group (members
@@ -32,23 +28,11 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-WT = HERE / "worktree.py"
 EACH = HERE / "preflight-each.py"
 BRIEF = HERE / "preflight-brief.py"
 GIT_ENV = dict(GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1",
                GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
                GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
-
-
-# `gh pr list --head <branch> ... --json ...`: the PRs $FAKE_PRS lists for
-# that branch, else none.
-FAKE_GH = """#!/usr/bin/env python3
-import json, os, sys
-args = sys.argv[1:]
-prs = json.loads(os.environ.get("FAKE_PRS") or "{}")
-if args[:2] == ["pr", "list"] and "--head" in args:
-    print(json.dumps(prs.get(args[args.index("--head") + 1], [])))
-"""
 
 
 def _proc_start(pid):
@@ -79,8 +63,6 @@ class Base(unittest.TestCase):
         self.t = Path(os.path.realpath(self.tmp.name))
         bin_ = self.t / "bin"
         bin_.mkdir()
-        (bin_ / "gh").write_text(FAKE_GH)
-        (bin_ / "gh").chmod(0o755)
         self.env = dict(os.environ, PATH=f"{bin_}:{os.environ['PATH']}",
                         **GIT_ENV)
         self.env.pop("AGENT_SCRATCH", None)
@@ -102,312 +84,15 @@ class Base(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_(self, *args, cwd=None, script=WT, env=None):
+    def run_(self, *args, cwd=None, script=EACH, env=None):
         return subprocess.run([str(script), *args], cwd=cwd or self.repo,
                               env=env or self.env, text=True,
                               capture_output=True)
-
-    def new(self, branch, *more):
-        result = self.run_("new", branch, "--root", str(self.root), *more)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        return Path(result.stdout.strip())
 
     def worktrees(self):
         return [line[9:] for line in git(self.repo, "worktree", "list",
                                    "--porcelain").splitlines()
                 if line.startswith("worktree ")]
-
-    def branches(self):
-        return git(self.repo, "branch", "--format=%(refname:short)").split()
-
-
-class New(Base):
-    def test_creates_and_prints_only_the_path(self):
-        result = self.run_("new", "feat/a-b", "--root", str(self.root))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, f"{self.root / 'wt-a-b'}\n")
-        worktree_path = self.root / "wt-a-b"
-        self.assertEqual(git(worktree_path, "branch", "--show-current"), "feat/a-b")
-        self.assertEqual(git(worktree_path, "rev-parse", "HEAD"),
-                         git(self.repo, "rev-parse", "origin/experimental"))
-
-    def test_env_root_and_base(self):
-        commit(self.repo, "local-only")  # local experimental ahead of origin
-        env = dict(self.env, AGENT_SCRATCH=str(self.root))
-        result = self.run_("new", "plain", "experimental", env=env)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        worktree_path = self.root / "wt-plain"
-        self.assertEqual(result.stdout.strip(), str(worktree_path))
-        self.assertEqual(git(worktree_path, "rev-parse", "HEAD"),
-                         git(self.repo, "rev-parse", "experimental"))
-
-    def test_refuses_existing_branch_path_or_remote(self):
-        self.new("feat/a")
-        result = self.run_("new", "feat/a", "--root", str(self.root))
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("refs/heads/feat/a already exists", result.stderr)
-        result = self.run_("new", "fix/a", "--root", str(self.root))  # same dir
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("wt-a already exists", result.stderr)
-        self.assertNotIn("fix/a", self.branches())
-        git(self.repo, "push", "-q", "origin", "experimental:refs/heads/feat/r")
-        result = self.run_("new", "feat/r", "--root", str(self.root))
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("refs/remotes/origin/feat/r already exists", result.stderr)
-
-
-class Prune(Base):
-    def setUp(self):
-        super().setUp()
-        # landed: one commit, rebased onto origin's experimental (new SHA)
-        self.landed = self.new("feat/landed")
-        commit(self.landed, "l")
-        git(self.landed, "push", "-q", "origin", "HEAD:refs/heads/feat/landed")
-        git(self.repo, "cherry-pick", "-x",  # -x: a new SHA, as a rebase merge gives
-            git(self.landed, "rev-parse", "HEAD"))
-        git(self.repo, "push", "-q", "origin", "experimental")
-        git(self.repo, "push", "-q", "origin", "--delete", "feat/landed")
-        # unlanded, pushed
-        self.open_ = self.new("feat/open")
-        commit(self.open_, "o")
-        git(self.open_, "push", "-q", "origin", "HEAD:refs/heads/feat/open")
-        # landed but dirty
-        self.dirty = self.new("feat/dirty")
-        (self.dirty / "base").write_text("changed\n")
-        # fresh: nothing ahead, never pushed
-        self.fresh = self.new("feat/fresh")
-        # pushed, nothing ahead
-        self.pushed = self.new("feat/pushed")
-        git(self.pushed, "push", "-q", "origin", "HEAD:refs/heads/feat/pushed")
-        # detached at the trunk: what ship-land leaves
-        self.detached = self.root / "wt-detached"
-        git(self.repo, "worktree", "add", "-q", "--detach",
-            str(self.detached), "origin/experimental")
-        # outside the root: never touched, even though it's fresh
-        self.outside = self.t / "elsewhere"
-        git(self.repo, "worktree", "add", "-q", str(self.outside), "-b",
-            "feat/outside", "origin/experimental")
-
-    def prune(self, *more):
-        return self.run_("prune", "--root", str(self.root), "--min-age", "0",
-                         *more)
-
-    def line(self, out, path):
-        return next(out_line for out_line in out.splitlines() if f"  {path}  " in out_line)
-
-    def test_dry_run_reports_and_removes_nothing(self):
-        before = self.worktrees()
-        result = self.prune()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.worktrees(), before)
-        out = result.stdout
-        self.assertTrue(self.line(out, self.landed).startswith("remove"))
-        self.assertIn("1 ahead, landed; not on origin", self.line(out, self.landed))
-        self.assertIn("NOT landed; on origin", self.line(out, self.open_))
-        self.assertTrue(self.line(out, self.dirty).startswith("keep"))
-        self.assertIn("dirty", self.line(out, self.dirty))
-        self.assertTrue(self.line(out, self.fresh).startswith("remove"))
-        self.assertIn("pushed, nothing ahead", self.line(out, self.pushed))
-        self.assertTrue(self.line(out, self.detached).startswith("remove"))
-        self.assertNotIn(str(self.outside), out)
-        self.assertNotIn(f"  {self.repo}  ", out)
-        self.assertIn("3 removable; nothing done", out)
-
-    def test_yes_removes_exactly_the_safe_ones(self):
-        result = self.prune("--yes")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        left = set(self.worktrees())
-        for worktree_path in (self.landed, self.fresh, self.detached):
-            self.assertNotIn(str(worktree_path), left)
-            self.assertFalse(worktree_path.exists())
-        for worktree_path in (self.open_, self.dirty, self.pushed, self.outside, self.repo):
-            self.assertIn(str(worktree_path), left)
-        branch_names = self.branches()
-        self.assertNotIn("feat/landed", branch_names)
-        self.assertNotIn("feat/fresh", branch_names)
-        for kept in ("feat/open", "feat/dirty", "feat/pushed", "feat/outside"):
-            self.assertIn(kept, branch_names)
-        self.assertEqual((self.dirty / "base").read_text(), "changed\n")
-
-    def age(self, path, minutes):
-        """Backdates the worktree's HEAD and index, which prune ages by.
-        The checked-out files go back further, then `git status` records
-        their new stat in the index: a file not older than the index, or
-        one whose stat differs from its entry, makes prune's own `git
-        status` rewrite the index, undoing the backdating."""
-        gitdir = Path(git(path, "rev-parse", "--absolute-git-dir"))
-        when = time.time() - minutes * 60
-        for name in git(path, "ls-files").splitlines():
-            os.utime(path / name, (when - 60, when - 60))
-        git(path, "status", "--porcelain")
-        for name in ("HEAD", "index"):
-            if (gitdir / name).exists():
-                os.utime(gitdir / name, (when, when))
-
-    def merged(self, branch, oid):
-        return dict(self.env, FAKE_PRS=json.dumps(
-            {branch: [{"number": 3, "state": "MERGED", "headRefOid": oid}]}))
-
-    def test_merged_pr_counts_as_landed(self):
-        # pushed, nothing ahead, and gh records a merged PR whose head is
-        # this tip: a merge-commit landing, which patch-id can't see
-        self.age(self.pushed, 120)
-        env = self.merged("feat/pushed", git(self.pushed, "rev-parse", "HEAD"))
-        result = self.run_("prune", "--root", str(self.root), env=env)
-        line = self.line(result.stdout, self.pushed)
-        self.assertIn("landed (PR merged)", line)
-        self.assertTrue(line.startswith("remove"), line)
-
-    def test_merged_pr_of_an_old_same_named_branch_is_not_landed(self):
-        # pushed, nothing ahead; the only merged PR from that name had
-        # another head (an ancestor of this tip, as the trunk's history is)
-        self.age(self.pushed, 120)
-        env = self.merged("feat/pushed", git(self.repo, "rev-parse",
-                                             "origin/experimental~1"))
-        result = self.run_("prune", "--root", str(self.root), env=env)
-        line = self.line(result.stdout, self.pushed)
-        self.assertTrue(line.startswith("keep"), line)
-        self.assertIn("pushed, nothing ahead", line)
-
-    def test_merged_pr_does_not_bypass_min_age(self):
-        # a brand-new branch reusing a merged PR's name, even one whose head
-        # is this very tip, is kept until it is --min-age old
-        env = self.merged("feat/fresh", git(self.fresh, "rev-parse", "HEAD"))
-        result = self.run_("prune", "--root", str(self.root), "--yes",
-                           env=env)
-        line = self.line(result.stdout, self.fresh)
-        self.assertTrue(line.startswith("keep"), line)
-        self.assertIn("touched 0m ago", line)
-        self.assertTrue(self.fresh.exists())
-        self.assertIn("feat/fresh", self.branches())
-
-    def test_never_removes_a_protected_branch(self):
-        # a clean worktree on main/master/experimental that otherwise reads
-        # as fresh or landed must keep its worktree AND its branch
-        for name in ("main", "master"):
-            worktree_path = self.root / f"wt-prot-{name}"
-            git(self.repo, "worktree", "add", "-q", str(worktree_path), "-b", name,
-                "origin/experimental")
-            result = self.prune("--yes")
-            self.assertTrue(self.line(result.stdout, worktree_path).startswith("keep"), result.stdout)
-            self.assertIn("protected", self.line(result.stdout, worktree_path))
-            self.assertTrue(worktree_path.exists())
-            self.assertIn(name, self.branches())
-
-    def test_min_age_protects_a_new_worktree(self):
-        result = self.run_("prune", "--root", str(self.root), "--yes")  # default 60m
-        self.assertIn("touched 0m ago", self.line(result.stdout, self.fresh))
-        self.assertTrue(self.fresh.exists())
-        self.assertFalse(self.landed.exists())
-
-    def test_never_removes_the_worktree_it_runs_in(self):
-        result = self.run_("prune", "--root", str(self.root), "--min-age", "0",
-                      "--yes", cwd=self.fresh)
-        self.assertIn("the worktree this runs in", result.stdout)
-        self.assertTrue(self.fresh.exists())
-
-
-class Scratch(Base):
-    """scratch, reset and drop: a throwaway detached worktree, restored and
-    removed only when `scratch` marked it."""
-
-    def scratch(self, *more):
-        result = self.run_("scratch", "experimental", "--root",
-                           str(self.root), *more)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        return Path(result.stdout.strip())
-
-    def test_creates_a_detached_marked_worktree(self):
-        path = self.scratch()
-        self.assertEqual(path, self.root / "scratch-experimental")
-        self.assertEqual(git(path, "rev-parse", "HEAD"),
-                         git(self.repo, "rev-parse", "experimental"))
-        self.assertEqual(git(path, "branch", "--show-current"), "")
-        admin = Path(git(path, "rev-parse", "--absolute-git-dir"))
-        marker = json.loads((admin / "agent-scratch.json").read_text())
-        self.assertEqual(marker["path"], str(path))
-        self.assertEqual(git(path, "status", "--porcelain"), "")
-
-    def test_repo_and_name(self):
-        other = self.t / "other"
-        subprocess.run(["git", "init", "-q", "-b", "main", str(other)],
-                       check=True)
-        commit(other, "elsewhere")
-        result = self.run_("scratch", "main", "--repo", str(other), "--name",
-                           "probe", "--root", str(self.root))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        path = Path(result.stdout.strip())
-        self.assertEqual(path, self.root / "scratch-probe")
-        self.assertTrue((path / "elsewhere").exists())
-
-    def test_a_name_is_one_directory_under_the_root(self):
-        for name, expected in (("scratch-../../x", "scratch-..-..-x"),
-                               ("scratch-probe", "scratch-probe"),
-                               ("a/b", "scratch-a-b")):
-            result = self.run_("scratch", "experimental", "--name", name,
-                               "--root", str(self.root))
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(Path(result.stdout.strip()), self.root / expected,
-                             name)
-
-    def test_refuses_an_existing_path_and_an_unknown_ref(self):
-        self.scratch()
-        again = self.run_("scratch", "experimental", "--root", str(self.root))
-        self.assertNotEqual(again.returncode, 0)
-        self.assertIn("already exists", again.stderr)
-        unknown = self.run_("scratch", "no-such-ref", "--root", str(self.root))
-        self.assertNotEqual(unknown.returncode, 0)
-        self.assertIn("names no commit", unknown.stderr)
-
-    def test_reset_drops_edits_untracked_files_and_commits(self):
-        path = self.scratch()
-        start = git(path, "rev-parse", "HEAD")
-        (path / "base").write_text("edited\n")
-        commit(path, "planted")
-        (path / "base").write_text("edited again\n")
-        (path / "untracked.txt").write_text("x\n")
-        result = self.run_("reset", str(path))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(git(path, "rev-parse", "HEAD"), start)
-        self.assertEqual(git(path, "status", "--porcelain", "--ignored"), "")
-
-    def test_drop_removes_it(self):
-        path = self.scratch()
-        (path / "untracked.txt").write_text("x\n")
-        result = self.run_("drop", str(path))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertFalse(path.exists())
-        self.assertNotIn(str(path), self.worktrees())
-
-    def test_refuses_a_worktree_scratch_did_not_make(self):
-        made_by_new = self.new("feat/kept")
-        (made_by_new / "work.txt").write_text("keep me\n")
-        for command in ("reset", "drop"):
-            for target in (made_by_new, self.repo):
-                result = self.run_(command, str(target))
-                self.assertNotEqual(result.returncode, 0, (command, target))
-                self.assertIn("refusing", result.stderr)
-        self.assertTrue((made_by_new / "work.txt").exists())
-        self.assertIn(str(made_by_new), self.worktrees())
-
-    def test_refuses_a_marker_naming_another_path(self):
-        path = self.scratch()
-        admin = Path(git(path, "rev-parse", "--absolute-git-dir"))
-        (admin / "agent-scratch.json").write_text(json.dumps(
-            {"commit": git(path, "rev-parse", "HEAD"), "ref": "x",
-             "path": str(self.repo)}))
-        (path / "untracked.txt").write_text("x\n")
-        result = self.run_("reset", str(path))
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("names another path", result.stderr)
-        self.assertTrue((path / "untracked.txt").exists())
-
-    def test_drop_refuses_the_worktree_it_runs_in(self):
-        path = self.scratch()
-        result = self.run_("drop", str(path), cwd=path)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("runs in", result.stderr)
-        self.assertTrue(path.exists())
 
 
 class PreflightEach(Base):

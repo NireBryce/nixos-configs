@@ -79,7 +79,8 @@ doc that teaches it and build nothing. A step nobody repeats gets no script.
 - `pr` (`ship.py`, 2026-10-02): first left unscripted (`--body-file -` reads
   stdin), then wrapped once it carried conventions of its own: the disclosure
   line at both ends, `--base experimental`, and `push -u` first.
-- `worktree new/prune` (`worktree.py`), `preflight-each`: skill
+- `worktree new/prune` (`worktree.py`, which helen has held since
+  2026-12-24), `preflight-each`: skill
   `use-a-worktree`'s create step and its cleanup (which was never done), and
   ship's each-commit-green loop (which left worktrees behind when a check
   failed). 2026-10-03: `preflight-brief` runs steps concurrently and
@@ -167,4 +168,4 @@ vocabulary. Commands whose quoting shlex cannot follow (escaped or nested
 quotes) are dropped whole, about 4% at 2026-09-29; before that, prose in
 `gh ... --body "..."` leaked as commands.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-24_

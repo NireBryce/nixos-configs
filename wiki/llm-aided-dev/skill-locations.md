@@ -1,6 +1,6 @@
 # Where skills live, and how an agent loads one
 
-_Last modified: 2026-11-08_
+_Last modified: 2026-12-24_
 
 Skills are written once under `.agents/skills/` and reached from Claude Code
 through the symlink `.claude/skills`. This page records what Claude Code's
@@ -24,7 +24,14 @@ instead of reading its `SKILL.md`. Documentation checked 2026-11-08 against
   `.claude/skills/<name>/SKILL.md` and `.agents/skills/<name>/SKILL.md` are
   one file with two spellings. `.claude/rules` and `.claude/settings.json`
   are symlinks into `.agents/` the same way.
-- Edit through `.agents/skills/`. A tool that follows the `.claude` path
+- A skill shared with other repos is a link, `.agents/skills/<name>` to
+  `.helen/skills/remote/<name>`. `just helen sync` copies it from
+  [helen](https://github.com/NireBryce/helen) at the commit in
+  `.helen/lock.json`, and `just helen check` (in preflight) fails when the
+  copy or the link differs. This repo's additions are in
+  `.helen/skills/extensions/<name>.md`, which the skill's first step reads.
+  `use-a-worktree` is the first one (2026-12-24).
+- Edit a skill that is not shared through `.agents/skills/`. A tool that follows the `.claude` path
   edits the same file.
 
 ## What Claude Code's documentation says

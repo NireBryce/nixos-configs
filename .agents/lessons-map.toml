@@ -183,7 +183,7 @@ remind  = "Report a PR or issue as a markdown link with its full https URL, [PR 
 
 [[topic]]
 id      = "delete-by-name"
-paths   = [".agents/scripts/ship.py", ".agents/scripts/worktree.py", ".agents/skills/ship/**"]
+paths   = [".agents/scripts/ship.py", ".agents/skills/ship/**"]
 skill   = "ship"
 lessons = [52]
 remind  = "Landing deletes the PR's head branch by name: read isCrossRepository/headRefName/headRefOid from the PR, refuse protected and base-equal heads before merging, `-d` unless the tip is the verified head (§52)."
