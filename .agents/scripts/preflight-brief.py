@@ -185,6 +185,7 @@ class Step:
     def run(self, env, done):
         """Run in a thread: wait for a slot, start, wait, record, and always
         post to `done`."""
+        global stopping
         start = time.time()
         rc = 1
         self.taken = []
@@ -227,13 +228,20 @@ class Step:
                 pass
             rc = 1
         finally:
-            for held in self.taken:
-                held.release()
+            # Report a failure before freeing the slot, or a step waiting for
+            # it could start first (#822). `stopping` and the report go
+            # together under the lock: a waiting step takes the lock before
+            # it reports that it was stopped, so its report comes second and
+            # the run names the step that failed.
             with procs_lock:
                 procs.pop(self.index, None)
-            self.secs = round(time.time() - start)
-            self.rc = rc
-            done.put(self)
+                self.secs = round(time.time() - start)
+                self.rc = rc
+                if rc != 0:
+                    stopping = True
+                done.put(self)
+            for held in self.taken:
+                held.release()
 
     def lines(self):
         try:
