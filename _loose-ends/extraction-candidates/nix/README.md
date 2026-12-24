@@ -1,12 +1,16 @@
 # Extraction candidates — general Nix
 
-_Last modified: 2026-11-21_
+_Last modified: 2026-12-24_
 
 One file per thing in this repo that would serve any Nix flake / NixOS /
 Home Manager / nix-darwin config, not just this fleet — module patterns,
 flake-parts machinery, lint and diff scripts, Nix-specific traps and the
-skills that guard them — recorded for a future general Nix repo. No such
-repo exists yet; nothing here gets copied anywhere without the user asking
+skills that guard them — recorded for a general Nix repo. For skills
+and their scripts, that is the `nix-flakes` plugin in
+[helen](https://github.com/NireBryce/helen);
+[`move-skill-to-helen`](https://github.com/NireBryce/helen/blob/main/.agents/skills/move-skill-to-helen/SKILL.md)
+there does the move. Modules and lint scripts have no such repo yet
+(2026-12-24). Nothing here gets copied anywhere without the user asking
 (AGENTS.md, the paragraph "File issues and PRs only in `NireBryce/nixos-configs`").
 
 Maintained by skills `extract-nix-tooling` (one candidate, as you go) and

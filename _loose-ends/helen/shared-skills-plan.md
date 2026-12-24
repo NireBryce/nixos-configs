@@ -78,29 +78,25 @@ moves, and its place can change then.
 | stay here | `new-host-config`, `new-homelab-service`, `new-tailscale-service`, `maintenance-schedule`, `keybinding-cheatsheet`, `cod-completions`, `new-flake-module` (about dirs-as-categories and this repo's recipes), `comment-wrap` (wraps `just comment-wrap`) |
 
 The `extract-agent-tooling*` and `extract-nix-tooling*` skills exist to find
-what belongs in a shared repo. Once `helen` exists they point at it, and
-`_loose-ends/extraction-candidates/` becomes the migration list.
+what belongs in a shared repo. They point at `helen`, and
+`_loose-ends/extraction-candidates/` is the migration list.
 
 ## The move skill
 
-A new skill, provisionally `extract-skill-to-helen`, does the move itself:
-split a skill into its shared and repo layers, scrub it for a public repo,
-write the thin repo layer, repoint references, and install it somewhere to
-test. The `extract-*` skills find and record candidates; this one moves them,
-so they end by pointing at it and it does not overlap them. It is a skill, not
-a script, because the shared-or-local call on each line needs judgment.
+`move-skill-to-helen` does the move: it compares the copies, sorts each line
+into shared text, extension or setting, checks the result for private names, and
+switches this repo over. It is a skill because the shared-or-local call on each
+line needs judgment. The name check is a script, `scrub.py`, which reads the
+names from `[move-skill]` in `.helen/config.toml` here.
 
-It is written after two pilots, not before. The split rule is still untested:
-it has been argued only in the abstract, and the open design questions below
-(how a repo layer is declared, how same-name skills resolve) change what the
-skill tells an agent to do. Its steps are the decisions made in the pilots,
-plus a scrub checklist. It stays useful after the airlift, because skills keep
-being developed here and each generic one needs the same move.
+It is in `helen`'s own `.agents/skills/`, and is not synced to other repos,
+because it works on any source repo and agents start in `helen`. The
+`extract-*` skills here find and record candidates, and end by pointing at it.
 
 ## What the pilots showed
 
-These are the inputs for the move skill, from `use-a-worktree` and
-`new-flake-input` (2026-12-24).
+The move skill's steps come from these, seen in `use-a-worktree` and
+`new-flake-input` on 2026-12-24.
 
 - The layering rule sorted every line of both skills. What stayed here was
   recipe names, file paths, one input's details, and lesson numbers.
@@ -160,17 +156,17 @@ These are the inputs for the move skill, from `use-a-worktree` and
    [helen PR 4](https://github.com/NireBryce/helen/pull/4), and "What the
    pilots showed" below sums them up.
 5. In polymorph: make the change design question 4 describes.
-6. Write the move skill (see "The move skill") from the pilot notes. Add a
-   test case it should catch: a skill with a host name in it that the scrub
-   step must flag.
+6. Done 2026-12-24: the move skill, in
+   [helen PR 5](https://github.com/NireBryce/helen/pull/5). An agent ran its
+   steps 1 to 7 on a made-up skill. Its later steps have only been done by hand,
+   in the pilots, so the next move is their first test.
 7. Move the remaining skills one plugin per PR, using the move skill and fixing
    it when it gets something wrong. Each PR fixes the wiki pages, `AGENTS.md`
    pointers and `.agents/lessons-map.toml` entries that name a moved skill
    (skill `wiki-sync`).
-8. Repoint the `extract-*` skills at the move skill, and
-   `_loose-ends/extraction-candidates/` at `helen`.
-9. Keep the move skill here, or move it to `helen` if it works in any repo.
-   Delete this note, the `_loose-ends/README.md` row for `helen/`, and the
+8. Done 2026-12-24: the `extract-*` skills and
+   `_loose-ends/extraction-candidates/` point at `helen` and the move skill.
+9. When every plugin has moved, delete this note, the `_loose-ends/README.md` row for `helen/`, and the
    `wiki/meta/open-threads.md` section.
 
 ## Related

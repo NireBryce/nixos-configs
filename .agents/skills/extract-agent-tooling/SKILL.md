@@ -14,7 +14,8 @@ Use this when you write or materially change something agent-facing (a skill, a 
 
 - a deliberate pass over the whole tree: `extract-agent-tooling-all`
 - something that only makes sense with Nix: `extract-nix-tooling` (same procedure, different folder)
-- copying anything into another repo: never, unless the user asks in those words
+- moving a skill into [helen](https://github.com/NireBryce/helen), the repo of shared skills: only when the user asks, following [`move-skill-to-helen`](https://github.com/NireBryce/helen/blob/main/.agents/skills/move-skill-to-helen/SKILL.md) there
+- copying anything into any other repo: never, unless the user asks in those words
 
 Candidates go in `_loose-ends/extraction-candidates/agent-orchestration/`, one file per candidate, named `<short-name>.md`.
 
@@ -79,9 +80,10 @@ _Last modified: YYYY-MM-DD_
 ## See also
 
 - `extract-agent-tooling-all`: the sweep form; reuses this file shape.
+- `move-skill-to-helen`, in helen's `.agents/skills/`: what happens to a recorded skill next.
 - `extract-nix-tooling`: the Nix-specific twin.
 - `agent-scripts`: a different extraction, turning re-typed commands into `just agent` helpers in this repo.
 - `boyscouting`: the same ride-along discipline for code fixes.
 - `fact-hygiene`: dated facts in the file follow its rules.
 
-_Last modified: 2026-12-21_
+_Last modified: 2026-12-24_

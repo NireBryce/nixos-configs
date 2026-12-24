@@ -15,7 +15,8 @@ Use this when you write or change a flake-parts module, a `flake/scripts/` tool,
 
 - non-Nix agent tooling: `extract-agent-tooling`
 - a deliberate whole-repo pass: `extract-nix-tooling-all`
-- copying anything into another repo: never, unless the user asks for it
+- moving a skill into helen: only when the user asks, as `extract-agent-tooling` says
+- copying anything into any other repo: never, unless the user asks for it
 
 Candidates go in `_loose-ends/extraction-candidates/nix/`, one file per candidate, named `<short-name>.md`.
 
@@ -49,4 +50,4 @@ Follow `extract-agent-tooling`, writing to `_loose-ends/extraction-candidates/ni
 - `extract-nix-tooling-all`: the sweep form.
 - `new-flake-module`, `home-manager-dotfiles`: where most of the repo's Nix traps are already written down.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-24_
