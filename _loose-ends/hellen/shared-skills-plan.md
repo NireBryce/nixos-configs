@@ -18,8 +18,8 @@ plugin marketplace, and to leave in each repo only the facts that repo owns.
 
 As of 2026-12-24 the `agent-workflow` plugin, `use-a-worktree` with its
 script, and the sync tool are on `hellen`'s `main`
-([hellen PR 2](https://github.com/NireBryce/hellen/pull/2)). No skill has been
-removed from this repo.
+([hellen PR 2](https://github.com/NireBryce/hellen/pull/2)). This repo uses
+`use-a-worktree` from there, through `just hellen sync`.
 
 ## Decisions already made
 
@@ -116,9 +116,12 @@ being developed here and each generic one needs the same move.
    polymorph side is not built: `polymorph manage adopt` has to leave skills
    alone in a repo that uses `hellen`, and polymorph's own skills move out of
    its basecamp when it adopts `hellen`.
-5. **Checks: open.** Preflight and `new-skill` assume skills live under
-   `.agents/skills/`. Find what breaks when some are links into `.hellen/`, and
-   whether `just wiki-lint` or `factcheck` read skill files that move.
+5. **Checks: settled** (2026-12-24). Checks that glob
+   `.agents/skills/*/SKILL.md` read through the links, so the index and the
+   cross-references keep working. Two things changed for a shared skill: the
+   `skill-lessons` check also reads the extension, because a shared skill
+   cannot cite this repo's lessons, and preflight runs `hellen.py check`. When a
+   script moves, its tests move to `hellen` too.
 6. **Scrubbing.** `hellen` is public. Each skill is checked before it moves for
    host names, account names and anything that belongs in the private
    `elly/infra-notes` repo, per `AGENTS.md`.
@@ -129,11 +132,9 @@ being developed here and each generic one needs the same move.
 2. Done 2026-12-24: the marketplace file, the
    `agent-workflow` plugin, the sync tool and a README.
 3. Pilot `use-a-worktree`. Done on 2026-12-24: the shared version, and a run
-   where an agent started in `hellen` used it on a clone of this repo. Left:
-   write this repo's extension and
-   `config.toml`, replace the copy here through sync, move `just agent
-   worktree` to the synced script, and settle design question 5. Then do the
-   same in factcheck, polymorph and dirs-as-categories, which each have a copy.
+   where an agent started in `hellen` used it on a clone of this repo. This
+   repo switched to the synced skill and script the same day. Left: do the same
+   in factcheck, polymorph and dirs-as-categories, which each have a copy.
 4. Pilot a second skill that carries tool-level traps, such as
    `new-flake-input`, in the `nix-flakes` plugin. Write down each
    shared-or-local decision as it is made.

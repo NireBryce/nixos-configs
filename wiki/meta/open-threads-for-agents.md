@@ -26,8 +26,8 @@ Not a tracker since 2026-10-01; this repo's GitHub issues are.
   opencode` has only run against stubs; a live run spends the user's plan
   usage, so the user starts it. Its Claude driver is blocked in the tool.
 - Hellen (`NireBryce/hellen`, public) is to hold the generic skills and their
-  scripts; as of 2026-12-24 `use-a-worktree` and a sync tool are on its
-  `main`, and nothing has been removed here. Plan and next step:
+  scripts; as of 2026-12-24 `use-a-worktree` is used here through `just
+  hellen sync`. Plan and next step:
   [`../../_loose-ends/hellen/shared-skills-plan.md`](<../../_loose-ends/hellen/shared-skills-plan.md>);
   trackers nixos-configs#722 (effort), #730 (pick-up), hellen#1.
 - Not tracked on purpose (no done-condition):

@@ -82,8 +82,8 @@ unverified. The Claude driver is blocked in the tool, with its reason.
 
 [hellen](https://github.com/NireBryce/hellen) is to hold the generic skills
 developed here, with their scripts, so they stop being copied by hand into
-other repos. As of 2026-12-24 its first skill, `use-a-worktree`, and a sync
-tool are on its `main`, and no skill has been removed from this repo. The
+other repos. As of 2026-12-24 its first skill, `use-a-worktree`, is used here
+through a sync tool. The
 plan, the decisions already made, the open design questions and the next step
 are in
 [`../../_loose-ends/hellen/shared-skills-plan.md`](<../../_loose-ends/hellen/shared-skills-plan.md>).

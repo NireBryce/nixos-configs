@@ -1,0 +1,7 @@
+# Shared skills copied from https://github.com/NireBryce/hellen. `just hellen
+# sync` writes skills/remote/, lock.json and hellen.py; edit those in hellen.
+skills = ["use-a-worktree"]
+
+[use-a-worktree]
+base = "origin/experimental"
+protected = ["experimental"]

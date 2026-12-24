@@ -31,18 +31,18 @@ Create one with the helper, which fetches `origin` first and refuses an
 existing branch or path:
 
 ```sh
-just agent worktree new <branch> [<base>] --root <scratch-dir>
+just agent worktree new <branch> [<base>]
 ```
 
 The base defaults to `origin/experimental`. The worktree lands at
-`<scratch-dir>/wt-<branch>`, with any leading `feat/`-style component
-dropped, and the command prints only that path. `$AGENT_SCRATCH` can stand in
-for `--root`. Under Claude Code, a subagent gets its own worktree by passing
+`.claude/worktrees/wt-<branch>`, which git ignores, with any leading
+`feat/`-style component dropped, and the command prints only that path.
+`--root <dir>` or `$AGENT_SCRATCH` puts it somewhere else. Under Claude Code, a subagent gets its own worktree by passing
 `isolation: "worktree"` to the Agent tool.
 
 Clean up with `git worktree remove --force <path>` once the work has shipped
-or been abandoned. `just agent worktree prune --root <dir>` reports each
-linked worktree under `<dir>`. With `--yes`, it removes only clean worktrees
+or been abandoned. `just agent worktree prune` reports each `wt-` worktree in
+that directory. With `--yes`, it removes only clean worktrees
 whose commits have landed, or that have no commits ahead and were never pushed.
 A worktree with no commits ahead counts as landed only through a merged PR
 whose head commit is its exact tip, and is kept, whichever the verdict, until
@@ -359,10 +359,11 @@ checkout and `<scratch>` the session's scratch directory.
 
 - `AGENTS.md`: hard rules, "Working in this repo", "Conventions", "Commands",
   "Before calling it done"
-- `.agents/skills/use-a-worktree/SKILL.md`, `.agents/skills/ship/SKILL.md`,
+- `.hellen/skills/remote/use-a-worktree/SKILL.md`,
+  `.hellen/skills/extensions/use-a-worktree.md`, `.agents/skills/ship/SKILL.md`,
   `.agents/skills/ship/side-flows.md`, `.agents/skills/wiki-sync/SKILL.md`,
   `.agents/skills/propose-issue/SKILL.md`
-- `.agents/scripts/worktree.py`, `.agents/scripts/ship.py`,
+- `.hellen/skills/remote/use-a-worktree/scripts/worktree.py`, `.agents/scripts/ship.py`,
   `.agents/scripts/agent.just`
 - `.agents/settings.json`, `.agents/hooks/session-start.sh`
 - `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`

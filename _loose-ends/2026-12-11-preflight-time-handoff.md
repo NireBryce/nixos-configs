@@ -1,6 +1,6 @@
 # Preflight and CI time (#703): handoff
 
-_Last modified: 2026-12-11_
+_Last modified: 2026-12-24_
 
 Written 2026-12-11. Issue [#703](https://github.com/NireBryce/nixos-configs/issues/703)
 asked whether to rewrite the checks in Rust to cut preflight and CI time. The
@@ -50,7 +50,8 @@ not here.
 3. Where CI time goes now: the steps are CPU-bound on 4 vCPUs, so more
    concurrency does not help. The largest steps in the last measured run were
    `just factcheck-test`, `just guards-test`, `just orphan-gate-test` and the
-   `.agents/scripts` `test_worktree.py` and `test_ship.py`. Reading the latest
+   `.agents/scripts` `test_preflight_scripts.py` (then `test_worktree.py`) and
+   `test_ship.py`. Reading the latest
    run: `gh run view <id> --log` and grep the `ok` lines.
 4. #701 (sops warm-up, about 63s in CI): untouched.
 5. A branch cut before PR #705 has no steps file, so `just agent preflight-each`

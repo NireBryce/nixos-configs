@@ -15,6 +15,12 @@ editing an existing skill's frontmatter `description` or `when_to_use`, or when
 choosing or changing a skill's `**Form:**` line. Do not use it for other
 body-only edits.
 
+A skill whose link in `.agents/skills/` points into `.hellen/skills/remote/`
+is shared with other repos. Do not edit the copy: `just hellen check` fails on
+it. Put what is true only here in `.hellen/skills/extensions/<name>.md`, and
+make any other change in `NireBryce/hellen`, then run `just hellen sync
+--update`.
+
 ## The rule
 
 Each of three places has one job:
@@ -116,8 +122,8 @@ to read it:
 - `heuristics`: the next step depends on what the previous one found, all the
   way through (`investigate-bug`, `review`). The reader decides what to do
   next. Write the reasons, not a sequence.
-- `reference`: independent sections, looked up by trigger (`use-a-worktree`,
-  `fact-hygiene`). There is no order and no chain of decisions: the reader
+- `reference`: independent sections, looked up by trigger
+  (`fact-hygiene`). There is no order and no chain of decisions: the reader
   finds the section for their case and ignores the rest. Rules, tables, traps
   and commands belong here. A numbered sequence that runs in a fixed order
   makes the skill a `procedure`, and sections that each depend on the last
@@ -351,4 +357,4 @@ Good:
 - `wiki-sync` skill: if the new skill's task touches something `wiki/`
   documents, that skill covers keeping the docs in sync as a separate step.
 
-_Last modified: 2026-12-22_
+_Last modified: 2026-12-24_

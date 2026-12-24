@@ -7,7 +7,10 @@
 >
 > This file is canonical; `CLAUDE.md` is a symlink to it. Skills named below
 > live at `.agents/skills/<name>/SKILL.md`; `.claude/skills` is a symlink to
-> that directory, so both paths are the same files.
+> that directory, so both paths are the same files. A skill there that is a
+> link into `.hellen/skills/remote/` is shared with other repos: `just hellen
+> check` fails on an edit to it, and what is true only here goes in
+> `.hellen/skills/extensions/<name>.md` (skill `new-skill`).
 >
 > **Where a harness has a skill-loading tool, load a named skill with it**
 > (Claude Code: the `Skill` tool, by name), not by reading the file. The tool

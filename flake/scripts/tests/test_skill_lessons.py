@@ -97,6 +97,16 @@ class CheckTests(Fixture):
                          ['LESSON CITE'])
         self.assertIn('§7', findings[0].message)
 
+    def test_a_citation_in_the_hellen_extension_counts(self):
+        self.write_index(entry(7, 'skill `demo`'), entry(9, 'skill `demo`'))
+        self.write_skill('demo', 'Shared text.\n')
+        path = self.root / '.hellen/skills/extensions/demo.md'
+        path.parent.mkdir(parents=True)
+        path.write_text('The rule (§7).\n')
+        findings = self.run_check()
+        self.assertEqual(len(findings), 1)
+        self.assertIn('§9', findings[0].message)
+
     def test_list_citation_counts_each_number(self):
         self.write_index(entry(7, 'skill `demo`'), entry(9, 'skill `demo`'))
         self.write_skill('demo', 'See §§7, 9.\n')

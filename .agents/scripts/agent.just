@@ -75,9 +75,10 @@ pr *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/ship.py" pr "$@"
 
 # Per-task worktrees: new <branch> [<base>] [--root D] | prune [--yes] [--root D]
-# Throwaway detached worktrees: scratch <ref> [--root D] [--repo R] | reset <path> | drop <path>
+# (script from hellen, settings in .hellen/config.toml; --repo R goes before the command)
+# Throwaway detached worktrees: scratch <ref> [--root D] [--name N] | reset <path> | drop <path>
 worktree *args:
-    @cd "{{invocation_directory()}}" && "{{scripts}}/worktree.py" "$@"
+    @cd "{{invocation_directory()}}" && python3 "{{repo}}/.hellen/skills/remote/use-a-worktree/scripts/worktree.py" "$@"
 
 # preflight-brief on each commit, throwaway worktrees: preflight-each [--jobs N] [<range>]
 preflight-each *args:
