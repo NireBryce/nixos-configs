@@ -162,8 +162,9 @@ The move skill's steps come from these, seen in `use-a-worktree` and
    [its PR 144](https://github.com/NireBryce/polymorph/pull/144).
 6. Done 2026-12-24: the move skill, in
    [helen PR 5](https://github.com/NireBryce/helen/pull/5). An agent ran its
-   steps 1 to 7 on a made-up skill. Two real moves have used all of its steps since: `git-archaeology`
-   ([helen PR 6](https://github.com/NireBryce/helen/pull/6)) and `propose-issue`
+   steps 1 to 7 on a made-up skill. Three real moves have used its steps since: `git-archaeology`
+   ([helen PR 6](https://github.com/NireBryce/helen/pull/6)), `boyscouting`
+   ([helen PR 8](https://github.com/NireBryce/helen/pull/8)) and `propose-issue`
    ([helen PR 7](https://github.com/NireBryce/helen/pull/7)).
 7. Move the remaining skills one per PR, using the move skill and fixing
    it when it gets something wrong. Each PR fixes the wiki pages, `AGENTS.md`
