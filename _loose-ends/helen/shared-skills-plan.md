@@ -97,6 +97,24 @@ skill tells an agent to do. Its steps are the decisions made in the pilots,
 plus a scrub checklist. It stays useful after the airlift, because skills keep
 being developed here and each generic one needs the same move.
 
+## What the pilots showed
+
+These are the inputs for the move skill, from `use-a-worktree` and
+`new-flake-input` (2026-12-24).
+
+- The layering rule sorted every line of both skills. What stayed here was
+  recipe names, file paths, one input's details, and lesson numbers.
+- A step that reads the same thing every time became a script
+  (`lock_changes.py`). A script needs its settings in `config.toml` and a
+  recipe here, because the recipe is what a permission prompt shows.
+- Running each claim about a tool before writing it into the shared skill found
+  one trap the skill had missed: Nix only warns about a misspelled `follows`.
+- Before moving a skill, compare the copies in the other repos. The two
+  `worktree.py` versions each had something the other lacked.
+- After syncing, grep this repo for the skill's name, its script's name and its
+  test file's name. The checks find a missing path, and a lesson whose Home is
+  the skill, but not prose that describes the old behavior.
+
 ## Design questions
 
 1. **Delivery here: settled.** `helen.py sync` copies the skills in, and the
@@ -136,9 +154,11 @@ being developed here and each generic one needs the same move.
    where an agent started in `helen` used it on a clone of this repo. This
    repo switched to the synced skill and script the same day. Left: do the same
    in factcheck, polymorph and dirs-as-categories, which each have a copy.
-4. Pilot a second skill that carries tool-level traps, such as
-   `new-flake-input`, in the `nix-flakes` plugin. Write down each
-   shared-or-local decision as it is made.
+4. Done 2026-12-24: the pilot of a skill that carries tool-level traps,
+   `new-flake-input` in the `nix-flakes` plugin. This repo uses the synced
+   copy. The shared-or-local decisions are a table in
+   [helen PR 4](https://github.com/NireBryce/helen/pull/4), and "What the
+   pilots showed" below sums them up.
 5. In polymorph: make the change design question 4 describes.
 6. Write the move skill (see "The move skill") from the pilot notes. Add a
    test case it should catch: a skill with a host name in it that the scrub

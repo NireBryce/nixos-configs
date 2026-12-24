@@ -30,7 +30,7 @@ instead of reading its `SKILL.md`. Documentation checked 2026-11-08 against
   `.helen/lock.json`, and `just helen check` (in preflight) fails when the
   copy or the link differs. This repo's additions are in
   `.helen/skills/extensions/<name>.md`, which the skill's first step reads.
-  `use-a-worktree` is the first one (2026-12-24).
+  The skills copied this way are the `skills` list in `.helen/config.toml`.
 - Edit a skill that is not shared through `.agents/skills/`. A tool that follows the `.claude` path
   edits the same file.
 

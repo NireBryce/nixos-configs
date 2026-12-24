@@ -80,6 +80,11 @@ pr *args:
 worktree *args:
     @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/use-a-worktree/scripts/worktree.py" "$@"
 
+# Which flake inputs moved since HEAD; fails if any but <input> did: lock-changes <input> [--from REF]
+# (script from helen, settings in .helen/config.toml)
+lock-changes *args:
+    @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/new-flake-input/scripts/lock_changes.py" "$@"
+
 # preflight-brief on each commit, throwaway worktrees: preflight-each [--jobs N] [<range>]
 preflight-each *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/preflight-each.py" "$@"
