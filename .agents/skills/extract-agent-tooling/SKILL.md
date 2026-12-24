@@ -14,7 +14,7 @@ Use this when you write or materially change something agent-facing (a skill, a 
 
 - a deliberate pass over the whole tree: `extract-agent-tooling-all`
 - something that only makes sense with Nix: `extract-nix-tooling` (same procedure, different folder)
-- moving a skill into [helen](https://github.com/NireBryce/helen), the repo of shared skills: only when the user asks, following [`move-skill-to-helen`](https://github.com/NireBryce/helen/blob/main/.agents/skills/move-skill-to-helen/SKILL.md) there
+- moving a skill into [helen](https://github.com/NireBryce/helen), the repo of shared skills: only when the user asks, following `move-skill-to-helen` there
 - copying anything into any other repo: never, unless the user asks in those words
 
 Candidates go in `_loose-ends/extraction-candidates/agent-orchestration/`, one file per candidate, named `<short-name>.md`.
