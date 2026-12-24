@@ -169,8 +169,8 @@ times (detail: `wiki/meta/memory.md`). Check them before deriving anything.
 - **When a check fails only in CI:** read the job log for the line that names
   the cause, remove that difference locally (`env -u TERM`, a `PATH` without
   the tool) and watch it fail before fixing (§53).
-- **When someone reports a bug:** load skill `investigate-bug` first (its first
-  step is `just threads "<keywords>"`), before reproducing anything.
+- **When someone reports a bug:** load skill `investigate-bug` first (its
+  search here is `just threads "<keywords>"`), before reproducing anything.
 - **Ask "did it work before?" first.** `journalctl --list-boots` plus a grep
   settles regression-vs-always-broken faster than arguing about mechanism.
 - **Before hand-building a multi-step pipeline, check `just agent`**, which

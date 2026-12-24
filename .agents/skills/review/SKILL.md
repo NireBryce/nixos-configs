@@ -137,7 +137,7 @@ way as before, and add the line at the end.
 ## Saying the outcome
 
 An undated "verified" means *evaluates*. State which rung you reached: in the
-tree, or switched and checked live (`investigate-bug` step 4). Reporting "it
+tree, or switched and checked live (`investigate-bug` step 6). Reporting "it
 works" from an eval alone overclaims.
 
 ## See also
