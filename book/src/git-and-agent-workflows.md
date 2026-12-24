@@ -217,9 +217,9 @@ Approving a list of tasks that includes one does not count.
 Drafts written for other projects stay in
 `_loose-ends/bugs-pending-submission/` and `wiki/meta/open-threads.md` for
 the repo owner to file. A filing here can still notify another project through
-GitHub autolinking of `owner/repo#123`, so grep for that pattern before
-filing. The skill `propose-issue` hardcodes `--repo NireBryce/nixos-configs`
-in its `gh issue create`.
+a reference such as `owner/repo#123` or a link to the issue there. For an issue,
+`just agent check-draft` finds both, and prints the `gh issue create` command
+with the repo from `.helen/config.toml`.
 
 ## The PR body
 

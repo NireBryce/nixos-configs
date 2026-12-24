@@ -128,9 +128,7 @@ The move skill's steps come from these, seen in `use-a-worktree` and
    and where they come from. polymorph adapts whatever is in `.agents/` for
    other harnesses and stops storing skills, so `.polymorph/basecamp/` holds
    only `AGENTS.md`, mappings and decisions. Neither tool needs the other. The
-   polymorph side is not built: `polymorph manage adopt` has to leave skills
-   alone in a repo that uses `helen`, and polymorph's own skills move out of
-   its basecamp when it adopts `helen`.
+   polymorph side is step 5.
 5. **Checks: settled** (2026-12-24). Checks that glob
    `.agents/skills/*/SKILL.md` read through the links, so the index and the
    cross-references keep working. Two things changed for a shared skill: the
@@ -151,7 +149,8 @@ The move skill's steps come from these, seen in `use-a-worktree` and
    repo switched to the synced skill and script the same day. dirs-as-categories
    uses it and `git-archaeology` through
    [its PR 49](https://github.com/NireBryce/dirs-as-categories/pull/49), as a
-   test of a repo that starts with no setup. Left: polymorph. factcheck keeps
+   test of a repo that starts with no setup. polymorph uses it too
+   ([its PR 145](https://github.com/NireBryce/polymorph/pull/145)). factcheck keeps
    its own skills and does not use `helen` (the user, 2026-12-24), because they
    are for other people who work in that repo.
 4. Done 2026-12-24: the pilot of a skill that carries tool-level traps,
@@ -159,12 +158,14 @@ The move skill's steps come from these, seen in `use-a-worktree` and
    copy. The shared-or-local decisions are a table in
    [helen PR 4](https://github.com/NireBryce/helen/pull/4), and "What the
    pilots showed" below sums them up.
-5. In polymorph: make the change design question 4 describes.
+5. Done 2026-12-24: polymorph's `adopt` leaves skills alone, in
+   [its PR 144](https://github.com/NireBryce/polymorph/pull/144).
 6. Done 2026-12-24: the move skill, in
    [helen PR 5](https://github.com/NireBryce/helen/pull/5). An agent ran its
-   steps 1 to 7 on a made-up skill. Its later steps have only been done by hand,
-   in the pilots, so the next move is their first test.
-7. Move the remaining skills one plugin per PR, using the move skill and fixing
+   steps 1 to 7 on a made-up skill. Two real moves have used all of its steps since: `git-archaeology`
+   ([helen PR 6](https://github.com/NireBryce/helen/pull/6)) and `propose-issue`
+   ([helen PR 7](https://github.com/NireBryce/helen/pull/7)).
+7. Move the remaining skills one per PR, using the move skill and fixing
    it when it gets something wrong. Each PR fixes the wiki pages, `AGENTS.md`
    pointers and `.agents/lessons-map.toml` entries that name a moved skill
    (skill `wiki-sync`).
