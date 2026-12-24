@@ -15,10 +15,10 @@ editing an existing skill's frontmatter `description` or `when_to_use`, or when
 choosing or changing a skill's `**Form:**` line. Do not use it for other
 body-only edits.
 
-A skill whose link in `.agents/skills/` points into `.hellen/skills/remote/`
-is shared with other repos. Do not edit the copy: `just hellen check` fails on
-it. Put what is true only here in `.hellen/skills/extensions/<name>.md`, and
-make any other change in `NireBryce/hellen`, then run `just hellen sync
+A skill whose link in `.agents/skills/` points into `.helen/skills/remote/`
+is shared with other repos. Do not edit the copy: `just helen check` fails on
+it. Put what is true only here in `.helen/skills/extensions/<name>.md`, and
+make any other change in `NireBryce/helen`, then run `just helen sync
 --update`.
 
 ## The rule

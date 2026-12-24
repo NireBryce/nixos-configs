@@ -41,9 +41,9 @@ _default:
 # Agent-written helpers for recurring lookups: `just agent` lists them
 mod agent '.agents/scripts/agent.just'
 
-# Shared skills from github.com/NireBryce/hellen: check | sync [--update]
-hellen *args:
-    @python3 .hellen/hellen.py {{args}}
+# Shared skills from github.com/NireBryce/helen: check | sync [--update]
+helen *args:
+    @python3 .helen/helen.py {{args}}
 
 # `nix flake check --all-systems --no-build`; the script retries once on
 # CI's known secrets.yaml store race and on nothing else (its header).

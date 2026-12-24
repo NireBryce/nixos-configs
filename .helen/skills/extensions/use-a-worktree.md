@@ -4,7 +4,7 @@
 
 - Run the skill's script as `just agent worktree <command>`, from any
   directory in the repo. It is the same script with the same arguments.
-- Branch from `origin/experimental` (skill `ship`). `.hellen/config.toml` sets
+- Branch from `origin/experimental` (skill `ship`). `.helen/config.toml` sets
   it, so leave `<base>` out. Name the branch `<type>/<name>` with a type skill
   `ship` step 1 lists.
 - Leave `--root` out too. The default, `.claude/worktrees/`, is ignored by git

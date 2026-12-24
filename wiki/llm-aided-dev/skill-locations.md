@@ -25,11 +25,11 @@ instead of reading its `SKILL.md`. Documentation checked 2026-11-08 against
   one file with two spellings. `.claude/rules` and `.claude/settings.json`
   are symlinks into `.agents/` the same way.
 - A skill shared with other repos is a link, `.agents/skills/<name>` to
-  `.hellen/skills/remote/<name>`. `just hellen sync` copies it from
-  [hellen](https://github.com/NireBryce/hellen) at the commit in
-  `.hellen/lock.json`, and `just hellen check` (in preflight) fails when the
+  `.helen/skills/remote/<name>`. `just helen sync` copies it from
+  [helen](https://github.com/NireBryce/helen) at the commit in
+  `.helen/lock.json`, and `just helen check` (in preflight) fails when the
   copy or the link differs. This repo's additions are in
-  `.hellen/skills/extensions/<name>.md`, which the skill's first step reads.
+  `.helen/skills/extensions/<name>.md`, which the skill's first step reads.
   `use-a-worktree` is the first one (2026-12-24).
 - Edit a skill that is not shared through `.agents/skills/`. A tool that follows the `.claude` path
   edits the same file.

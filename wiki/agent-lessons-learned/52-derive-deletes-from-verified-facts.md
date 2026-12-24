@@ -38,5 +38,5 @@ fail on the old code.
 
 §15 (commit hygiene), §22 (before believing a zero, show the query can
 return non-zero). Enforced in `.agents/scripts/ship.py` (`gate_problems`),
-`.hellen/skills/remote/use-a-worktree/scripts/worktree.py`
+`.helen/skills/remote/use-a-worktree/scripts/worktree.py`
 (`protected_branches`) and their tests.

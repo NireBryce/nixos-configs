@@ -7,7 +7,7 @@
 
 [scopes]
 docs = ["wiki/**/*.md", "AGENTS.md", ".agents/rules/**/*.md", "_loose-ends/**/*.md",
-        ".hellen/skills/extensions/*.md"]
+        ".helen/skills/extensions/*.md"]
 pages = ["wiki/**/*.md"]
 skills = [".agents/skills/*/SKILL.md"]
 

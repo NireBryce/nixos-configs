@@ -20,7 +20,7 @@ third-party write-ups.
 - [Where the threads are](#where-the-threads-are)
 - [Upstream write-ups are not filed upstream](#upstream-write-ups-are-not-filed-upstream)
 - [Polymorph](#polymorph)
-- [Hellen](#hellen)
+- [Helen](#helen)
 - [Not tracked, on purpose](#not-tracked-on-purpose)
 
 ## Where the threads are
@@ -78,18 +78,18 @@ so it is the user's to start, after the cost prompt it prints. Until it has
 run once, treat the capture driver, and its OpenCode plugin template, as
 unverified. The Claude driver is blocked in the tool, with its reason.
 
-## Hellen
+## Helen
 
-[hellen](https://github.com/NireBryce/hellen) is to hold the generic skills
+[helen](https://github.com/NireBryce/helen) is to hold the generic skills
 developed here, with their scripts, so they stop being copied by hand into
 other repos. As of 2026-12-24 its first skill, `use-a-worktree`, is used here
 through a sync tool. The
 plan, the decisions already made, the open design questions and the next step
 are in
-[`../../_loose-ends/hellen/shared-skills-plan.md`](<../../_loose-ends/hellen/shared-skills-plan.md>).
+[`../../_loose-ends/helen/shared-skills-plan.md`](<../../_loose-ends/helen/shared-skills-plan.md>).
 Trackers: [nixos-configs#722](https://github.com/NireBryce/nixos-configs/issues/722)
 (the effort), [nixos-configs#730](https://github.com/NireBryce/nixos-configs/issues/730)
-(the pick-up issue) and [hellen#1](https://github.com/NireBryce/hellen/issues/1).
+(the pick-up issue) and [helen#1](https://github.com/NireBryce/helen/issues/1).
 
 ## Not tracked, on purpose
 

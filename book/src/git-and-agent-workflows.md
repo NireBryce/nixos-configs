@@ -359,11 +359,11 @@ checkout and `<scratch>` the session's scratch directory.
 
 - `AGENTS.md`: hard rules, "Working in this repo", "Conventions", "Commands",
   "Before calling it done"
-- `.hellen/skills/remote/use-a-worktree/SKILL.md`,
-  `.hellen/skills/extensions/use-a-worktree.md`, `.agents/skills/ship/SKILL.md`,
+- `.helen/skills/remote/use-a-worktree/SKILL.md`,
+  `.helen/skills/extensions/use-a-worktree.md`, `.agents/skills/ship/SKILL.md`,
   `.agents/skills/ship/side-flows.md`, `.agents/skills/wiki-sync/SKILL.md`,
   `.agents/skills/propose-issue/SKILL.md`
-- `.hellen/skills/remote/use-a-worktree/scripts/worktree.py`, `.agents/scripts/ship.py`,
+- `.helen/skills/remote/use-a-worktree/scripts/worktree.py`, `.agents/scripts/ship.py`,
   `.agents/scripts/agent.just`
 - `.agents/settings.json`, `.agents/hooks/session-start.sh`
 - `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`
