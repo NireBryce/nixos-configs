@@ -1,12 +1,12 @@
 # Shared skills in `NireBryce/hellen`: plan
 
-_Last modified: 2026-12-14_
+_Last modified: 2026-12-24_
 
 Written 2026-12-14. Delete this note when every plugin in "Plugin split" has
 moved to `NireBryce/hellen` and this repo installs it from there, or when the
 user drops the plan. Trackers: [nixos-configs#722](https://github.com/NireBryce/nixos-configs/issues/722)
-and [hellen#1](https://github.com/NireBryce/hellen/issues/1). The state at the
-end of the first session is in [`handoff-2026-12-14.md`](handoff-2026-12-14.md).
+and [hellen#1](https://github.com/NireBryce/hellen/issues/1). The pick-up issue is
+[nixos-configs#730](https://github.com/NireBryce/nixos-configs/issues/730).
 
 ## What it is
 
@@ -16,7 +16,10 @@ each copy. That duplicates the work and the copies drift. The plan is to make
 plugin marketplace, and to leave in each repo only the facts that repo owns.
 `hellen` is public, so other people can install the plugins.
 
-As of 2026-12-14 `hellen` holds only a `LICENSE`. Nothing has moved.
+As of 2026-12-24 the `agent-workflow` plugin, `use-a-worktree` with its
+script, and the sync tool are on `hellen`'s branch
+`claude/dreamy-lamport-xpqrn0`, not yet merged to its `main`. No skill has been
+removed from this repo.
 
 ## Decisions already made
 
@@ -35,31 +38,43 @@ without the user.
 - **Split by domain, not one bucket.** A repo installs only the plugins it
   uses.
 
+- **`hellen` is a base repo** (2026-12-24). The user starts agents in a `hellen`
+  checkout and they work on other repos from there. A sync command also copies
+  chosen skills into a repo, for sessions that start in that repo.
+- **Each repo has a config folder**, `.hellen/` or `.agents/.hellen/`
+  (2026-12-24). It holds `config.toml`, `skills/remote/` (exact copies from
+  `hellen`), `skills/extensions/<name>.md` (this repo's additions to a shared
+  skill) and `skills/local/` (skills only this repo has).
+- **An extension is read when the skill runs** (2026-12-24). It is not merged
+  into the copy, so a copy can be checked against its hash.
+- **Scripts move with their skills** and are a core part of `hellen`
+  (2026-12-24), including ones an agent has to drive.
+
 ## Layering rule
 
 A shared skill holds the mechanism and the order of steps. Its first step is
-"read the repo layer", so an agent cannot skip it. The repo layer is
-`AGENTS.md` plus a rule file, `.agents/rules/<topic>.md`, or a thin skill that
-fills in the values (branch name, recipe names, paths).
+"read the target repo's extension", so an agent cannot skip it. The extension
+fills in the values (branch name, recipe names, paths). A value a script needs
+goes in the `[<skill name>]` table of `config.toml` instead.
 
 Test for a line: if it stays true and useful in a repo that has never seen this
 one, it is shared. If it records a failure that happened here, it stays here.
 
-A shared skill without a repo layer must still work, with the generic default
+A shared skill without an extension must still work, with the generic default
 and a one-line note that no local conventions were found.
 
 ## Plugin split
 
-Sorted from skill names and descriptions only; no `SKILL.md` was re-read for
-this. The user checks the sorting before anything moves.
+Confirmed by the user on 2026-12-24. Each `SKILL.md` is re-read before it
+moves, and its place can change then.
 
 | Plugin | Skills |
 | --- | --- |
-| `agent-workflow` | `use-a-worktree`, `ship`, `handoff`, `propose-issue`, `suggest-features`, `review`, `boyscouting`, `boyscouting-all`, `agent-scripts`, `guards-without-hooks`, `new-skill`, `fact-hygiene`, `investigate-bug` |
-| `nix-flakes` | `new-flake-input`, `new-flake-module`, `home-manager-dotfiles`, `new-package`, `package-platform-support`, `impermanence-initrd`, `plasma-manager`, `comment-wrap`, plus the Nix traps in `.agents/rules/nix.md` |
-| `docs-hygiene` | `wiki-sync`, `new-wiki-page`, `wiki-fact-check`, `wiki-concepts`, `wiki-history-sweep`, `docs-audit-all`, `book-fact-check`, `trim-docs`, `trim-history`, `explain-tricky-code`, `git-archaeology` |
+| `agent-workflow` | `use-a-worktree`, `ship`, `handoff`, `propose-issue`, `suggest-features`, `review`, `boyscouting`, `boyscouting-all`, `agent-scripts`, `guards-without-hooks`, `new-skill`, `fact-hygiene`, `investigate-bug`, `git-archaeology`, `planted-defects`, `task-report` |
+| `nix-flakes` | `new-flake-input`, `home-manager-dotfiles`, `new-package`, `package-platform-support`, `impermanence-initrd`, `plasma-manager`, plus the Nix traps in `.agents/rules/nix.md` |
+| `docs-hygiene` | `wiki-sync`, `new-wiki-page`, `wiki-fact-check`, `wiki-concepts`, `wiki-history-sweep`, `docs-audit-all`, `book-fact-check`, `trim-docs`, `trim-history`, `explain-tricky-code` |
 | `secrets-sops` | `secrets-hygiene`, `low-side-secrets`, `triage-flagged-secrets` |
-| stay here | `new-host-config`, `new-homelab-service`, `new-tailscale-service`, `maintenance-schedule`, `keybinding-cheatsheet`, `cod-completions` |
+| stay here | `new-host-config`, `new-homelab-service`, `new-tailscale-service`, `maintenance-schedule`, `keybinding-cheatsheet`, `cod-completions`, `new-flake-module` (about dirs-as-categories and this repo's recipes), `comment-wrap` (wraps `just comment-wrap`) |
 
 The `extract-agent-tooling*` and `extract-nix-tooling*` skills exist to find
 what belongs in a shared repo. Once `hellen` exists they point at it, and
@@ -81,40 +96,45 @@ skill tells an agent to do. Its steps are the decisions made in the pilots,
 plus a scrub checklist. It stays useful after the airlift, because skills keep
 being developed here and each generic one needs the same move.
 
-## Open design questions
+## Design questions
 
-1. **Delivery here.** Two options, neither tried: declare the marketplace in
-   the project's Claude Code settings, or pin `hellen` as a flake input and
-   link its skills into `.agents/skills/`. The flake input matches how
-   `factcheck` and `polymorph` are consumed. Settings are simpler.
-2. **Local iteration.** Skill development happens in this repo. The loop must
-   let an edit here reach `hellen` without a manual copy, for example
-   `--override-input hellen path:../hellen` while editing.
-3. **Name collisions.** Check how a plugin skill and a repo skill of the same
-   name resolve, and whether plugin skills get a `plugin:skill` prefix.
-4. **Other harnesses.** `polymorph` generates skills and hooks across
-   harnesses and is already a flake input here. Decide whether it consumes
-   `hellen` or `hellen` replaces part of it.
-5. **Checks.** Preflight and `new-skill` assume skills live under
-   `.agents/skills/`. Find what breaks when some are absent, and whether
-   `just wiki-lint` or `factcheck` read skill files that move.
+1. **Delivery here: settled.** `hellen.py sync` copies the skills in, and the
+   copies are committed. Project settings alone do not work: on 2026-12-24, with
+   Claude Code 2.1.357, a fresh config directory loaded no plugin from a repo's
+   committed `enabledPlugins`, and the
+   [plugin loading docs](https://code.claude.com/docs/en/plugins/loading) say a
+   cloud session does not add a repo's marketplaces.
+2. **Local iteration: settled.** `hellen.py sync --from <hellen checkout>`
+   copies uncommitted edits, and `check` fails until they are committed.
+3. **Name collisions: settled.** Both skills load. A plugin skill is listed as
+   `plugin:skill` and a repo skill by its bare name (seen 2026-12-24). A synced
+   skill has a bare name, so existing references to it keep working.
+4. **polymorph: open.** The user wants to explore this together. Until then
+   neither tool depends on the other. The overlap is the store:
+   `.polymorph/basecamp/` and `.hellen/` both hold real files that
+   `.agents/skills/` links to.
+5. **Checks: open.** Preflight and `new-skill` assume skills live under
+   `.agents/skills/`. Find what breaks when some are links into `.hellen/`, and
+   whether `just wiki-lint` or `factcheck` read skill files that move.
 6. **Scrubbing.** `hellen` is public. Each skill is checked before it moves for
    host names, account names and anything that belongs in the private
    `elly/infra-notes` repo, per `AGENTS.md`.
 
 ## To do
 
-1. The user confirms or edits the plugin split above.
-2. In `hellen`: scaffold `.claude-plugin/marketplace.json` and the
-   `agent-workflow` plugin, with a README that says how to install it.
-3. Pilot with `use-a-worktree`, the smallest procedure skill: shared version in
-   `hellen`, repo layer here. Install it in a second repo and run it. Report
-   the rung reached.
+1. Done 2026-12-24: the user confirmed the plugin split above.
+2. Done 2026-12-24 on the `hellen` branch: the marketplace file, the
+   `agent-workflow` plugin, the sync tool and a README.
+3. Pilot `use-a-worktree`. Done on 2026-12-24: the shared version, and a run
+   where an agent started in `hellen` used it on a clone of this repo. Left,
+   once the branch is on `hellen`'s `main`: write this repo's extension and
+   `config.toml`, replace the copy here through sync, move `just agent
+   worktree` to the synced script, and settle design question 5. Then do the
+   same in factcheck, polymorph and dirs-as-categories, which each have a copy.
 4. Pilot a second skill that carries tool-level traps, such as
    `new-flake-input`, in the `nix-flakes` plugin. Write down each
    shared-or-local decision as it is made.
-5. Settle design questions 1 to 3 from the pilots and record the answers in
-   this note.
+5. Settle design question 4 with the user and record the answer in this note.
 6. Write the move skill (see "The move skill") from the pilot notes. Add a
    test case it should catch: a skill with a host name in it that the scrub
    step must flag.
