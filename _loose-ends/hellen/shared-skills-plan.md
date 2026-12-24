@@ -17,8 +17,8 @@ plugin marketplace, and to leave in each repo only the facts that repo owns.
 `hellen` is public, so other people can install the plugins.
 
 As of 2026-12-24 the `agent-workflow` plugin, `use-a-worktree` with its
-script, and the sync tool are on `hellen`'s branch
-`claude/dreamy-lamport-xpqrn0`, not yet merged to its `main`. No skill has been
+script, and the sync tool are on `hellen`'s `main`
+([hellen PR 2](https://github.com/NireBryce/hellen/pull/2)). No skill has been
 removed from this repo.
 
 ## Decisions already made
@@ -126,11 +126,11 @@ being developed here and each generic one needs the same move.
 ## To do
 
 1. Done 2026-12-24: the user confirmed the plugin split above.
-2. Done 2026-12-24 on the `hellen` branch: the marketplace file, the
+2. Done 2026-12-24: the marketplace file, the
    `agent-workflow` plugin, the sync tool and a README.
 3. Pilot `use-a-worktree`. Done on 2026-12-24: the shared version, and a run
-   where an agent started in `hellen` used it on a clone of this repo. Left,
-   once the branch is on `hellen`'s `main`: write this repo's extension and
+   where an agent started in `hellen` used it on a clone of this repo. Left:
+   write this repo's extension and
    `config.toml`, replace the copy here through sync, move `just agent
    worktree` to the synced script, and settle design question 5. Then do the
    same in factcheck, polymorph and dirs-as-categories, which each have a copy.
