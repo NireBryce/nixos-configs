@@ -149,7 +149,9 @@ The move skill's steps come from these, seen in `use-a-worktree` and
 3. Pilot `use-a-worktree`. Done on 2026-12-24: the shared version, and a run
    where an agent started in `helen` used it on a clone of this repo. This
    repo switched to the synced skill and script the same day. Left: do the same
-   in factcheck, polymorph and dirs-as-categories, which each have a copy.
+   in polymorph and dirs-as-categories, which each have a copy. factcheck keeps
+   its own skills and does not use `helen` (the user, 2026-12-24), because they
+   are for other people who work in that repo.
 4. Done 2026-12-24: the pilot of a skill that carries tool-level traps,
    `new-flake-input` in the `nix-flakes` plugin. This repo uses the synced
    copy. The shared-or-local decisions are a table in

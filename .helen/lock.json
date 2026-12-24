@@ -1,7 +1,9 @@
 {
-  "commit": "26ed51a71c26832f6454a8969b04f7aa2ee4739d1cd3241f750947e25079732a",
+  "commit": "802b2aa59e7c820de27aac6bbd6f5df9ea52174443c9d9b632864eb863051429",
   "files": {
     "helen.py": "d7e4ce2170c2d91e92cccfb731d80c9639d4d8e03979210af9800d1648b8973d",
+    "skills/remote/git-archaeology/SKILL.md": "5f3855988ace808e3b8bb84159852c22694121c2e6997f0fff964577c9bfc9f1",
+    "skills/remote/git-archaeology/scripts/find_change.py": "ad9d2fbf4d2bd304b3ede31ec5bc3911276eefedf65fd61d047ec52b6ddd844f",
     "skills/remote/new-flake-input/SKILL.md": "82b844a019a5b87a1c33359ab3adb252b9cc0bfddde8eaa98549abaeb115a882",
     "skills/remote/new-flake-input/scripts/lock_changes.py": "5f9a6629b795a58813953e0aca4a167ee102ab82f6233ff898d5d6465f106304",
     "skills/remote/use-a-worktree/SKILL.md": "8eb470e87bcde6ab6e159b539675089b7f59e7df374fc2f1fe969c333778f548",
