@@ -90,6 +90,11 @@ lock-changes *args:
 find-change *args:
     @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/git-archaeology/scripts/find_change.py" "$@"
 
+# Check that a handoff leaves nothing behind: check-handoff --title T [--leave PATH] <note-file>
+# (script from helen, settings in .helen/config.toml; it pushes and opens nothing)
+check-handoff *args:
+    @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/handoff/scripts/check_handoff.py" "$@"
+
 # Check a drafted issue and print the command that files it: check-draft --title T [--label L] <body-file>
 # (script from helen, settings in .helen/config.toml; it files nothing)
 check-draft *args:
