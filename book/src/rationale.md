@@ -227,7 +227,7 @@ not a verdict on them.
 - `flake/modules/general-config/impermanence/root-rollback/restore-root/WARN-impermanence.nix`
 - `flake/flake.nix` (`touchup`), `AGENTS.md`
 - `.agents/skills/new-flake-module/SKILL.md`,
-  `.agents/skills/fact-hygiene/SKILL.md`,
+  `.helen/skills/extensions/fact-hygiene.md`,
   `.helen/skills/remote/git-archaeology/SKILL.md`
 - [flake-parts.md](../../wiki/config-structure/flake-parts.md)
 - [flake-parts-port-notes.md](../../wiki/config-structure/flake-parts-port-notes.md)
