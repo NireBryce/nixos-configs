@@ -1,6 +1,6 @@
 # Writing style guide
 
-_Last modified: 2026-12-20_
+_Last modified: 2026-12-24_
 
 Rules for text written in this repo: docs, skills, code comments, commit
 messages, PR bodies and issues. The general rules come first. Issue bodies,
@@ -125,8 +125,7 @@ Title: the defect or the change, plain, under about 70 characters.
 ## Problem
 
 <Evidence: the command, its output, the line that is wrong. Add the
-cause only if you read it (skill propose-issue, "State the cause only if
-you read it").>
+cause only if you read it (skill propose-issue, step 2).>
 
 ## Proposal
 

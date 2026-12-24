@@ -90,6 +90,11 @@ lock-changes *args:
 find-change *args:
     @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/git-archaeology/scripts/find_change.py" "$@"
 
+# Check a drafted issue and print the command that files it: check-draft --title T [--label L] <body-file>
+# (script from helen, settings in .helen/config.toml; it files nothing)
+check-draft *args:
+    @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/propose-issue/scripts/check_draft.py" "$@"
+
 # preflight-brief on each commit, throwaway worktrees: preflight-each [--jobs N] [<range>]
 preflight-each *args:
     @cd "{{invocation_directory()}}" && "{{scripts}}/preflight-each.py" "$@"

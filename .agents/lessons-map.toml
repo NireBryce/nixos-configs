@@ -176,7 +176,7 @@ remind  = "ble.sh/carapace/cod completion code: a check with ble.sh's functions 
 
 [[topic]]
 id      = "link-prs"
-paths   = [".agents/skills/ship/**", ".agents/skills/propose-issue/**"]
+paths   = [".agents/skills/ship/**", ".helen/skills/extensions/propose-issue.md"]
 skill   = "ship"
 lessons = [56]
 remind  = "Report a PR or issue as a markdown link with its full https URL, [PR 714](https://github.com/<owner>/<repo>/pull/714): `#714`, owner/repo#714 and a guessed vscode:// URI did not open in the user's editor (§56)."

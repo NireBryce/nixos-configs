@@ -247,8 +247,8 @@ problem alone, unless it is a small problem in a file it is already changing.
 - `propose-issue`: for a defect found while doing something else. The agent
   re-checks it, runs `just threads "<keywords>"` to see whether it is already
   tracked, and asks the repo owner with a drafted title, body and label. Only on a yes
-  does it run `gh issue create --repo NireBryce/nixos-configs`. The repo is
-  hardcoded: an upstream bug is still tracked here, and filing elsewhere needs
+  does it run the `gh issue create` command that `just agent check-draft`
+  printed. The repo comes from `.helen/config.toml`: an upstream bug is still tracked here, and filing elsewhere needs
   the repo owner to ask for that specific filing.
 
 ## Extraction candidates
