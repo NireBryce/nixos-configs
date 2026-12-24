@@ -8,3 +8,10 @@ protected = ["experimental"]
 
 [new-flake-input]
 flake = "flake"
+
+# Names helen's move-skill-to-helen looks for in a skill it takes from here.
+# `nire` matches every nire-<x> host. The list need not be complete: the skill
+# also has the agent look for names itself.
+[move-skill]
+private = ["nire", "elly", "durandal", "tenacity", "lysithea", "ts-cube",
+           "ts-hive", "moose-micro", "infra-notes"]
