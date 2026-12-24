@@ -109,10 +109,13 @@ being developed here and each generic one needs the same move.
 3. **Name collisions: settled.** Both skills load. A plugin skill is listed as
    `plugin:skill` and a repo skill by its bare name (seen 2026-12-24). A synced
    skill has a bare name, so existing references to it keep working.
-4. **polymorph: open.** The user wants to explore this together. Until then
-   neither tool depends on the other. The overlap is the store:
-   `.polymorph/basecamp/` and `.hellen/` both hold real files that
-   `.agents/skills/` links to.
+4. **polymorph: settled** (2026-12-24). `hellen` owns which skills a repo has
+   and where they come from. polymorph adapts whatever is in `.agents/` for
+   other harnesses and stops storing skills, so `.polymorph/basecamp/` holds
+   only `AGENTS.md`, mappings and decisions. Neither tool needs the other. The
+   polymorph side is not built: `polymorph manage adopt` has to leave skills
+   alone in a repo that uses `hellen`, and polymorph's own skills move out of
+   its basecamp when it adopts `hellen`.
 5. **Checks: open.** Preflight and `new-skill` assume skills live under
    `.agents/skills/`. Find what breaks when some are links into `.hellen/`, and
    whether `just wiki-lint` or `factcheck` read skill files that move.
@@ -134,7 +137,7 @@ being developed here and each generic one needs the same move.
 4. Pilot a second skill that carries tool-level traps, such as
    `new-flake-input`, in the `nix-flakes` plugin. Write down each
    shared-or-local decision as it is made.
-5. Settle design question 4 with the user and record the answer in this note.
+5. In polymorph: make the change design question 4 describes.
 6. Write the move skill (see "The move skill") from the pilot notes. Add a
    test case it should catch: a skill with a host name in it that the scrub
    step must flag.
