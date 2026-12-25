@@ -29,8 +29,8 @@ recently: [recently-created.md](recently-created.md).
 | [Where skills live, and how an agent loads one](../llm-aided-dev/skill-locations.md) | `wiki/llm-aided-dev/skill-locations.md` | 2026-12-25 |
 | [Third-party text in an agent's context](../llm-aided-dev/untrusted-text.md) | `wiki/llm-aided-dev/untrusted-text.md` | 2026-12-25 |
 | [Writing style guide](../llm-aided-dev/writing-style-guide.md) | `wiki/llm-aided-dev/writing-style-guide.md` | 2026-12-25 |
+| [Open threads](open-threads.md) | `wiki/meta/open-threads.md` | 2026-12-25 |
 | [Lessons learned](../agent-lessons-learned.md) | `wiki/agent-lessons-learned.md` | 2026-12-24 |
-| [Open threads](open-threads.md) | `wiki/meta/open-threads.md` | 2026-12-24 |
 | [Rust toolchain](../config-structure/rust-toolchain.md) | `wiki/config-structure/rust-toolchain.md` | 2026-12-22 |
 | [Claude language examples](../llm-aided-dev/claude-language-examples.md) | `wiki/llm-aided-dev/claude-language-examples.md` | 2026-12-22 |
 | [20. A pipeline reports the exit status of its last command](../agent-lessons-learned/20-pipeline-exit-status.md) | `wiki/agent-lessons-learned/20-pipeline-exit-status.md` | 2026-12-21 |

@@ -12,6 +12,7 @@ instead of reading its `SKILL.md`. Documentation checked 2026-11-08 against
 ## Contents
 
 - [Layout in this repo](#layout-in-this-repo)
+- [Which skills are shared through helen](#which-skills-are-shared-through-helen)
 - [What Claude Code's documentation says](#what-claude-codes-documentation-says)
 - [Loading a skill: the `Skill` tool, not a file read](#loading-a-skill-the-skill-tool-not-a-file-read)
 - [Traps](#traps)
@@ -33,6 +34,39 @@ instead of reading its `SKILL.md`. Documentation checked 2026-11-08 against
   The skills copied this way are the `skills` list in `.helen/config.toml`.
 - Edit a skill that is not shared through `.agents/skills/`. A tool that follows the `.claude` path
   edits the same file.
+
+## Which skills are shared through helen
+
+The user made these decisions between 2026-12-14 and 2026-12-25, while the
+generic skills moved to helen. The move is finished.
+
+- **A skill moves only when more than one of the user's repos would use it.**
+  For one repo, a move only splits the text into a shared part and an
+  extension.
+- **A trap that comes from how a tool works goes in the shared text.** The
+  landing branch, recipe names, hosts, and references to this wiki or its
+  lessons go in the extension.
+- **helen is public.** `move-skill-to-helen`, in helen's own `.agents/skills/`,
+  checks a skill for private names before it moves.
+- **`review` and `new-skill` stay in each repo.** `review` lists one repo's own
+  checks and traps. The copies of `new-skill` disagree: here a `description`
+  says when to use the skill, and in dirs-as-categories and polymorph it must
+  not.
+- **`book-fact-check` stays here**, because most of it is about this repo's
+  book.
+- **factcheck does not use helen.** Its skills are for other people who work in
+  that repo.
+- **Skills are copied in with a sync, and the copies are committed.** On
+  2026-12-24, with Claude Code 2.1.357, a fresh config directory loaded no
+  plugin from a repo's committed `enabledPlugins`.
+- **helen owns which skills a repo has.** polymorph adapts what is in `.agents/`
+  for other harnesses, and stores no skills.
+
+The deleted plan is in git history. This prints the commit that removed it:
+
+```sh
+git log --diff-filter=D --oneline -- _loose-ends/helen/
+```
 
 ## What Claude Code's documentation says
 
