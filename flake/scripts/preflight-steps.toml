@@ -62,6 +62,7 @@ steps = [
     { run = "python3 .agents/scripts/test_untrusted.py" },
     { run = "python3 .agents/scripts/test_journal.py" },
     { run = "python3 flake/scripts/tests/test_threads.py" },
+    { run = "python3 flake/scripts/tests/test_close_fixed.py" },
     { run = "python3 .agents/scripts/test_guard_check.py" },
     { run = "python3 .agents/scripts/test_move_refs.py" },
     { run = "python3 .agents/scripts/test_rename_names.py" },

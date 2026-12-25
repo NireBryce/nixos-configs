@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Fixtures for gh_text.py: a fake `gh` on PATH answering `gh repo view` and
-`gh api` from a JSON state file. Checks that text from the repository
+"""Fixtures for gh_text.py: a fake `gh` on PATH answering `gh api`
+from a JSON state file. Checks that text from the repository
 owner's account prints as written, that every other account's text is
 fenced, that an unreadable owner fences everyone, and that a failed read
 exits 1. Nothing here talks to GitHub. Stdlib only.
@@ -19,7 +19,7 @@ FAKE_GH = r'''#!/usr/bin/env python3
 import json, os, sys
 st = json.load(open(os.environ["FAKE_STATE"]))
 a = sys.argv[1:]
-if a[:2] == ["repo", "view"]:
+if a[0] == "api" and a[1] == "repos/{owner}/{repo}":
     if st.get("owner_rc"):
         sys.exit(st["owner_rc"])
     print(st.get("owner", "owner")); sys.exit(0)

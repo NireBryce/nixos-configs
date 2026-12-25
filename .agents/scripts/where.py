@@ -15,8 +15,9 @@ Replaces the orientation runs `just agent recurring` ranked highest at
      (`git log --oneline origin/experimental..HEAD`, up to LOG_CAP).
   4. `git diff --stat origin/experimental...HEAD`'s summary line: what a
      PR from here would change (three dots: since the merge base).
-  5. The PR: with <pr>, that one; without, the open PR for this branch
-     (`gh pr view --json number,title,state,mergeStateStatus,url`). A title
+  5. The PR: with <pr>, that one; without, the open PR for this branch, or
+     else its newest one. Read with `gh api`, because a cloud session
+     refuses `gh pr` (issue #830). A title
      from any account but the repository owner's is fenced as untrusted
      text. No gh, offline, no PR, on experimental/main or detached: one line
      saying which.
@@ -24,13 +25,14 @@ Replaces the orientation runs `just agent recurring` ranked highest at
 Read-only: fetch (--no-tags) updates remote-tracking refs and FETCH_HEAD
 and nothing else, status runs with --no-optional-locks; no
 checkout, no branch or worktree change. Exit 0 whenever it could report;
-2 outside a git repo. Ship's gate stays `just agent ship-ready` -- a
-mergeStateStatus here is a glance, not the gate.
+2 outside a git repo. Ship's gate stays `just agent ship-ready` -- the
+merge state here is a glance, not the gate.
 
     where.py [<pr>]
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -42,7 +44,6 @@ BASE = "origin/experimental"
 TRUNKS = {"experimental", "main"}
 DIRTY_CAP = 15
 LOG_CAP = 20
-PR_FIELDS = "number,title,state,mergeStateStatus,url,headRefName,baseRefName,author"
 ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0",
        "GIT_SSH_COMMAND": os.environ.get(
            "GIT_SSH_COMMAND", "ssh -o BatchMode=yes -o ConnectTimeout=8")}
@@ -112,19 +113,35 @@ def local_state():
 
 def repo_owner():
     """The repository owner's login from gh, or None when gh cannot say."""
-    rc, out, _ = run(["gh", "repo", "view", "--json", "owner", "-q",
+    rc, out, _ = run(["gh", "api", "repos/{owner}/{repo}", "--jq",
                       ".owner.login"], timeout=20)
     return out.strip() or None if rc == 0 else None
 
 
-def title_text(pr_data):
+def title_text(pr_data, owner):
     """The PR title as written when the owner's account opened the PR, else
     fenced: a PR title from any other account is third-party text."""
     title = str(pr_data.get("title"))
-    author = (pr_data.get("author") or {}).get("login")
-    if author is not None and author == repo_owner():
+    author = (pr_data.get("user") or {}).get("login")
+    if author is not None and author == owner:
         return title
     return "\n" + untrusted.fence(title, "pr-title")
+
+
+def read_pulls(path, *fields):
+    """(what GitHub answered or None, why there is no answer)"""
+    command = ["gh", "api", "-X", "GET", f"repos/{{owner}}/{{repo}}/{path}"]
+    for field in fields:
+        command += ["-f", field]
+    rc, out, err = run(command, timeout=20)
+    if rc == 127:
+        return None, "PR: gh not on PATH; not looked up"
+    if rc:
+        return None, f"PR: lookup failed ({first_line(err) or f'exit {rc}'})"
+    try:
+        return json.loads(out), ""
+    except ValueError:
+        return None, "PR: gh answered with something other than JSON"
 
 
 def pr_line(pr, branch):
@@ -133,21 +150,29 @@ def pr_line(pr, branch):
             return "PR: none looked up (detached HEAD)"
         if branch in TRUNKS:
             return f"PR: none looked up (on {branch})"
-    rc, out, err = run(["gh", "pr", "view", *([pr] if pr else []),
-                        "--json", PR_FIELDS], timeout=20)
-    if rc == 0:
-        try:
-            pr_data = json.loads(out)
-            return (f"PR: #{pr_data.get('number')} {pr_data.get('state')} "
-                    f"{pr_data.get('mergeStateStatus')} {pr_data.get('baseRefName')} <- "
-                    f"{pr_data.get('headRefName')}\n  {title_text(pr_data)}\n  {pr_data.get('url')}")
-        except (ValueError, AttributeError):
-            return "PR: gh answered with something other than JSON"
-    if rc == 127:
+    if shutil.which("gh") is None:
         return "PR: gh not on PATH; not looked up"
-    if "no pull requests found" in err.lower():
-        return f"PR: none for {branch}"
-    return f"PR: lookup failed ({first_line(err) or f'exit {rc}'})"
+    owner = repo_owner()
+    if pr is None:
+        if owner is None:
+            # GitHub ignores a `head` without an owner and lists every PR.
+            return "PR: lookup failed (gh could not say who owns the repository)"
+        found, why = read_pulls("pulls", "state=all", f"head={owner}:{branch}")
+        if found is None:
+            return why
+        if not found:
+            return f"PR: none for {branch}"
+        newest_open = [entry for entry in found if entry["state"] == "open"]
+        pr = str((newest_open or found)[0]["number"])
+    # The list has no merge state, so read the one PR.
+    pr_data, why = read_pulls(f"pulls/{pr}")
+    if pr_data is None:
+        return why
+    state = "merged" if pr_data.get("merged") else str(pr_data.get("state"))
+    return (f"PR: #{pr_data.get('number')} {state.upper()} "
+            f"{str(pr_data.get('mergeable_state')).upper()} "
+            f"{pr_data['base']['ref']} <- {pr_data['head']['ref']}\n"
+            f"  {title_text(pr_data, owner)}\n  {pr_data.get('html_url')}")
 
 
 def main(argv):
