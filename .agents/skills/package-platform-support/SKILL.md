@@ -18,6 +18,9 @@ Packages in `elly-home-manager` (`packages-config/`, `users-config/`) are shared
 
 - **Do not add `lib.mkIf (!pkgs.stdenv.isDarwin)` to a single-package module for platform reasons.** `meta.platforms` already says it, and a hand copy can drift (several modules had one; all were correct and none was needed).
 - On Linux the filter does nothing, so an unsupported package on durandal stays a loud error.
+- The filter asks about platforms only. `availableOn` is true for a package
+  that is marked broken, or whose license is not allowed, so such a package
+  stays in the list and fails when it is evaluated.
 - The filter only reaches `home.packages`. A body of `programs.foo.enable` or `services.foo.enable` asserts before any package list exists and needs its own guard (`vicinae.nix` is the example).
 
 ## Does Homebrew already install it? Never automatic.
@@ -46,4 +49,4 @@ This is the one legitimate restatement of `meta.platforms`: for darwin-only pack
 
 This skill was `nirepackages-platform-support` until 2026-09-29 (the `nirePackages/` area is now `packages-config/`).
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-25_
