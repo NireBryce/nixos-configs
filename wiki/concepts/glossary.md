@@ -1,6 +1,6 @@
 # Concepts glossary
 
-_Last modified: 2026-12-05_
+_Last modified: 2026-12-25_
 
 Concepts that have aged off [recently introduced concepts](recent.md),
 alphabetical. Entries arrive here through `just wiki-concepts rotate`, keep
@@ -31,3 +31,14 @@ only restated the page.
 
 Where: `.agents/rules/wiki.md`, `factcheck.toml`
 Anchor: `Quick facts`
+
+### Sibling-reviewed line
+_Introduced: 2026-09-11 · Checked: 2026-12-05_
+
+A dated `_Sibling reviewed:_` line with a reason, written on a
+`-for-agents` sibling when its source changed with nothing to sync. It
+satisfies the siblings check without bumping the sibling's date, which
+would hide a missed edit.
+
+Where: `.agents/rules/wiki.md`
+Anchor: `_Sibling reviewed:_`

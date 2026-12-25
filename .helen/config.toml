@@ -1,6 +1,6 @@
 # Shared skills copied from https://github.com/NireBryce/helen. `just helen
 # sync` writes skills/remote/, lock.json and helen.py; edit those in helen.
-skills = ["boyscouting", "boyscouting-all", "docs-sync", "explain-tricky-code", "fact-hygiene", "git-archaeology", "handoff", "investigate-bug", "new-flake-input", "new-wiki-page", "planted-defects", "propose-issue", "ship", "task-report", "trim-docs", "use-a-worktree", "wiki-history-sweep"]
+skills = ["boyscouting", "boyscouting-all", "docs-sync", "explain-tricky-code", "fact-hygiene", "git-archaeology", "handoff", "investigate-bug", "new-flake-input", "new-wiki-page", "planted-defects", "propose-issue", "ship", "task-report", "trim-docs", "use-a-worktree", "wiki-concepts", "wiki-history-sweep"]
 
 [use-a-worktree]
 base = "origin/experimental"
@@ -31,6 +31,12 @@ flake = "flake"
 skip = ["*-for-agents.md", "*-history.md", "agent-lessons-learned*.md",
         "agent-lessons-learned/*", "wiki/history.md"]
 companion = ["wiki/config-structure/categories/*"]
+
+# `words` is factcheck.toml's [siblings] required-words; wiki-lint compares them.
+[wiki-concepts]
+words = 1000
+added = ["AGENTS.md", ".agents/rules", ".agents/skills",
+         ".helen/skills/extensions", "wiki", ":(exclude)wiki/experiments"]
 
 # Names helen's move-skill-to-helen looks for in a skill it takes from here.
 # `nire` matches every nire-<x> host. The list need not be complete: the skill

@@ -1,5 +1,5 @@
 {
-  "commit": "36bbd3fc1d4a17be112d20503e831a0b085db4f30608e5838957d7f0ba9f36ef",
+  "commit": "f65f6cb8955f05d0e7c14c7109a688789340dd02523b1abf3f816c5fbf4c1d08",
   "files": {
     "helen.py": "db650968303a00a67b7f2ca5f5924c8bd5f4aba85afb5b85662eb6b3209149f8",
     "skills/remote/boyscouting/SKILL.md": "d29750ca27817fb67c348ad7f0e883136d3800199d2b96833f8ac9d72e865ded",
@@ -27,6 +27,8 @@
     "skills/remote/trim-docs/SKILL.md": "4316d295cfdc704887bd405f62d93e219d69461652840a0a059f09650c75c324",
     "skills/remote/use-a-worktree/SKILL.md": "8eb470e87bcde6ab6e159b539675089b7f59e7df374fc2f1fe969c333778f548",
     "skills/remote/use-a-worktree/scripts/worktree.py": "9f09a435cf2f7cf611c806c8613fb07ca3f7c04b44e61e7322e1079915dadd2a",
+    "skills/remote/wiki-concepts/SKILL.md": "34fc01c900c30ed7898ce925c139b9193236157833cbe054e7c3248782a40dd7",
+    "skills/remote/wiki-concepts/scripts/concepts.py": "aec1df6b6a1622d7937d7fa47dc8b111a6444c6faf275463d0300d06872a558c",
     "skills/remote/wiki-history-sweep/SKILL.md": "46e9bd83e8a08141169e332a9d3e44e954fd4598ad0c8077b1082ec0a50ea12d",
     "skills/remote/wiki-history-sweep/scripts/history_candidates.py": "7a346e4cd8c5eb2c1213d3f8b4292ce6d9ea53b0105e684de09f4f69c1e9f820"
   }

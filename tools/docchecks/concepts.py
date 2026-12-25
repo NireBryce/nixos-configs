@@ -3,12 +3,14 @@
 wiki/concepts/recent.md lists newly introduced concepts, newest first,
 and is capped at the wiki's long-page word count ([siblings]
 required-words). glossary.md takes what overflows, alphabetically. The
-format, the cap and the rotation live in wiki/meta/scripts/concepts.py,
+format and the rotation live in helen's concepts.py (skill `wiki-concepts`),
 imported here rather than copied, so the check and `just wiki-concepts`
 can't disagree about what an entry is.
 
 Hard findings (a run fails):
 - recent.md over the cap: run `just wiki-concepts rotate`.
+- `words` in `[wiki-concepts]` of .helen/config.toml, which `rotate` uses, is
+  not the cap.
 - an entry missing its date line, definition, `Where:` or `Anchor:`.
 - a `Where:` path that doesn't exist, or an anchor found in none of the
   `Where` files: the zero-token relevance check. The concept was renamed,
@@ -17,9 +19,10 @@ Hard findings (a run fails):
   order, or one term on both pages.
 
 REVIEW (never fails): entries whose Checked date is REVIEW_DAYS old or
-more, and a `_Last swept for new concepts:_` date as old. Those are the
-triggers for the two Haiku passes in skill `wiki-concepts`; no model runs
-inside the lint, so CI stays deterministic and free. A missing or future
+more, and a `_Last swept for new concepts:_` date as old. They say that one of
+the two Haiku passes in skill `wiki-concepts` is due, which an agent reports and
+runs only when the user's task includes it. No model runs inside the lint, so
+CI stays deterministic and free. A missing or future
 sweep date is a hard finding.
 """
 import datetime
@@ -29,13 +32,14 @@ from factcheck.findings import Finding, at_line
 from factcheck.registry import check
 
 SEE = 'skill `wiki-concepts`'
+SCRIPTS = '.helen/skills/remote/wiki-concepts/scripts'
 
 
 def _load(root):
     # The shared parser; see the docstring. It has this file's name, and
     # factcheck puts this directory before `[plugins] paths`, so without this
     # line the import would find this file.
-    sys.path.insert(0, str(root / 'wiki' / 'meta' / 'scripts'))
+    sys.path.insert(0, str(root / SCRIPTS))
     import concepts
     return concepts
 
@@ -70,6 +74,15 @@ def check_concepts(root, cfg):
         text, entries = pages[concepts.RECENT]
         limit = int(cfg.section('siblings').get('required-words',
                                                 concepts.DEFAULT_WORD_LIMIT))
+        try:
+            used = concepts.read_settings(root)['words']
+        except concepts.Refusal as error:
+            hard('.helen/config.toml', str(error))
+        else:
+            if used != limit:
+                hard('.helen/config.toml',
+                     f'[wiki-concepts] words is {used}, and the cap is {limit} '
+                     '([siblings] required-words in factcheck.toml)')
         count = concepts.words(text)
         if count > limit:
             hard(concepts.RECENT,
@@ -97,8 +110,9 @@ def check_concepts(root, cfg):
                 findings.append(Finding(
                     'CONCEPTS', swept_at,
                     f'last swept for new concepts on {swept}, '
-                    f'{concepts.REVIEW_DAYS}+ days ago: run the new-concepts '
-                    'sweep in skill `wiki-concepts`',
+                    f'{concepts.REVIEW_DAYS}+ days ago: the sweep in skill '
+                    '`wiki-concepts` is due. Tell the user; run it only when '
+                    'the task includes it',
                     review=True))
 
     if concepts.GLOSSARY in pages:
@@ -135,7 +149,8 @@ def check_concepts(root, cfg):
         findings.append(Finding(
             'CONCEPTS', concepts.RECENT,
             f'{len(due)} concept entries last checked '
-            f'{concepts.REVIEW_DAYS}+ days ago ({", ".join(due)}): run the '
-            'Haiku relevance pass in skill `wiki-concepts`',
+            f'{concepts.REVIEW_DAYS}+ days ago ({", ".join(due)}): the '
+            'relevance pass in skill `wiki-concepts` is due. Tell the user; run '
+            'it only when the task includes it',
             review=True))
     return findings
