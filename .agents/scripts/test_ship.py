@@ -178,8 +178,8 @@ class Pr(Base):
         self.assertEqual(git(self.repo, "rev-parse", "--abbrev-ref", "@{u}"),
                          "origin/feat/p")
         self.assertEqual(self.creates(), [
-            f"-X POST repos/me/mine/pulls -f title=add p0 -f body={self.GOOD}"
-            " -f base=experimental -f head=feat/p\n"])
+            "-X POST repos/me/mine/pulls -f title=add p0 -f base=experimental"
+            f" -f head=feat/p -F body=@{(self.t / 'body.md').resolve()}\n"])
 
     def test_several_commits_need_title(self):
         self.set_state({})
