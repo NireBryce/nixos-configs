@@ -167,8 +167,9 @@ The move skill's steps come from these, seen in `use-a-worktree` and
    ([helen PR 6](https://github.com/NireBryce/helen/pull/6)), `propose-issue`
    ([helen PR 7](https://github.com/NireBryce/helen/pull/7)), `boyscouting`
    ([helen PR 8](https://github.com/NireBryce/helen/pull/8)), `investigate-bug`
-   ([helen PR 9](https://github.com/NireBryce/helen/pull/9)) and `fact-hygiene`
-   ([helen PR 10](https://github.com/NireBryce/helen/pull/10)).
+   ([helen PR 9](https://github.com/NireBryce/helen/pull/9)), `fact-hygiene`
+   ([helen PR 10](https://github.com/NireBryce/helen/pull/10)) and `handoff`
+   ([helen PR 11](https://github.com/NireBryce/helen/pull/11)).
 7. Move the remaining skills one per PR, using the move skill and fixing
    it when it gets something wrong. Each PR fixes the wiki pages, `AGENTS.md`
    pointers and `.agents/lessons-map.toml` entries that name a moved skill
