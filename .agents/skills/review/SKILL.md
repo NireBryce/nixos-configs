@@ -144,7 +144,7 @@ works" from an eval alone overclaims.
 
 - Trap skills: `new-flake-module`, `home-manager-dotfiles`,
   `impermanence-initrd`, `package-platform-support`, `secrets-hygiene`.
-- `ship`: the pre-PR gate; its step 0 is "Run first" from the author's side.
+- `ship`: the pre-PR gate; its step 1 is "Run first" from the author's side.
 - `wiki/agent-lessons-learned.md`: every § records a past mistake.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-25_

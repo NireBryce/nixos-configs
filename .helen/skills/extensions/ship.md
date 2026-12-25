@@ -3,7 +3,8 @@
 **Needs:** bash-guards
 
 Work lands on `experimental`, the default branch. `main` is the promoted known-good and
-moves only by "Promoting to `main`" below. The step numbers here are the skill's.
+moves only by "Promoting to `main`" below. The step numbers here are the skill's. A push
+to a fork or to a remote other than `origin` is an ordinary push, and not this skill.
 
 ## Step 1: what is green here
 
@@ -70,7 +71,9 @@ moves only by "Promoting to `main`" below. The step numbers here are the skill's
   `action: "keep"` after landing, then `git -C <shared checkout> worktree remove <path>`.
 - **Merged outside this flow** (web page, another session): `just branches` finds landed
   branches by patch-id, and `just branches prune --yes` deletes them. Then run `just
-  close-fixed <n>`, which closes the issues that the PR claims to fix.
+  close-fixed <n>`, which closes the issues that the PR claims to fix. Run it after
+  `land` too when an issue was linked on the web page and not by a keyword, because `land`
+  reads only the keywords.
 - If the PR added a file under `_loose-ends/reports/` and the task is done, delete it in
   your next change (skill `task-report`).
 - A conflict in `.claude/settings.local.json` is in the user's own allowlist. Take the

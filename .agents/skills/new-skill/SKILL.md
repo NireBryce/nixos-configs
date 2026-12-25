@@ -356,4 +356,4 @@ Good:
 - `wiki-sync` skill: if the new skill's task touches something `wiki/`
   documents, that skill covers keeping the docs in sync as a separate step.
 
-_Last modified: 2026-12-24_
+_Last modified: 2026-12-25_

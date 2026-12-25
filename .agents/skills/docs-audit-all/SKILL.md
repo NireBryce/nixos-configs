@@ -73,4 +73,4 @@ Agents report errors that are not there. A fix with no cited source line is a gu
 
 `use-a-worktree`, `wiki-sync`, `trim-docs`, `boyscouting-all`, `ship`.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-25_

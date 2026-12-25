@@ -20,8 +20,9 @@
 # rather than a clean automatic close nobody can distinguish from the real
 # thing.
 #
-# See also: the ship skill's closing-keyword section (the manual form of
-# this loop, and the instruction to run it after every keyword merge).
+# `just agent ship-land` closes the issues a PR names by keyword itself, so
+# this is for a PR merged another way, or one whose issue was linked on the
+# web page and not by a keyword (skill ship's extension).
 set -euo pipefail
 
 if (($# != 1)); then
