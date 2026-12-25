@@ -7,7 +7,7 @@
   and `main`; go back to step 1 then.
 - Step 3: use the shape of `.github/PULL_REQUEST_TEMPLATE.md`, with `🤖 Co-written by
   an LLM agent` as the first line and no closing line. Add **Risk and impact**, scored
-  as skill `ship` step 1 describes. **Verified** names the rung reached (evaluates,
+  as skill `ship` step 4 describes. **Verified** names the rung reached (evaluates,
   builds, runs; "Before calling it done" in `AGENTS.md`).
 - Step 4: run `just agent check-handoff --title "<title>" <note-file>`.
 - Step 5: open the pull request with `just agent pr <note-file>`, in place of the

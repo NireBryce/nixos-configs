@@ -38,13 +38,14 @@ rename-names *args:
 preflight-brief:
     @"{{scripts}}/preflight-brief.py"
 
-# Wait for CI, then gate a PR (CLEAN, base experimental) and print the ask
-ship-ready pr:
-    @cd "{{invocation_directory()}}" && "{{scripts}}/ship.py" ready "$@"
+# Wait for CI, check that a PR can land, and print the ask: ship-ready <pr> [--feedback KEY]
+# (script from helen, settings in .helen/config.toml; it changes nothing)
+ship-ready pr *args:
+    @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/ship/scripts/ship.py" ready "$@"
 
-# On a yes only: re-gate, merge the head ship-ready showed, clean up: ship-land <pr> --head <oid>
+# On a yes only: check again, merge the head ship-ready showed, clean up: ship-land <pr> --head <commit>
 ship-land pr *args:
-    @cd "{{invocation_directory()}}" && "{{scripts}}/ship.py" land "$@"
+    @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/ship/scripts/ship.py" land "$@"
 
 # Mechanical checks of the mdBook (links, anchors, SUMMARY, stale dates and counts): check | prose
 book-lint *args:

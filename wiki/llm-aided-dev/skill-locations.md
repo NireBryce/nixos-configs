@@ -1,6 +1,6 @@
 # Where skills live, and how an agent loads one
 
-_Last modified: 2026-12-24_
+_Last modified: 2026-12-25_
 
 Skills are written once under `.agents/skills/` and reached from Claude Code
 through the symlink `.claude/skills`. This page records what Claude Code's
@@ -76,7 +76,7 @@ In Claude Code, load a named skill with the `Skill` tool. The tool call:
 - puts the skill's text into the conversation as an instruction to follow;
 - reports a base directory for the skill, observed 2026-11-08 as
   `/home/elly/nixos/.claude/skills/<name>` (the `.claude` spelling), which
-  is what the skill's relative links such as `side-flows.md` resolve
+  is what the skill's relative links resolve
   against;
 - goes through the harness's skill handling and permission rules, which a
   `Read` of the file does not.

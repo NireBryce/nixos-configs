@@ -33,7 +33,7 @@ Reading the diff is not enough, because bugs serialize. Run these in order:
 3. `just agent preflight-brief` runs wiki-lint, check, modules, lint
    (statix/deadnix ratchet) and the script fixture tests, one line per step.
    These are the steps CI runs (`just preflight` prints everything). For a
-   docs-only diff, `just wiki-lint` is enough (skill `ship`, step 0). Its
+   docs-only diff, `just wiki-lint` is enough (skill `ship`, step 1). Its
    `just check` forces every host's toplevel and home, darwin included (since
    2026-09-29). No host is skipped because a cheap attribute proves nothing:
    `networking.hostName` resolved while four things were broken.
@@ -121,7 +121,7 @@ A lock move is the change most likely to pass CI and still be wrong. Check:
 ## Ending with a verdict
 
 When another flow depends on the result (skill `ship`, "ship and land with
-review", [side-flows.md](../ship/side-flows.md)), end the review with one
+review", [its extension](../../../.helen/skills/extensions/ship.md)), end the review with one
 line, so the caller can act on it without interpreting prose:
 
 - `REVIEW: clean` when every mechanical check passed and no trap or

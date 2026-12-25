@@ -16,21 +16,24 @@ time) is the user's, printed as written and marked as the owner's. Text from
 any other account, a PR's or issue's title and body included, is fenced
 through untrusted.py. When the owner cannot be read, every account is
 fenced. Bots, empty COMMENTED reviews and pending or dismissed reviews are
-skipped, as in `ship-ready` (ship.py `feedback`). A failure to read anything
+skipped, as `just agent ship-ready` skips them. A failure to read anything
 exits 1 and says what failed; nothing is printed unfenced on the way.
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import textwrap
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ship  # noqa: E402
 import untrusted  # noqa: E402
 
 DEFAULT_MAX = 2000
+RETRY_SECONDS = float(os.environ.get("GH_TEXT_RETRY_SECONDS", 3))  # tests: 0
+IGNORED_REVIEW_STATES = {"PENDING", "DISMISSED"}
 
 
 def emit(text, owned, source, limit):
@@ -52,6 +55,66 @@ def read_object(path):
     return json.loads(completed.stdout)
 
 
+def repo_owner():
+    """The repository owner's login from gh, or None when gh cannot say."""
+    completed = subprocess.run(
+        ["gh", "repo", "view", "--json", "owner", "-q", ".owner.login"],
+        capture_output=True, text=True)
+    return completed.stdout.strip() or None if completed.returncode == 0 else None
+
+
+def api_list(path, tries=3):
+    """The JSON list at a GitHub API path for this repo, or None when gh
+    fails on every one of `tries` reads. gh fills in {owner} and {repo}
+    from the current repository. One read failing alone and the next
+    succeeding was seen on 2026-12-21 (#798's reviews), so a failure is
+    re-read before the feedback is reported unreadable."""
+    for attempt in range(tries):
+        completed = subprocess.run(
+            ["gh", "api", f"repos/{{owner}}/{{repo}}/{path}?per_page=100"],
+            capture_output=True, text=True)
+        if completed.returncode == 0:
+            return json.loads(completed.stdout)
+        if attempt < tries - 1:
+            time.sleep(RETRY_SECONDS)
+    return None
+
+
+def feedback(pr, owner=None, kinds=("comment", "review", "inline")):
+    """(items, problem): the feedback people left on a PR, or (None, why)
+    when it could not be read. Bots, empty COMMENTED reviews (the wrapper
+    around inline comments), and pending or dismissed reviews are left out.
+    Each item says whether the repository owner's account wrote it. `kinds`
+    limits which lists are read (an issue has only comments)."""
+    sources = (("comment", f"issues/{pr}/comments"),
+               ("review", f"pulls/{pr}/reviews"),
+               ("inline", f"pulls/{pr}/comments"))
+    items = []
+    for kind, path in sources:
+        if kind not in kinds:
+            continue
+        entries = api_list(path)
+        if entries is None:
+            return None, f"could not read the PR's {kind} feedback (gh api {path})"
+        for entry in entries:
+            user = entry.get("user") or {}
+            body = (entry.get("body") or "").strip()
+            state = entry.get("state")
+            if user.get("type") == "Bot" or state in IGNORED_REVIEW_STATES:
+                continue
+            if kind == "review" and not body and state == "COMMENTED":
+                continue
+            where = ""
+            if kind == "inline":
+                where = f"{entry.get('path')}:{entry.get('line') or entry.get('original_line')}"
+            login = user.get("login", "?")
+            items.append(dict(kind=kind, id=entry["id"], author=login,
+                              owned=login == owner,
+                              state=state, body=body, where=where,
+                              when=entry.get("created_at") or entry.get("submitted_at") or ""))
+    return items, None
+
+
 def head(kind, number, data, owner):
     login = (data.get("user") or {}).get("login", "?")
     owned = login == owner
@@ -62,7 +125,7 @@ def head(kind, number, data, owner):
 
 
 def show_thread(kind, number, limit):
-    owner = ship.repo_owner()
+    owner = repo_owner()
     path = f"pulls/{number}" if kind == "pr" else f"issues/{number}"
     data = read_object(path)
     if data is None:
@@ -72,7 +135,7 @@ def show_thread(kind, number, limit):
     emit(data.get("title"), owned, f"{kind}-title", limit)
     emit(data.get("body"), owned, f"{kind}-body", limit)
     kinds = ("comment", "review", "inline") if kind == "pr" else ("comment",)
-    items, problem = ship.feedback(str(number), owner, kinds)
+    items, problem = feedback(str(number), owner, kinds)
     if problem:
         print(problem, file=sys.stderr)
         return 1

@@ -1,6 +1,6 @@
 # Writing style guide
 
-_Last modified: 2026-12-24_
+_Last modified: 2026-12-25_
 
 Rules for text written in this repo: docs, skills, code comments, commit
 messages, PR bodies and issues. The general rules come first. Issue bodies,
@@ -167,7 +167,7 @@ won't-fix if upstream declines").
 ## PR bodies
 
 The headings are in `.github/PULL_REQUEST_TEMPLATE.md`, the rest of the
-shape is in skill `ship` step 1, and the ratings scale is in
+shape is in skill `ship` step 4, and the ratings scale is in
 [risk-and-impact.md](risk-and-impact.md). The rules under "Plain writing"
 and "Read-through" apply. These mistakes recur in agent-written PR bodies:
 
@@ -185,13 +185,13 @@ and "Read-through" apply. These mistakes recur in agent-written PR bodies:
 - A choices list in the first person. Write "Prose mentions were renamed
   too", not "I replaced every occurrence".
 
-Skill `ship` step 2 re-reads the body against the diff before asking to
+Skill `ship` step 6 re-reads the body against the diff before asking to
 merge. Examples of rewritten "Why" sections are in
 [claude-language-examples.md](claude-language-examples.md).
 
 ## Commit messages
 
-The prefix rule is in skill `ship` step 1 and the `Co-Authored-By:`
+The prefix rule is in skill `ship` step 3 and the `Co-Authored-By:`
 trailer in AGENTS.md "Conventions"; `.githooks/commit-msg` fixes a
 malformed Claude trailer and refuses text faces. The rules under "Plain
 writing" apply. For the rest:

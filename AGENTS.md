@@ -366,7 +366,7 @@ find them, and don't summarize them: the tokens were spent already, and the
 section only records what they bought. Omit the section when nothing turned
 up; don't write "none".
 
-**Then** run the preflight as skill `ship` step 0 describes (`just
+**Then** run the preflight as skill `ship` step 1 describes (`just
 preflight` is what CI runs), and load skill `wiki-sync` for any wiki page the
 change made stale.
 
@@ -488,7 +488,7 @@ disclosure line.
 lists them with a one-line summary each; that list is the source of truth.
 `just preflight` is what CI runs; its steps are listed in
 `flake/scripts/preflight-steps.toml`, and it runs them concurrently, one
-line per step. Skill `ship` step 0 gives the faster forms and the docs-only
+line per step. Skill `ship` step 1 gives the faster forms and the docs-only
 exception. `just hm-collisions`, `just root-drift` and `just home-drift` are
 read-only and only meaningful when run on the host they check.
 `.agents/settings.json` pre-approves a few read-only recipes; what may join

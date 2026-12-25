@@ -151,8 +151,7 @@ branches throughout the work, not once at the start, is `heuristics`.
 
 **Sidecar files.** Do not add a file next to `SKILL.md` unless the user asked
 for one. Claude Code's guidance supports them (supporting files linked from
-`SKILL.md`, one level deep), and `ship/side-flows.md` is the worked example,
-so when a sidecar would fit, say so and propose it instead of adding it
+`SKILL.md`, one level deep), so when a sidecar would fit, say so and propose it instead of adding it
 unasked. A sidecar fits where:
 
 - one branch or flow is needed only some of the time (promotion, a rare
@@ -223,7 +222,7 @@ body.
 - A new skill gets today's date.
 - Bump it to today whenever you change the skill's text (frontmatter or body).
   Leave it alone when you only re-read the skill, or when a change touches a
-  neighbouring file such as `ship/side-flows.md` and not `SKILL.md` itself.
+  neighbouring file and not `SKILL.md` itself.
 - The date says when a person last checked the text against the repo. Bumping
   it without re-checking claims the check happened. A skill whose cited
   commands or files changed since its date is a candidate for review:
