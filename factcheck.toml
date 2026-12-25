@@ -47,6 +47,11 @@ last-modified = true
 # allowed-tools lets a skill run commands without a prompt, which the
 # hooks cannot see (skill new-skill, "Frontmatter keys").
 banned-keys = ["allowed-tools"]
+# A SKILL.md that mentions a command matching this needs the line
+# `**Needs:** bash-guards`, because the guard hooks cover it. This is the
+# default of factcheck v0.3.0, written out because later versions have none
+# (NireBryce/factcheck pull request 188).
+needs-cue = '\bsops (?:-[deirs]\b|--(?:decrypt|encrypt|extract|rotate|in-place)\b|decrypt|updatekeys|edit)|/run/secrets|reset --hard|\bnix eval\b'
 
 [docrefs]
 moved-dirs = { ".claude/hooks" = ".agents/hooks" }
