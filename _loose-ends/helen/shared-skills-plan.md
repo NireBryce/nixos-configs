@@ -73,9 +73,9 @@ moves, and its place can change then.
 | --- | --- |
 | `agent-workflow` | `use-a-worktree`, `ship`, `handoff`, `propose-issue`, `suggest-features`, `review`, `boyscouting`, `boyscouting-all`, `agent-scripts`, `guards-without-hooks`, `new-skill`, `fact-hygiene`, `investigate-bug`, `git-archaeology`, `planted-defects`, `task-report` |
 | `nix-flakes` | `new-flake-input`, `home-manager-dotfiles`, `new-package`, `package-platform-support`, `impermanence-initrd`, `plasma-manager`, plus the Nix traps in `.agents/rules/nix.md` |
-| `docs-hygiene` | `docs-sync` (`wiki-sync` here until 2026-12-25), `new-wiki-page`, `wiki-fact-check`, `wiki-concepts`, `wiki-history-sweep`, `docs-audit-all`, `book-fact-check`, `trim-docs`, `trim-history`, `explain-tricky-code` |
+| `docs-hygiene` | `docs-sync` (`wiki-sync` here until 2026-12-25), `new-wiki-page`, `wiki-fact-check`, `wiki-concepts`, `wiki-history-sweep`, `docs-audit-all`, `trim-docs`, `trim-history`, `explain-tricky-code` |
 | `secrets-sops` | `secrets-hygiene`, `low-side-secrets`, `triage-flagged-secrets` |
-| stay here | `new-host-config`, `new-homelab-service`, `new-tailscale-service`, `maintenance-schedule`, `keybinding-cheatsheet`, `cod-completions`, `new-flake-module` (about dirs-as-categories and this repo's recipes), `comment-wrap` (wraps `just comment-wrap`) |
+| stay here | `book-fact-check` (about this repo's book), `new-host-config`, `new-homelab-service`, `new-tailscale-service`, `maintenance-schedule`, `keybinding-cheatsheet`, `cod-completions`, `new-flake-module` (about dirs-as-categories and this repo's recipes), `comment-wrap` (wraps `just comment-wrap`) |
 
 The `extract-agent-tooling*` and `extract-nix-tooling*` skills exist to find
 what belongs in a shared repo. They point at `helen`, and
@@ -193,6 +193,11 @@ The move skill's steps come from these, seen in `use-a-worktree` and
    script can call a model. The user decided on 2026-12-25 that this happens
    only as part of a task that a person asked for, never in CI, and with the
    route (a direct call or subagents) chosen each time.
+   `docs-audit-all`, with its two scripts, and `wiki-fact-check` moved in
+   [helen PR 26](https://github.com/NireBryce/helen/pull/26). Asking for an audit
+   is the yes to its agents, so there is no second question (the user,
+   2026-12-25). `book-fact-check` stays here, because most of it is about the
+   book (the user, 2026-12-25).
 7. Move the remaining skills, one commit per skill, using the move skill and fixing
    it when it gets something wrong. Each PR fixes the wiki pages, `AGENTS.md`
    pointers and `.agents/lessons-map.toml` entries that name a moved skill

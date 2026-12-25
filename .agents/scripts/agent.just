@@ -126,9 +126,11 @@ journal *args:
     @"{{scripts}}/journal.py" "$@"
 
 # Docs ranked by commits to the paths they cite since their date: doc-drift [--top N]
+# (script from helen, settings in .helen/config.toml)
 doc-drift *args:
-    @"{{scripts}}/doc_drift.py" "$@"
+    @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/docs-audit-all/scripts/doc_drift.py" "$@"
 
 # Split every doc into N balanced groups, siblings together; exit 1 if any lost: doc-partition [--agents N]
+# (script from helen, settings in .helen/config.toml)
 doc-partition *args:
-    @"{{scripts}}/doc_partition.py" "$@"
+    @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/docs-audit-all/scripts/doc_partition.py" "$@"
