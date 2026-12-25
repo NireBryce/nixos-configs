@@ -22,7 +22,9 @@ recently: [recently-created.md](recently-created.md).
 | [52. A step that deletes by name takes the name from verified facts](../agent-lessons-learned/52-derive-deletes-from-verified-facts.md) | `wiki/agent-lessons-learned/52-derive-deletes-from-verified-facts.md` | 2026-12-25 |
 | [Concepts glossary](../concepts/glossary.md) | `wiki/concepts/glossary.md` | 2026-12-25 |
 | [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-25 |
+| [`desktop-env` — `general-config/desktop-env/`](../config-structure/categories/desktop-env.md) | `wiki/config-structure/categories/desktop-env.md` | 2026-12-25 |
 | [Conventions & workflow](../config-structure/conventions.md) | `wiki/config-structure/conventions.md` | 2026-12-25 |
+| [plasma-manager](../config-structure/plasma-manager.md) | `wiki/config-structure/plasma-manager.md` | 2026-12-25 |
 | [Where skills live, and how an agent loads one](../llm-aided-dev/skill-locations.md) | `wiki/llm-aided-dev/skill-locations.md` | 2026-12-25 |
 | [Writing style guide](../llm-aided-dev/writing-style-guide.md) | `wiki/llm-aided-dev/writing-style-guide.md` | 2026-12-25 |
 | [Lessons learned](../agent-lessons-learned.md) | `wiki/agent-lessons-learned.md` | 2026-12-24 |
@@ -32,8 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [20. A pipeline reports the exit status of its last command](../agent-lessons-learned/20-pipeline-exit-status.md) | `wiki/agent-lessons-learned/20-pipeline-exit-status.md` | 2026-12-21 |
 | [`boot` — `general-config/boot/`](../config-structure/categories/boot.md) | `wiki/config-structure/categories/boot.md` | 2026-12-16 |
 | [`virtualization` — `homelab-config/homelab/virtualization/`](../config-structure/categories/virtualization.md) | `wiki/config-structure/categories/virtualization.md` | 2026-12-16 |
-| [Tenacity: SD card reader gets stuck, and the lock screen's YubiKey prompt](../experiments/tenacity-sd-reader-enumeration.md) | `wiki/experiments/tenacity-sd-reader-enumeration.md` | 2026-12-16 |
-| [Monitoring the QNAP (`ts-hive`)](../homelab/qnap-monitoring.md) | `wiki/homelab/qnap-monitoring.md` | 2026-12-16 |
 
 <!-- /generated -->
 

@@ -1,13 +1,15 @@
 # plasma-manager
 
-_Last modified: 2026-11-28_
+_Last modified: 2026-12-25_
 
 [plasma-manager](https://github.com/nix-community/plasma-manager) is the
 Home Manager module that writes KDE Plasma settings into the rc files under
-`~/.config`. Only nire-tenacity loads it, through
-`host-config/tenacity/configuration/plasma-tenacity.nix`, which
-`tenacity-configuration.nix` appends to `home-manager.users.elly.imports`.
-The other hosts never load its module. The reasons for that wiring, and for
+`~/.config`. Two hosts load it, each by appending to
+`home-manager.users.elly.imports`: nire-tenacity, for the settings in
+`host-config/tenacity/configuration/plasma-tenacity.nix`, and nire-durandal,
+for one window rule in
+`host-config/durandal/configuration/bitwarden-dialog-durandal.nix`. The
+other hosts never load its module. The reasons for tenacity's wiring, and for
 what the capture left out, are in
 [categories/desktop-env.md](categories/desktop-env.md#see-also).
 
@@ -71,6 +73,13 @@ nix eval --json ./flake#nixosConfigurations.nire-tenacity.config.home-manager.us
 
 Each key appears with `"value": <x>`; `"value": null` means delete. After
 a switch, read the file itself (`~/.config/kcminputrc`).
+
+**`kwinrulesrc` is different on a host that declares a window rule.** With
+any `programs.plasma.window-rules`, plasma-manager resets that file at each
+activation and writes only the declared rules. On durandal, a window rule made
+in System Settings is therefore gone after the next switch or boot; add it to
+the module instead. Read in the source of the locked revision, and run with its
+`write_config.py`, on 2026-12-25; not observed on durandal.
 
 ## Device groups use decimal IDs
 

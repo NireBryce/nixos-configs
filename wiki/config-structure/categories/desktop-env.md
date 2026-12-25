@@ -1,6 +1,6 @@
 # `desktop-env` — `general-config/desktop-env/`
 
-_Last modified: 2026-11-28_
+_Last modified: 2026-12-25_
 
 > **Condensed version:**
 > [desktop-env-for-agents.md](desktop-env-for-agents.md) — the same
@@ -157,7 +157,9 @@ categories enabled around a repro.
   on 2026-09-01. A separate mechanism from everything above: home-manager
   class, wired in only through `tenacity-configuration`'s own
   `home-manager.users.elly.imports`, not this category or `elly-home-manager` —
-  durandal, lysithea and cube never load plasma-manager's HM module.
+  lysithea and cube never load plasma-manager's HM module. durandal loads it
+  for one window rule (`bitwarden-dialog-durandal.nix`), and none of these
+  preferences.
   How plasma-manager writes, and why removing a declaration does not undo
   it: [../plasma-manager.md](../plasma-manager.md).
 

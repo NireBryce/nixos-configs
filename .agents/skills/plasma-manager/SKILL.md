@@ -42,6 +42,12 @@ So:
   Dropping one line from a mouse entry resets that key to KDE's default,
   and a System Settings change to any undeclared key of that device is lost
   at the next activation.
+- **One declared window rule makes `kwinrulesrc` plasma-manager's own.** With
+  any `programs.plasma.window-rules`, the file is reset at every activation,
+  so a rule made in System Settings is lost. durandal declares one
+  (`bitwarden-dialog-durandal.nix`): add its other rules in Nix.
+- **`overrideConfig = true` would delete every key that is not declared** from
+  most KDE files. It is off here, and the rule above holds only while it is.
 - **Device IDs go in as hex** (`"045e"`, as `lsusb` prints). plasma-manager
   turns them into the decimal group key kwin reads. Decimal input produces
   a group kwin ignores; the 2026-09-01 capture did that.
@@ -88,4 +94,4 @@ So:
 - `wiki/config-structure/categories/desktop-env.md`
 - Skill `home-manager-dotfiles` for the other Home Manager traps
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-25_

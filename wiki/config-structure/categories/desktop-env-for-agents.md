@@ -1,6 +1,6 @@
 # `desktop-env`, for agents
 
-_Last modified: 2026-11-28_
+_Last modified: 2026-12-25_
 
 _Sibling reviewed: 2026-10-20 -- source change was filler-word removal only; no facts changed_
 
@@ -41,7 +41,9 @@ durandal, cube via `kde-desktop`; tenacity via `jovian`. One session
 per host, never both. Tenacity's Plasma *preferences* are a separate
 mechanism: `host-config/tenacity/configuration/plasma-tenacity.nix`
 (plasma-manager, wired only through `tenacity-configuration`'s own
-`home-manager.users.elly.imports`) — a curated subset, not a 1:1 dump;
+`home-manager.users.elly.imports`) — a curated subset, not a 1:1 dump.
+durandal loads plasma-manager too, for one window rule only
+(`bitwarden-dialog-durandal.nix`);
 the shortcut diff trick is column 1 vs column 2 of `kglobalshortcutsrc`
 (`active,default,…` — KDE dumps all its defaults to disk on first
 touch; on tenacity nearly every default Meta shortcut is deliberately

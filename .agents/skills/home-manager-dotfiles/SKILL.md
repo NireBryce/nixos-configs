@@ -25,11 +25,11 @@ The option type is `types.lines`, so two modules declaring one file both contrib
 ## Reading a generated dotfile: false negatives
 
 - **Attribute names are inconsistent.** `".zshrc"`, `"./.zshrc"` and full `/home/elly/...` paths all occur. A wrong name returns an empty result, not an error, which looks the same as a real negative (§22). Run `just dotfiles` first to get the actual names.
-- **Some entries have no `.text`**, only `.source` (`.bashrc`). Read the owning option instead (`programs.bash.initExtra`).
+- **Some entries have no `.text`** (it is `null`), only `.source` (`.bashrc`). Read the owning option instead (`programs.bash.initExtra`).
 
 ## rc ordering is load-bearing
 
-HM emits `initContent` in this order: `mkBefore`, then `mkOrder 550`, then `programs.zsh.plugins`, then unordered `initContent`. Anything that must run after a plugin cannot sit at 550. Later definitions win silently: a hand-written `starship init bash` and a 1,659-line p10k config were both overridden without an error.
+HM emits `initContent` in this order: `mkBefore` (500), then `mkOrder 550`, then `compinit` (570), then `programs.zsh.plugins` (900), then unordered `initContent` (1000), then `mkAfter` (1500). Anything that must run after a plugin needs an order above 900. The numbers are from the locked home-manager as of 2026-12-25 (`modules/programs/zsh/`). Later definitions win silently: a hand-written `starship init bash` and a 1,659-line p10k config were both overridden without an error.
 
 ## Commands
 
@@ -38,4 +38,4 @@ just dotfiles        # every generated dotfile's attribute name
 just dotfile ./.zshrc
 ```
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-25_

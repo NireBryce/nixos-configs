@@ -38,6 +38,11 @@ without the user.
   wiki and lesson cross-references describe this repo only.
 - **Split by domain, not one bucket.** A repo installs only the plugins it
   uses.
+- **A skill moves only when more than one of the user's repos would use it**
+  (the user, 2026-12-25). For one repo, a move only splits the text into a
+  shared part and an extension. So the Nix skills other than
+  `new-flake-input`, the `secrets-sops` plugin and the other skills that only
+  this repo has stay here.
 
 - **`helen` is a base repo** (2026-12-24). The user starts agents in a `helen`
   checkout and they work on other repos from there. A sync command also copies
@@ -66,16 +71,16 @@ and a one-line note that no local conventions were found.
 
 ## Plugin split
 
-Confirmed by the user on 2026-12-24. Each `SKILL.md` is re-read before it
+Confirmed by the user on 2026-12-24, and reduced on 2026-12-25 by the rule
+above that one repo is not enough. Each `SKILL.md` is re-read before it
 moves, and its place can change then.
 
 | Plugin | Skills |
 | --- | --- |
-| `agent-workflow` | `use-a-worktree`, `ship`, `handoff`, `propose-issue`, `suggest-features`, `review`, `boyscouting`, `boyscouting-all`, `agent-scripts`, `guards-without-hooks`, `new-skill`, `fact-hygiene`, `investigate-bug`, `git-archaeology`, `planted-defects`, `task-report` |
-| `nix-flakes` | `new-flake-input`, `home-manager-dotfiles`, `new-package`, `package-platform-support`, `impermanence-initrd`, `plasma-manager`, plus the Nix traps in `.agents/rules/nix.md` |
-| `docs-hygiene` | `docs-sync` (`wiki-sync` here until 2026-12-25), `new-wiki-page`, `wiki-fact-check`, `wiki-concepts`, `wiki-history-sweep`, `docs-audit-all`, `trim-docs`, `trim-history`, `explain-tricky-code` |
-| `secrets-sops` | `secrets-hygiene`, `low-side-secrets`, `triage-flagged-secrets` |
-| stay here | `book-fact-check` (about this repo's book), `new-host-config`, `new-homelab-service`, `new-tailscale-service`, `maintenance-schedule`, `keybinding-cheatsheet`, `cod-completions`, `new-flake-module` (about dirs-as-categories and this repo's recipes), `comment-wrap` (wraps `just comment-wrap`) |
+| `agent-workflow` | `use-a-worktree`, `ship`, `handoff`, `propose-issue`, `review` (not moved), `boyscouting`, `boyscouting-all`, `new-skill` (not moved), `fact-hygiene`, `investigate-bug`, `git-archaeology`, `planted-defects`, `task-report` |
+| `nix-flakes` | `new-flake-input` |
+| `docs-hygiene` | `docs-sync` (`wiki-sync` here until 2026-12-25), `new-wiki-page`, `wiki-fact-check`, `wiki-concepts`, `wiki-history-sweep`, `docs-audit-all`, `trim-docs`, `explain-tricky-code` |
+| stay here | `book-fact-check` (about this repo's book), `new-host-config`, `new-homelab-service`, `new-tailscale-service`, `maintenance-schedule`, `keybinding-cheatsheet`, `cod-completions`, `new-flake-module` (about dirs-as-categories and this repo's recipes), `comment-wrap` (wraps `just comment-wrap`), and by the rule above `home-manager-dotfiles`, `new-package`, `package-platform-support`, `impermanence-initrd`, `plasma-manager`, `trim-history`, `suggest-features`, `agent-scripts`, `guards-without-hooks`, `secrets-hygiene`, `low-side-secrets`, `triage-flagged-secrets` |
 
 The `extract-agent-tooling*` and `extract-nix-tooling*` skills exist to find
 what belongs in a shared repo. They point at `helen`, and
