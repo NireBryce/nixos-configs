@@ -1,5 +1,5 @@
 {
-  "commit": "28df57e1fbe015bdb12a09182298d970fd296e8252298b2f88560f6b4fdaf5b9",
+  "commit": "36bbd3fc1d4a17be112d20503e831a0b085db4f30608e5838957d7f0ba9f36ef",
   "files": {
     "helen.py": "db650968303a00a67b7f2ca5f5924c8bd5f4aba85afb5b85662eb6b3209149f8",
     "skills/remote/boyscouting/SKILL.md": "d29750ca27817fb67c348ad7f0e883136d3800199d2b96833f8ac9d72e865ded",
@@ -16,6 +16,7 @@
     "skills/remote/investigate-bug/scripts/find_records.py": "0bbaa5bdd3b9a4922bc7c0cb42c857321cbb2642b2ecfefd1637cb7ab47388c0",
     "skills/remote/new-flake-input/SKILL.md": "82b844a019a5b87a1c33359ab3adb252b9cc0bfddde8eaa98549abaeb115a882",
     "skills/remote/new-flake-input/scripts/lock_changes.py": "5f9a6629b795a58813953e0aca4a167ee102ab82f6233ff898d5d6465f106304",
+    "skills/remote/new-wiki-page/SKILL.md": "fde6c5063982b9e9f0218e5ef23c4b29795696f831821bbed3d57f3151a1e1b2",
     "skills/remote/planted-defects/SKILL.md": "6a99e251380c4bc606c84a2b5b88a8dfc141695cc09df6c6f27b97593bd21d5c",
     "skills/remote/propose-issue/SKILL.md": "c1e432326c48156cb931950bc94fda40ca7d52aef4397b55b8dfb43bdcf2d660",
     "skills/remote/propose-issue/scripts/check_draft.py": "f26f7953d36f68c09acb3336c9f8fc3338e9959305c1960c547333a62929a2df",
@@ -25,6 +26,8 @@
     "skills/remote/task-report/SKILL.md": "afd03c27fcfbf2e0586070ec59a198433c6b9209468bfaaaf8b3f93a48f99be1",
     "skills/remote/trim-docs/SKILL.md": "4316d295cfdc704887bd405f62d93e219d69461652840a0a059f09650c75c324",
     "skills/remote/use-a-worktree/SKILL.md": "8eb470e87bcde6ab6e159b539675089b7f59e7df374fc2f1fe969c333778f548",
-    "skills/remote/use-a-worktree/scripts/worktree.py": "9f09a435cf2f7cf611c806c8613fb07ca3f7c04b44e61e7322e1079915dadd2a"
+    "skills/remote/use-a-worktree/scripts/worktree.py": "9f09a435cf2f7cf611c806c8613fb07ca3f7c04b44e61e7322e1079915dadd2a",
+    "skills/remote/wiki-history-sweep/SKILL.md": "46e9bd83e8a08141169e332a9d3e44e954fd4598ad0c8077b1082ec0a50ea12d",
+    "skills/remote/wiki-history-sweep/scripts/history_candidates.py": "7a346e4cd8c5eb2c1213d3f8b4292ce6d9ea53b0105e684de09f4f69c1e9f820"
   }
 }

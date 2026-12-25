@@ -304,10 +304,10 @@ wiki-stale-refs:
 # Deliberately not in wiki-lint and never fails: what qualifies is a
 # judgement no regex makes -- mechanism explained through its discovery
 # looks identical and must stay. Expect most hits to be wrong; read the
-# script's docstring and skill `wiki-history-sweep` first. Issue #288.
+# skill `wiki-history-sweep` first, whose script this is (from helen). Issue #288.
 # Reporting only, never fails -- ranked candidate sections, heuristic
 wiki-history-candidates *args:
-    python3 wiki/meta/scripts/history_candidates.py {{args}}
+    python3 .helen/skills/remote/wiki-history-sweep/scripts/history_candidates.py {{args}}
 
 # Where the same prose shows up in two of AGENTS.md / skills / wiki -- the
 # mechanical half of "one pointer per fact". Deliberately not in wiki-lint:
