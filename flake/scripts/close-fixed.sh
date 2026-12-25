@@ -23,6 +23,10 @@
 # `just agent ship-land` closes the issues a PR names by keyword itself, so
 # this is for a PR merged another way, or one whose issue was linked on the
 # web page and not by a keyword (skill ship's extension).
+#
+# It uses `gh api`, because a cloud session refuses the other `gh` commands
+# (issue #830). Links made on the web page are the exception: only GraphQL has
+# them, so there it says that they could not be read, and does the keywords.
 set -euo pipefail
 
 if (($# != 1)); then
@@ -38,22 +42,27 @@ if ! command -v gh > /dev/null; then
     exit 2
 fi
 
-state=$(gh pr view "$pr" --repo "$repo" --json state --jq .state)
-if [[ "$state" != "MERGED" ]]; then
-    echo "PR #$pr is $state, not MERGED -- refusing to close anything it claims (the fix has not landed)" >&2
+state=$(gh api "repos/$repo/pulls/$pr" --jq 'if .merged then "merged" else .state end')
+if [[ "$state" != "merged" ]]; then
+    echo "PR #$pr is $state, not merged -- refusing to close anything it claims (the fix has not landed)" >&2
     exit 1
 fi
 
-merge_commit=$(gh pr view "$pr" --repo "$repo" --json mergeCommit --jq '.mergeCommit.oid // empty')
+merge_commit=$(gh api "repos/$repo/pulls/$pr" --jq '.merge_commit_sha // empty')
 
 # The linked set (what GitHub parsed from the body) plus whatever closing
 # keywords the body carries -- the union, because the known failure is
 # precisely that one of these can be empty while the other isn't.
+if ! linked=$(gh pr view "$pr" --repo "$repo" --json closingIssuesReferences \
+    --jq '.closingIssuesReferences[].number' 2> /dev/null); then
+    linked=
+    echo "note: issues linked on the web page could not be read here; only the" \
+        "closing keywords in the PR body count" >&2
+fi
 issues=$(
     {
-        gh pr view "$pr" --repo "$repo" --json closingIssuesReferences \
-            --jq '.closingIssuesReferences[].number' || true
-        gh pr view "$pr" --repo "$repo" --json body --jq .body \
+        printf '%s\n' "$linked" | grep -E '^[0-9]+$' || true
+        gh api "repos/$repo/pulls/$pr" --jq '.body // ""' \
             | grep -oiE '\b(fixes|fix|closes|close|resolves|resolve[d]?) #[0-9]+' \
             | grep -oE '[0-9]+$' || true
     } | sort -un
@@ -66,13 +75,15 @@ fi
 
 closed=0
 for issue in $issues; do
-    issue_state=$(gh issue view "$issue" --repo "$repo" --json state --jq .state)
-    if [[ "$issue_state" == "CLOSED" ]]; then
+    issue_state=$(gh api "repos/$repo/issues/$issue" --jq .state)
+    if [[ "$issue_state" == "closed" ]]; then
         echo "issue #$issue: already closed"
         continue
     fi
-    gh issue close "$issue" --repo "$repo" --comment \
-        "Closed by hand: PR #$pr merged with a closing keyword for this issue, but GitHub's auto-close didn't fire (the known silent failure in #177). Fix landed in ${merge_commit:-$pr}." \
+    gh api -X PATCH "repos/$repo/issues/$issue" -f state=closed \
+        -f state_reason=completed > /dev/null
+    gh api -X POST "repos/$repo/issues/$issue/comments" -f \
+        "body=Closed by hand: PR #$pr merged with a closing keyword for this issue, but GitHub's auto-close didn't fire (the known silent failure in #177). Fix landed in ${merge_commit:-$pr}." \
         > /dev/null
     echo "issue #$issue: OPEN -> closed by hand"
     closed=$((closed + 1))

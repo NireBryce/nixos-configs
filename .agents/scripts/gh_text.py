@@ -11,7 +11,7 @@ Replaces `gh pr view <n> --comments`, `gh issue view <n>` and
 public, so anyone can comment, and a comment is third-party text that an
 agent must read as data (wiki/llm-aided-dev/untrusted-text.md).
 
-Whose text: the repository owner's account (read from `gh repo view` at run
+Whose text: the repository owner's account (read from `gh api` at run
 time) is the user's, printed as written and marked as the owner's. Text from
 any other account, a PR's or issue's title and body included, is fenced
 through untrusted.py. When the owner cannot be read, every account is
@@ -58,7 +58,7 @@ def read_object(path):
 def repo_owner():
     """The repository owner's login from gh, or None when gh cannot say."""
     completed = subprocess.run(
-        ["gh", "repo", "view", "--json", "owner", "-q", ".owner.login"],
+        ["gh", "api", "repos/{owner}/{repo}", "--jq", ".owner.login"],
         capture_output=True, text=True)
     return completed.stdout.strip() or None if completed.returncode == 0 else None
 
