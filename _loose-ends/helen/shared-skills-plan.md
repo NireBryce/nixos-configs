@@ -186,7 +186,11 @@ The move skill's steps come from these, seen in `use-a-worktree` and
    several skills in one PR (2026-12-25), with one commit for each skill.
    `docs-sync` ([helen PR 23](https://github.com/NireBryce/helen/pull/23))
    replaces `wiki-sync` here. Two other repos had it under that name, and not
-   every repo has a wiki (the user, 2026-12-25).
+   every repo has a wiki (the user, 2026-12-25). `wiki-history-sweep`, with its
+   script, and `new-wiki-page` moved in
+   [helen PR 24](https://github.com/NireBryce/helen/pull/24). `wiki-concepts`
+   was left out of that group: its script calls a model, and needs a review of
+   its own.
 7. Move the remaining skills, one commit per skill, using the move skill and fixing
    it when it gets something wrong. Each PR fixes the wiki pages, `AGENTS.md`
    pointers and `.agents/lessons-map.toml` entries that name a moved skill

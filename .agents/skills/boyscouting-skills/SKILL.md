@@ -93,7 +93,7 @@ anything. The PR body reuses it.
 - Follow the shape in `new-skill`.
 - Keep every fact and every reference (§ numbers, dates, file names). A
   conversion that drops a fact is a regression.
-- Keep the step numbers. Other skills cite them (`new-wiki-page` cites
+- Keep the step numbers. Other skills cite them (`new-wiki-page`'s extension cites
   `new-homelab-service` step 9), so renumber nothing; add a step at the end or
   fold it into an existing one. `skill-refs` fails a citation of a step that no
   longer exists, and `skill-lessons` fails a skill that is a lesson's Home and
