@@ -31,4 +31,4 @@ A session-start line that says a hook, guard or sync is off is a finding, not co
 
 ## Related
 
-§5 (writing a trap down does not stop you walking into it): a notice is a trap written down, and the fix that holds acts on it. `.agents/hooks/session-start.sh` already sets an unset hooks path; leaving a set-but-missing directory alone is the gap this lesson fell through. The stale-table failure it caused is noted in skills `new-wiki-page` and `wiki-sync`.
+§5 (writing a trap down does not stop you walking into it): a notice is a trap written down, and the fix that holds acts on it. `.agents/hooks/session-start.sh` already sets an unset hooks path; leaving a set-but-missing directory alone is the gap this lesson fell through. The stale-table failure it caused is noted in skills `new-wiki-page` and `docs-sync`.

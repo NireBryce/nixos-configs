@@ -18,7 +18,7 @@ Other skills cover neighboring asks:
 |---|---|
 | `.nix` module's bottom-of-file history too long | `trim-history` |
 | wiki page just wordy | `trim-docs` (tightens in place, moves nothing) |
-| facts went stale | `wiki-sync` |
+| facts went stale | `docs-sync` |
 | section *about* a live setting, however old | leave it (test below) |
 
 ## Why this exists
@@ -59,7 +59,7 @@ False positives (confirmed 2026-09-11; the script still scores them; do not move
 3. **Pick the destination: one companion per category, not per page.** `5cdd8b2b` moved backup-runbook's background into `categories/backup-history.md`, not `backup-runbook-history.md`. Confirm the companion exists, or that its absence is intended.
 4. **A page spanning several categories has no single destination** (the script says so). The worked example was the old `homelab/pending-setup.md` checklist (items for git-forge, backup, monitoring, shortlinks), settled on 2026-10-01 by moving open items to issues. For any new case, ask instead of settling it yourself, because the choice sets precedent. #288 records the question.
 5. **Leave a 1-2 sentence summary plus a link** in the original page, never a bare pointer (the shape `68b99813` used).
-6. **Give both pages today's `_Last modified:_` date.** Update the `-for-agents` sibling in the same change or `siblings` fails (`wiki-sync` step 5). A sweep usually changes the sibling, since it carries the conclusion that the summary-plus-link replaces.
+6. **Give both pages today's `_Last modified:_` date.** Update the `-for-agents` sibling in the same change or `siblings` fails (`docs-sync` step 4). A sweep usually changes the sibling, since it carries the conclusion that the summary-plus-link replaces.
 7. **Run `just wiki-lint`**, then re-run `just wiki-history-candidates` on the swept page to confirm the section stopped scoring.
 
 ## If something fails
@@ -70,6 +70,6 @@ False positives (confirmed 2026-09-11; the script still scores them; do not move
 
 ## See also
 
-- `wiki/meta/style-guide-wiki.md` "Directory hierarchy"; `wiki/meta/scripts/history_candidates.py`; commit `68b99813` (best worked example); `wiki-sync`.
+- `wiki/meta/style-guide-wiki.md` "Directory hierarchy"; `wiki/meta/scripts/history_candidates.py`; commit `68b99813` (best worked example); `docs-sync`.
 
 _Last modified: 2026-12-20_

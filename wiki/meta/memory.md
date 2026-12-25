@@ -61,7 +61,7 @@ Put new knowledge in the tier that matches how it will be needed:
 
 | What you learned | Where it goes | How |
 |---|---|---|
-| How a part of the config works | The wiki page for that part | skill `wiki-sync`, or `new-wiki-page` for a new page |
+| How a part of the config works | The wiki page for that part | skill `docs-sync`, or `new-wiki-page` for a new page |
 | A repeatable procedure, or a trap with a mechanism | A skill | skill `new-skill` |
 | A mistake that cost something | A lesson: its home page and the index line | `wiki/agent-lessons-learned.md`; § numbers are never renumbered |
 | A fact that must hold for every task | `AGENTS.md`, only if it applies to every session | `AGENTS.md` stays short because it loads every time |
@@ -83,7 +83,7 @@ the repo are not memory for the repo either.
   paths pointing at things that exist.
 - `factcheck lessons` validates `.agents/lessons-map.toml` against the repo.
 - A change that makes a wiki page stale fixes it in the same change; skill
-  `wiki-sync` is the procedure.
+  `docs-sync` is the procedure.
 
 ## Related
 

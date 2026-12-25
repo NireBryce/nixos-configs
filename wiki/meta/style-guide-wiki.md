@@ -204,7 +204,7 @@ Pages go in one of these places:
   checks that the line exists and is shaped right (part of `just
   wiki-lint`), but — like every other date claim in this repo — can't check
   that it's still *true*; that's on the editor, the same discipline skill
-  `wiki-sync` already asks for everywhere else on a page.
+  `docs-sync` already asks for everywhere else on a page.
 - **Every page carries a `## Contents`**: a bullet list of section links,
   one per `##` heading, placed **after** the intro prose and the
   condensed-version pointer, immediately before the first real section. It

@@ -20,7 +20,7 @@ when_to_use: A change introduces a new term, convention or mechanism, wiki-lint 
 - Asked whether the concept pages or glossary are still accurate.
 
 Not for: a new wiki page (skill `new-wiki-page`), facts a change made stale
-elsewhere in the wiki (skill `wiki-sync`), or a one-off name used in one
+elsewhere in the wiki (skill `docs-sync`), or a one-off name used in one
 file. If the term only matters inside one module, its comment is the
 definition.
 
@@ -107,7 +107,7 @@ the script), so a pass reads only the due entries.
 ## New-concepts sweep (when wiki-lint reports the sweep date old)
 
 `recent.md` carries `_Last swept for new concepts: YYYY-MM-DD_`. The sweep
-finds concepts added without an entry, which the `wiki-sync` trigger
+finds concepts added without an entry, which the `docs-sync` trigger
 should have caught.
 
 1. Run `just wiki-concepts suggest`. It collects the lines added since the
@@ -137,7 +137,7 @@ should have caught.
 
 `wiki/meta/scripts/concepts.py` (format, rotation, the Haiku calls and
 their billing guard),
-`tools/docchecks/concepts.py` (what wiki-lint checks), skill `wiki-sync`
+`tools/docchecks/concepts.py` (what wiki-lint checks), skill `docs-sync`
 (its new-concept step points here).
 
 _Last modified: 2026-12-15_

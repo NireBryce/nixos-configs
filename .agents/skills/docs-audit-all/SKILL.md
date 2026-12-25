@@ -12,7 +12,7 @@ when_to_use: Asked to audit the docs or find stale or wrong docs everywhere, as 
 
 Use when asked to audit the docs for accuracy across the repo: every wiki page, `.agents/rules/*.md`, skill and AGENTS.md claim checked against source. Do not use it for:
 
-- a page made stale by your own change (`wiki-sync`);
+- a page made stale by your own change (`docs-sync`);
 - conciseness (`trim-docs`);
 - one page's history (`wiki-history-sweep`);
 - small code-side cleanups (`boyscouting-all`).
@@ -71,6 +71,6 @@ Agents report errors that are not there. A fix with no cited source line is a gu
 
 ## See also
 
-`use-a-worktree`, `wiki-sync`, `trim-docs`, `boyscouting-all`, `ship`.
+`use-a-worktree`, `docs-sync`, `trim-docs`, `boyscouting-all`, `ship`.
 
 _Last modified: 2026-12-25_

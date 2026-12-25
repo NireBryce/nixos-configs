@@ -2,7 +2,7 @@
 
 - A missing `.gitignore` entry next to the code you are changing also qualifies.
 - Correct a claim in `wiki/` or `AGENTS.md` that your change made stale with skill
-  `wiki-sync`, in the same change. For a broad tidy-up of prose, use skill
+  `docs-sync`, in the same change. For a broad tidy-up of prose, use skill
   `trim-docs`.
 - When you cannot tell that a fix leaves behavior alone, verify it as you would the
   main change: "Bugs here serialize" in `AGENTS.md` says why.

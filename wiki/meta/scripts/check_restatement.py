@@ -5,7 +5,7 @@ The repo's compression rule (trim-docs, style-guide-wiki "index over
 restatement") is one pointer per fact: AGENTS.md carries the always-loaded
 summary, skills the on-invocation detail, wiki/ the deep account, and no
 fact should be stated twice in prose across those layers -- a restatement
-is a future stale claim (wiki-sync then has two copies to fix, or worse,
+is a future stale claim (docs-sync then has two copies to fix, or worse,
 one). This tool is the mechanical half: word-8-gram overlap between
 AGENTS.md, every .agents/skills/**/*.md, and every wiki/**/*.md.
 

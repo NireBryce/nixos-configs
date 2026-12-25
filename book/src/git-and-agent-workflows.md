@@ -302,7 +302,7 @@ checkout and `<scratch>` the session's scratch directory.
 
 4. Edit the page and its `-for-agents.md` sibling, bump `_Last modified:_` on
    each page whose text changed, and grep for other copies of the wrong
-   command (skill `wiki-sync`).
+   command (skill `docs-sync`).
 
 5. Run the wiki lint.
 
@@ -365,8 +365,8 @@ checkout and `<scratch>` the session's scratch directory.
   "Before calling it done"
 - `.helen/skills/remote/use-a-worktree/SKILL.md`,
   `.helen/skills/extensions/use-a-worktree.md`, `.helen/skills/remote/ship/SKILL.md`,
-  `.helen/skills/extensions/ship.md`, `.agents/skills/wiki-sync/SKILL.md`,
-  `.agents/skills/propose-issue/SKILL.md`
+  `.helen/skills/extensions/ship.md`, `.helen/skills/remote/docs-sync/SKILL.md`,
+  `.helen/skills/extensions/docs-sync.md`, `.agents/skills/propose-issue/SKILL.md`
 - `.helen/skills/remote/use-a-worktree/scripts/worktree.py`,
   `.helen/skills/remote/ship/scripts/ship.py`, `.agents/scripts/ship.py`,
   `.agents/scripts/agent.just`

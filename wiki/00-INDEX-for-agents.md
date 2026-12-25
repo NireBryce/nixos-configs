@@ -85,7 +85,7 @@ root holds only entry points.
 | cube's Claude Remote Control units | [homelab/claude-rc.md § Quick facts](homelab/claude-rc.md#quick-facts) |
 | run or restore a restic backup, browse the repository | [homelab/backup-runbook.md](homelab/backup-runbook.md), [homelab/rustic.md](homelab/rustic.md) |
 | look up a repo-specific term, or record a new one | [concepts/recent.md](concepts/recent.md), [concepts/glossary.md](concepts/glossary.md), skill `wiki-concepts` |
-| write or tighten a wiki page | [meta/style-guide-wiki-for-agents.md](meta/style-guide-wiki-for-agents.md), skills `wiki-sync`, `trim-docs`, `fact-hygiene` |
+| write or tighten a wiki page | [meta/style-guide-wiki-for-agents.md](meta/style-guide-wiki-for-agents.md), skills `docs-sync`, `trim-docs`, `fact-hygiene` |
 | fact-check docs or the book against the code | skills `wiki-fact-check`, `book-fact-check`; `just agent book-lint` |
 | write a module | [config-structure/module-style-guide-for-agents.md](config-structure/module-style-guide-for-agents.md) |
 | pick up an open, undiagnosed problem | [experiments/](experiments/), e.g. [durandal-auto-suspend-hang-for-agents.md](experiments/durandal-auto-suspend-hang-for-agents.md) |
@@ -150,7 +150,7 @@ on the host; the reader's trigger is unknown. Also in `experiments/`: [durandal-
 ## Rotting
 
 Whichever change makes a page stale fixes it in the same change.
-`just wiki-lint` checks the mechanical half; skill `wiki-sync` is the rest.
+`just wiki-lint` checks the mechanical half; skill `docs-sync` is the rest.
 
 ## See also
 

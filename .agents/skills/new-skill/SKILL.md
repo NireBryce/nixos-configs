@@ -305,7 +305,7 @@ says changes how the summary is written.
 
 1. **Pick a name**: kebab-case, matching the directory exactly
    (`.agents/skills/<name>/SKILL.md`). Use one `SKILL.md` per directory.
-   Discovery is automatic but not immediate. `wiki-sync` appeared in the live
+   Discovery is automatic but not immediate. `wiki-sync` (now `docs-sync`) appeared in the live
    listing the turn after its directory was created. `boyscouting-skills`,
    merged from another branch, was `Unknown skill` to the `Skill` tool in the
    session that merged it, and appeared in the listing only after a later
@@ -353,7 +353,7 @@ Good:
 
 - Any existing `.agents/skills/*/SKILL.md`: read a couple before writing a
   new one. They are the worked examples.
-- `wiki-sync` skill: if the new skill's task touches something `wiki/`
+- `docs-sync` skill: if the new skill's task touches something `wiki/`
   documents, that skill covers keeping the docs in sync as a separate step.
 
 _Last modified: 2026-12-25_

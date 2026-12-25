@@ -11,7 +11,7 @@
 #                 are dropped as edit-time noise. A source edit whose
 #                 sibling hasn't followed yet shows as STALE SIBLING --
 #                 expected mid-edit, the reminder is the point (AGENTS.md
-#                 "Docs", skill wiki-sync step 5). factcheck comes from
+#                 "Docs", skill docs-sync step 4). factcheck comes from
 #                 the flake input via flake/scripts/factcheck.sh; where
 #                 neither PATH nor nix can reach it the check is silent
 #                 (exit 75), and CI runs it.
@@ -55,7 +55,7 @@ case "$rel" in
                 | grep -F -e "$base.md" -e "$base-for-agents.md" \
                 | grep -v '^REVIEW' || true)
             if [ -n "$hits" ]; then
-                notes+=("factcheck siblings, for this page's pair (fix in the same change; skill wiki-sync step 5):"$'\n'"$hits")
+                notes+=("factcheck siblings, for this page's pair (fix in the same change; skill docs-sync step 4):"$'\n'"$hits")
             fi
         fi
         ;;

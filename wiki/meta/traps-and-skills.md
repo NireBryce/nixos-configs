@@ -19,7 +19,7 @@ one-liner.
 | Giving a service its own Tailscale Services (`svc:`) hostname | `.agents/skills/new-tailscale-service/SKILL.md` |
 | Landing work on `experimental` | `.agents/skills/ship/SKILL.md` |
 | Filing a bug noticed while doing something else | `.agents/skills/propose-issue/SKILL.md` |
-| Checking whether a change left a `wiki/` page stale | `.agents/skills/wiki-sync/SKILL.md` |
+| Checking whether a change left a `wiki/` page stale | `.agents/skills/docs-sync/SKILL.md` |
 | Tightening wiki/skill/AGENTS prose for conciseness | `.agents/skills/trim-docs/SKILL.md` |
 | Compressing a module's history section | `.agents/skills/trim-history/SKILL.md` |
 | Writing a new skill | `.agents/skills/new-skill/SKILL.md` |

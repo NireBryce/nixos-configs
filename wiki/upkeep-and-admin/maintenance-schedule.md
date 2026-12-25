@@ -352,7 +352,7 @@ protect one row.
 
 When a change introduces a new credential, key, or certificate with any
 expiry, rotation cadence, or silent-breakage property — add a row here in
-the **same change**, same discipline `wiki-sync` already asks for elsewhere.
+the **same change**, same discipline `docs-sync` already asks for elsewhere.
 A secret with no such property (a static API token that never expires, say)
 doesn't belong on this page; it just lives in `secrets.yaml`.
 

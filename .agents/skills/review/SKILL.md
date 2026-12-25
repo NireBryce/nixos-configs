@@ -113,7 +113,7 @@ A lock move is the change most likely to pass CI and still be wrong. Check:
 - **Dated "as of" claims**: a date records when someone last checked, not
   proof (`fact-hygiene`). Present-tense claims about other files are live
   pointers; check whether they survive this change.
-- **Wiki touched?** `wiki-sync` belongs in the same change.
+- **Wiki touched?** `docs-sync` belongs in the same change.
 - **Upstream filings** (nixpkgs, ble.sh, ...): never without the user saying
   so explicitly. Even filings here can ping upstream through `owner/repo#123`
   autolinking, so grep the draft.

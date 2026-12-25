@@ -18,7 +18,7 @@ Do not use it for:
 | ask | skill |
 |---|---|
 | every doc in the repo, with agents that edit in place | `docs-audit-all` |
-| a page your own change made stale | `wiki-sync` |
+| a page your own change made stale | `docs-sync` |
 | shorter or tighter prose | `trim-docs` |
 | links, dates, siblings, counts | `just wiki-lint` (mechanical only) |
 | how a fact should be written so it does not rot | `fact-hygiene` |
@@ -99,6 +99,6 @@ Fix what the evidence shows and no more: no restyling, no scope growth. Where th
 
 ## See also
 
-`book-fact-check`, `docs-audit-all`, `wiki-sync`, `fact-hygiene`, `propose-issue`, `boyscouting-all`, `use-a-worktree`.
+`book-fact-check`, `docs-audit-all`, `docs-sync`, `fact-hygiene`, `propose-issue`, `boyscouting-all`, `use-a-worktree`.
 
 _Last modified: 2026-12-15_

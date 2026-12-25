@@ -213,7 +213,7 @@ If the category you changed has a page under
 `wiki/config-structure/categories/`, update it in the same change, then run
 `just wiki-gen` to regenerate the category index tables, the module counts
 and the architecture diagram. `just wiki-lint` fails when they are stale.
-The procedure is the `wiki-sync` [skill](glossary.md#skill).
+The procedure is the `docs-sync` [skill](glossary.md#skill).
 
 ## Sources
 
