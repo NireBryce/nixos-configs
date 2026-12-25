@@ -1,10 +1,14 @@
 # Shared skills copied from https://github.com/NireBryce/helen. `just helen
 # sync` writes skills/remote/, lock.json and helen.py; edit those in helen.
-skills = ["boyscouting", "fact-hygiene", "git-archaeology", "handoff", "investigate-bug", "new-flake-input", "propose-issue", "use-a-worktree"]
+skills = ["boyscouting", "fact-hygiene", "git-archaeology", "handoff", "investigate-bug", "new-flake-input", "propose-issue", "ship", "use-a-worktree"]
 
 [use-a-worktree]
 base = "origin/experimental"
 protected = ["experimental"]
+
+[ship]
+repo = "NireBryce/nixos-configs"
+base = "experimental"
 
 [handoff]
 repo = "NireBryce/nixos-configs"

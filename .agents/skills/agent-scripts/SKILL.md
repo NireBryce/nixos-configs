@@ -72,10 +72,11 @@ doc that teaches it and build nothing. A step nobody repeats gets no script.
 - `preflight-brief`: replaces `just preflight | grep | tail`. Since
   2026-12-11 it is also what `just preflight` runs, so the two cannot
   drift: both read `flake/scripts/preflight-steps.toml`.
-- `commit`, `ship-ready`, `ship-land` (`ship.py`): skill `ship`'s commit
-  conventions (pathspec, stdin message, trailer, no trunk commits), its step-2
-  preview and gate, and the post-merge cleanup (31 sessions), including the
-  linked-worktree case.
+- `commit` (`ship.py`): skill `ship`'s commit conventions (pathspec, stdin
+  message, trailer, no trunk commits).
+- `ship-ready`, `ship-land` (helen's `ship.py` since 2026-12-25): skill `ship`'s
+  check before the question, and the merge and cleanup (31 sessions),
+  including the linked-worktree case.
 - `pr` (`ship.py`, 2026-10-02): first left unscripted (`--body-file -` reads
   stdin), then wrapped once it carried conventions of its own: the disclosure
   line at both ends, `--base experimental`, and `push -u` first.
@@ -113,9 +114,9 @@ Do not script plain Unix; a script hides what the user would learn from
 reading the command.
 
 Check `just agent` and the root `just` list first, and **extend** an
-overlapping recipe instead of starting a second one. Committing, ship's
-preview/gate and the post-merge cleanup belong to `ship.py`; branches merged
-elsewhere belong to `just branches prune`.
+overlapping recipe instead of starting a second one. Committing and opening a
+PR belong to `ship.py`, checking and landing one to helen's skill `ship`, and
+branches merged elsewhere belong to `just branches prune`.
 
 ## Extract it
 
@@ -168,4 +169,4 @@ vocabulary. Commands whose quoting shlex cannot follow (escaped or nested
 quotes) are dropped whole, about 4% at 2026-09-29; before that, prose in
 `gh ... --body "..."` leaked as commands.
 
-_Last modified: 2026-12-24_
+_Last modified: 2026-12-25_

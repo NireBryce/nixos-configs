@@ -180,21 +180,24 @@ the merge and the branch deletion.
 3. Gate, then ask. `just agent ship-ready <n>` waits for CI, then requires the
    PR to be open, not a draft, `mergeStateStatus` `CLEAN` and based on
    `experimental`. `mergeable` alone is not enough: it means only "no
-   conflicts". It also lists any comment, review or inline review comment a
+   conflicts". It waits until GitHub shows the commit that `origin` has, and
+   names any PR that is based on this one. It also lists any comment, review or inline review comment a
    person left on the PR and refuses until it is re-run with the key it
    printed (`--feedback <key>`), so feedback is read before the ask. Text from
    the owner's account is printed as written and text from other accounts is
-   fenced as untrusted. On READY,
+   marked with `|`. On READY,
    show the printed summary and ask the one question. On NOT READY, fix what
    the gate names and do not ask.
 4. Land, on yes only. `just agent ship-land <n> --head <oid>`, the command
    `ship-ready` printed (with `--feedback <key>` when the PR had feedback),
    re-runs the gate, refuses if the PR head is no longer `<oid>` or the
    feedback has changed, merges (rebase for one commit, a merge commit for
-   several) pinned to that commit, confirms the PR is `MERGED`, updates `experimental`
+   several) pinned to that commit, confirms the merge, updates `experimental`
    (from a linked worktree it detaches that worktree and fast-forwards the
    shared checkout when it has no changes), deletes the local and remote branch and
-   runs `just close-fixed <n>` (closes issues the PR's closing keywords missed). A failed merge deletes nothing.
+   closes the issues that the PR's closing keywords name and that are still open.
+   A failed merge deletes nothing. Both commands run helen's script, with the
+   settings in `.helen/config.toml`.
 
 On a no, the PR stays open and nothing is cleaned up.
 
@@ -342,7 +345,7 @@ checkout and `<scratch>` the session's scratch directory.
     of this worktree and the local `git branch -D`.
 
     ```sh
-    just agent ship-land <n> --head <oid>   # as ship-ready printed it
+    just agent ship-land <n> --head <commit>   # as ship-ready printed it
     ```
 
 11. Remove the worktree. The git guard asks before `worktree remove --force`;
@@ -360,10 +363,11 @@ checkout and `<scratch>` the session's scratch directory.
 - `AGENTS.md`: hard rules, "Working in this repo", "Conventions", "Commands",
   "Before calling it done"
 - `.helen/skills/remote/use-a-worktree/SKILL.md`,
-  `.helen/skills/extensions/use-a-worktree.md`, `.agents/skills/ship/SKILL.md`,
-  `.agents/skills/ship/side-flows.md`, `.agents/skills/wiki-sync/SKILL.md`,
+  `.helen/skills/extensions/use-a-worktree.md`, `.helen/skills/remote/ship/SKILL.md`,
+  `.helen/skills/extensions/ship.md`, `.agents/skills/wiki-sync/SKILL.md`,
   `.agents/skills/propose-issue/SKILL.md`
-- `.helen/skills/remote/use-a-worktree/scripts/worktree.py`, `.agents/scripts/ship.py`,
+- `.helen/skills/remote/use-a-worktree/scripts/worktree.py`,
+  `.helen/skills/remote/ship/scripts/ship.py`, `.agents/scripts/ship.py`,
   `.agents/scripts/agent.just`
 - `.agents/settings.json`, `.agents/hooks/session-start.sh`
 - `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`

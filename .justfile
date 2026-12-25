@@ -355,7 +355,7 @@ preflight-mirror-test:
 # with no second edit. `check` forces every host's toplevel and home, darwin
 # included (flake/modules/checks.nix). Limits for a small machine:
 # PREFLIGHT_JOBS, PREFLIGHT_NIX_JOBS (the script's header lists them).
-# wiki-lint + tests + check + modules + lint in one shot -- the ship skill's step 0
+# wiki-lint + tests + check + modules + lint in one shot -- the ship skill's step 1
 preflight:
     @python3 .agents/scripts/preflight-brief.py
 

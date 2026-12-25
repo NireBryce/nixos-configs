@@ -12,7 +12,7 @@
 # the inline version it replaced was exactly that shape. Deliberately
 # echo-only and never fails: CI has no hooksPath and preflight must stay
 # green there. preflight-brief.py prints NOTE lines from a step's output,
-# so this reaches the ship skill's step-0 tool too.
+# so this reaches the ship skill's step-1 tool too.
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0

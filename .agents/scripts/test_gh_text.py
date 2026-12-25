@@ -25,6 +25,10 @@ if a[:2] == ["repo", "view"]:
     print(st.get("owner", "owner")); sys.exit(0)
 if a[0] == "api":
     path = a[1].split("?")[0].split("/", 3)[3]
+    if path in st.get("fail_once", []):
+        st["fail_once"].remove(path)
+        json.dump(st, open(os.environ["FAKE_STATE"], "w"))
+        sys.exit(1)
     if st.get("api_rc") or path not in st["paths"]:
         print("api failed", file=sys.stderr); sys.exit(1)
     print(json.dumps(st["paths"][path])); sys.exit(0)
@@ -65,7 +69,7 @@ class Base(unittest.TestCase):
     def run_text(self, kind, paths, *args, **state):
         self.state.write_text(json.dumps(dict(paths=paths, **state)))
         env = dict(os.environ, PATH=f"{self.t / 'bin'}:{os.environ['PATH']}",
-                   FAKE_STATE=str(self.state))
+                   FAKE_STATE=str(self.state), GH_TEXT_RETRY_SECONDS="0")
         return subprocess.run([sys.executable, str(SCRIPT), kind, "7", *args],
                               env=env, text=True, capture_output=True)
 
@@ -126,6 +130,28 @@ class PullRequest(Base):
         result = self.run_text("pr", paths)
         self.assertNotIn("ci says", result.stdout)
         self.assertIn("0 comment(s)", result.stdout)
+
+    def test_reviews_with_nothing_to_read_are_left_out(self):
+        def review(entry_id, state, body=""):
+            return {"id": entry_id, "state": state, "body": body,
+                    "user": person("stranger"),
+                    "submitted_at": "2026-12-15T02:00:00Z"}
+        result = self.run_text("pr", self.paths(**{"pulls/7/reviews": [
+            review(1, "COMMENTED"), review(2, "PENDING", "draft"),
+            review(3, "DISMISSED", "old"), review(4, "APPROVED")]}))
+        self.assertIn("1 comment(s)", result.stdout)
+        self.assertIn("review APPROVED by stranger", result.stdout)
+
+    def test_unreadable_feedback_exits_1(self):
+        paths = self.paths()
+        del paths["pulls/7/reviews"]
+        result = self.run_text("pr", paths)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("could not read the PR's review feedback", result.stderr)
+
+    def test_a_read_that_fails_once_is_tried_again(self):
+        result = self.run_text("pr", self.paths(), fail_once=["pulls/7/reviews"])
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_an_unknown_owner_fences_everyone(self):
         result = self.run_text("pr", self.paths(), owner_rc=1)

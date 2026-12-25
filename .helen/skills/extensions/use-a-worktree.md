@@ -6,7 +6,7 @@
   directory in the repo. It is the same script with the same arguments.
 - Branch from `origin/experimental` (skill `ship`). `.helen/config.toml` sets
   it, so leave `<base>` out. Name the branch `<type>/<name>` with a type skill
-  `ship` step 1 lists.
+  `ship` step 3 lists.
 - Leave `--root` out too. The default, `.claude/worktrees/`, is ignored by git
   here, and `EnterWorktree` can switch into it. A session entered in one
   worktree is refused when it runs git against another checkout, so make the

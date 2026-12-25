@@ -2,7 +2,7 @@ name: flake-check
 
 # Runs `just preflight` -- the recipe itself, not a copy of its steps --
 # so what gates a PR is exactly what any session runs by hand before
-# opening one (the ship skill's step 0), automated instead of relying on
+# opening one (the ship skill's step 1), automated instead of relying on
 # that being remembered. Until 2026-09-29 this file listed preflight's
 # steps a second time by hand; `just preflight-mirror-test` diffed the
 # two lists. It now holds the opposite in place: this workflow must call

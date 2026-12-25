@@ -1,6 +1,6 @@
 # Conventions & workflow
 
-_Last modified: 2026-10-30_
+_Last modified: 2026-12-25_
 
 ## Contents
 
@@ -30,7 +30,8 @@ as a second recipe, not a flag, and errors).
 
 ## Landing changes on `experimental`
 
-Skill `ship` (`.agents/skills/ship/SKILL.md`) — branch → PR → one
+Skill `ship` (`.agents/skills/ship/SKILL.md`, from helen, with
+`.helen/skills/extensions/ship.md`) — branch → PR → one
 confirmation covering both → merge → delete-branch (two asks until
 2026-09-05). The mechanical steps are `just agent commit`, `just agent
 preflight-each`, `just agent pr <body-file>`, `just agent ship-ready <pr>`

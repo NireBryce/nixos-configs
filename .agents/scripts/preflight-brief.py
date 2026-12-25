@@ -3,7 +3,7 @@
 step instead of preflight's few hundred, and in the time of its slowest
 step instead of the sum of all of them. Replaces the
 `just preflight 2>&1 | grep -E "^OK|FAIL|all checks|..." | tail` agents
-kept hand-writing to skim it (skill ship, step 0).
+kept hand-writing to skim it (skill ship, step 1).
 
 The steps are the ones in flake/scripts/preflight-steps.toml, which is also
 what `just preflight` runs (this script is the recipe's body), so a step

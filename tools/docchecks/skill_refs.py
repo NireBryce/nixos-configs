@@ -1,6 +1,6 @@
 """skill-refs: "`skill` step N" references checked against that skill's steps.
 
-A skill cites another skill's step by number ("`ship` step 0", "step 8 of
+A skill cites another skill's step by number ("`ship` step 1", "step 8 of
 `new-homelab-service`"). Renumbering the target leaves the citation
 pointing at a different step, or at none, and nothing notices. This check
 resolves each citation of an existing skill against the numbered steps in

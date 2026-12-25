@@ -47,7 +47,7 @@ left on the PR and refuses until it is re-run with `--feedback KEY`, a short
 hash of exactly that set. `ship-land` takes the same key and refuses if the set
 has changed since, the way it refuses a moved head.
 
-Where: `.agents/scripts/ship.py`
+Where: `.helen/skills/remote/ship/scripts/ship.py`
 Anchor: `def feedback_key`
 
 ### Task report

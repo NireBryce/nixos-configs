@@ -120,7 +120,7 @@ that remain are the skills you did not convert.
 
 ### 7. Run the preflight
 
-- Run `just agent preflight-brief` (skill `ship`, step 0).
+- Run `just agent preflight-brief` (skill `ship`, step 1).
 - Skills named in other files are checked, so a rename shows up here.
 
 ### 8. Ship
@@ -168,4 +168,4 @@ it is not one of the steps.
 `new-skill`, `boyscouting`, `boyscouting-all`, `trim-docs`, `use-a-worktree`,
 `ship`, `propose-issue`.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-25_

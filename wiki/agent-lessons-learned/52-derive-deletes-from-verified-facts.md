@@ -1,6 +1,6 @@
 # 52. A step that deletes by name takes the name from verified facts
 
-_Last modified: 2026-12-24_
+_Last modified: 2026-12-25_
 
 ## Index entry
 
@@ -37,6 +37,6 @@ fail on the old code.
 ## Related
 
 §15 (commit hygiene), §22 (before believing a zero, show the query can
-return non-zero). Enforced in `.agents/scripts/ship.py` (`gate_problems`),
+return non-zero). Enforced in `.helen/skills/remote/ship/scripts/ship.py` (`shape_problems`),
 `.helen/skills/remote/use-a-worktree/scripts/worktree.py`
 (`protected_branches`) and their tests.

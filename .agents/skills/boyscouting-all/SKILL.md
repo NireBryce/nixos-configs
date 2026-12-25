@@ -40,7 +40,7 @@ The diff will not be small, so each hunk must be independently justifiable and q
 2. **Search.** Grep for the shapes `boyscouting` lists: unused bindings, TODO/FIXME older than the surrounding code, duplicated small blocks, comments referencing moved code. Run `statix` and `deadnix` first (`just preflight` runs them); they catch many Nix cases.
 3. **Check each candidate against the bar.** Send a real bug to `propose-issue`, not this branch.
 4. **Make one commit per logical cleanup**, so a reviewer can revert one without the others. Group only identical mechanical fixes (for example, deadnix's suggested removals).
-5. **Run `just agent preflight-brief`** before shipping (`just wiki-lint` if the diff is docs-only; skill `ship`, step 0).
+5. **Run `just agent preflight-brief`** before shipping (`just wiki-lint` if the diff is docs-only; skill `ship`, step 1).
 6. **Run `ship`**: one branch, one PR. Describe the scope and the kinds of fix, not just "cleanup".
 
 ## Calibrate
@@ -57,4 +57,4 @@ If step 4 gives more than a handful of commits, the sweep found real work. Split
 
 `boyscouting`, `propose-issue`, `use-a-worktree`, `ship`.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-25_
