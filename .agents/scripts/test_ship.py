@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Offline fixtures for ship.py: opening a PR against a fake `gh` on PATH, in
+"""Offline fixtures for ship.py: the checks before a PR is opened, and opening it
+through helen's script (tested in helen) against a fake `gh` on PATH, in
 throwaway git repos with a bare `origin`, and commit's pathspec, branch
 refusal and trailer handling in a temp repo. Nothing here talks to GitHub.
 Landing is tested in helen. Stdlib only.
@@ -23,12 +24,16 @@ st = json.load(open(os.environ["FAKE_STATE"]))
 with open(os.environ["FAKE_LOG"], "a") as f:
     f.write("gh " + " ".join(sys.argv[1:]) + "\n")
 a = sys.argv[1:]
-pr = st["pr"]
-if a[:2] == ["pr", "view"]:
-    if "-q" in a:
-        print(pr["headRefName"]); sys.exit(0)
-if a[:2] in (["pr", "create"], ["pr", "edit"]):
-    print("https://example/pull/8"); sys.exit(st.get("create_rc", 0))
+if a[0] == "api" and "PATCH" in a:
+    print("https://example/pull/12"); sys.exit(0)
+if a[0] == "api" and a[-2:] == ["--jq", ".head.ref"]:
+    print(st["pr"].get("headRefName", "")); sys.exit(0)
+if a[:4] == ["api", "-X", "GET", "repos/me/mine"]:
+    print('{"default_branch": "experimental"}'); sys.exit(0)
+if a[:4] == ["api", "-X", "GET", "repos/me/mine/pulls"]:
+    print("[]"); sys.exit(0)
+if a[:4] == ["api", "-X", "POST", "repos/me/mine/pulls"]:
+    print('{"number": 8, "html_url": "https://example/pull/8"}'); sys.exit(0)
 sys.exit("fake gh: unhandled " + " ".join(a))
 '''
 
@@ -73,7 +78,8 @@ class Base(unittest.TestCase):
         self.repo = self.t / "repo"
         subprocess.run(["git", "init", "-q", "-b", "experimental",
                         str(self.repo)], check=True)
-        commit(self.repo, "base")
+        (self.repo / ".helen").mkdir()
+        commit(self.repo, ".helen/config.toml", '[ship]\nrepo = "me/mine"\n')
         git(self.repo, "remote", "add", "origin", str(self.origin))
         git(self.repo, "push", "-qu", "origin", "experimental")
 
@@ -160,7 +166,8 @@ class Pr(Base):
             commit(self.repo, f"p{index}")
 
     def creates(self):
-        return [call for call in self.calls() if call.startswith("gh pr create")]
+        return [call for call in self.log.read_text().split("gh api ")
+                if call.startswith("-X POST")]
 
     def test_pushes_and_opens(self):
         self.set_state({})
@@ -171,25 +178,26 @@ class Pr(Base):
         self.assertEqual(git(self.repo, "rev-parse", "--abbrev-ref", "@{u}"),
                          "origin/feat/p")
         self.assertEqual(self.creates(), [
-            "gh pr create --base experimental --head feat/p --title add p0"
-            f" --body-file {self.t / 'body.md'}"])
+            f"-X POST repos/me/mine/pulls -f title=add p0 -f body={self.GOOD}"
+            " -f base=experimental -f head=feat/p\n"])
 
     def test_several_commits_need_title(self):
         self.set_state({})
         self.local_feature(commit_count=2)
         result = self.ship("pr", self.body())
         self.assertEqual(result.returncode, 1)
-        self.assertIn("pass --title", result.stderr)
+        self.assertIn("pass --title", result.stdout)
+        self.assertFalse(self.remote_has("feat/p"))
         self.assertEqual(self.creates(), [])
         result = self.ship("pr", self.body(), "--title", "feat: two")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("--title feat: two", self.creates()[0])
+        self.assertIn("title=feat: two", self.creates()[0])
 
     def test_protected_branch_refused(self):
         self.set_state({})
         result = self.ship("pr", self.body())  # on experimental
         self.assertEqual(result.returncode, 1)
-        self.assertIn("refusing on experimental", result.stderr)
+        self.assertIn("refusing: experimental is a branch", result.stdout)
         self.assertEqual(self.creates(), [])
 
     def test_disclosure_required_at_top(self):
@@ -313,8 +321,9 @@ class Pr(Base):
         result = self.ship("pr", self.body(), "--edit", "12")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.calls(), [
-            "gh pr view 12 --json headRefName -q .headRefName",
-            f"gh pr edit 12 --body-file {self.t / 'body.md'}"])
+            "gh api repos/{owner}/{repo}/pulls/12 --jq .head.ref",
+            "gh api -X PATCH repos/{owner}/{repo}/pulls/12"
+            f" -F body=@{self.t / 'body.md'} --jq .html_url"])
 
     def test_edit_on_the_head_branch_checks_the_extraction_line(self):
         self.feature_adding(".agents/skills/demo/SKILL.md")
@@ -322,7 +331,7 @@ class Pr(Base):
         result = self.ship("pr", self.body(), "--edit", "12")
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("`Extraction:` line", result.stdout)
-        self.assertEqual([call for call in self.calls() if "pr edit" in call], [])
+        self.assertEqual([call for call in self.calls() if "PATCH" in call], [])
 
     def test_edit_from_another_branch_does_not_check_it(self):
         self.feature_adding(".agents/skills/demo/SKILL.md")

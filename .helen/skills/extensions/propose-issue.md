@@ -2,8 +2,8 @@
 
 **Needs:** bash-guards
 
-- **Search with `just threads "<keywords>"`** in place of the skill's `gh issue
-  list`. It searches GitHub issues, `wiki/` and
+- **Search with `just threads "<keywords>"`** in place of the skill's search for
+  issues. It searches GitHub issues, `wiki/` and
   `_loose-ends/bugs-pending-submission/` in one pass, and fences issue titles,
   which other people write. Also grep `AGENTS.md`, which it does not search.
 - Check the draft with `just agent check-draft --title "<title>" --label <label>

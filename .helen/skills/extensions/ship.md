@@ -41,8 +41,9 @@ to a fork or to a remote other than `origin` is an ordinary push, and not this s
 - Run `just agent recurring export`, which sends this host's command shapes to the
   private command log. Report "not set up" or a failure, and go on.
 - Open the PR with `just agent pr <body-file> [--title T]`, and change its body with
-  `--edit <n>`. It pushes with `-u` when the branch has no upstream of its own, and refuses
-  a body without the disclosure line or with a kaomoji.
+  `--edit <n>`. It checks the body, then runs the skill's `ship.py open`. It refuses a body
+  without the disclosure line or with a kaomoji. When the branch has an open PR, push with
+  `git push`.
 - The body starts with `🤖 Co-written by an LLM agent` and needs no closing line. It uses
   the headings of `.github/PULL_REQUEST_TEMPLATE.md`, by "PR bodies" in the style guide.
   An agent's email address stays out of it.

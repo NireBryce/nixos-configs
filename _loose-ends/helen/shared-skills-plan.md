@@ -1,6 +1,6 @@
 # Shared skills in `NireBryce/helen`: plan
 
-_Last modified: 2026-12-24_
+_Last modified: 2026-12-25_
 
 Written 2026-12-14. Delete this note when every plugin in "Plugin split" has
 moved to `NireBryce/helen` and this repo installs it from there, or when the
@@ -107,6 +107,13 @@ The move skill's steps come from these, seen in `use-a-worktree` and
   one trap the skill had missed: Nix only warns about a misspelled `follows`.
 - Before moving a skill, compare the copies in the other repos. The two
   `worktree.py` versions each had something the other lacked.
+- `helen.py add <skill>` lists the skill, removes the old copy and syncs
+  (2026-12-25, [helen PR 17](https://github.com/NireBryce/helen/pull/17)).
+  Write the extension first, from the old text.
+- `gh pr` and `gh issue` are refused in cloud sessions, so a shared skill or
+  script uses `gh api`. One that prints text by other accounts filters it, and
+  this repo's `skill-raw-gh` check fails on a skill that does not (2026-12-25,
+  [helen PR 18](https://github.com/NireBryce/helen/pull/18)).
 - After syncing, grep this repo for the skill's name, its script's name and its
   test file's name. The checks find a missing path, and a lesson whose Home is
   the skill, but not prose that describes the old behavior.
@@ -169,9 +176,18 @@ The move skill's steps come from these, seen in `use-a-worktree` and
    ([helen PR 8](https://github.com/NireBryce/helen/pull/8)), `investigate-bug`
    ([helen PR 9](https://github.com/NireBryce/helen/pull/9)), `fact-hygiene`
    ([helen PR 10](https://github.com/NireBryce/helen/pull/10)), `handoff`
-   ([helen PR 11](https://github.com/NireBryce/helen/pull/11)) and `ship`
-   ([helen PR 12](https://github.com/NireBryce/helen/pull/12)).
-7. Move the remaining skills one per PR, using the move skill and fixing
+   ([helen PR 11](https://github.com/NireBryce/helen/pull/11)), `ship`
+   ([helen PR 12](https://github.com/NireBryce/helen/pull/12)),
+   `explain-tricky-code` ([helen PR 19](https://github.com/NireBryce/helen/pull/19))
+   and `trim-docs` ([helen PR 20](https://github.com/NireBryce/helen/pull/20)).
+   The last two are the first in the `docs-hygiene` plugin. `boyscouting-all`,
+   `task-report` and `planted-defects` moved together
+   ([helen PR 22](https://github.com/NireBryce/helen/pull/22)): the user allowed
+   several skills in one PR (2026-12-25), with one commit for each skill.
+   Next is `wiki-sync`, which becomes `docs-sync` in `helen`, because two other
+   repos have it under that name and not every repo has a wiki (the user,
+   2026-12-25).
+7. Move the remaining skills, one commit per skill, using the move skill and fixing
    it when it gets something wrong. Each PR fixes the wiki pages, `AGENTS.md`
    pointers and `.agents/lessons-map.toml` entries that name a moved skill
    (skill `wiki-sync`).

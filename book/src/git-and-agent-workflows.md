@@ -172,8 +172,9 @@ the merge and the branch deletion.
    `just agent preflight-brief`, and `just agent preflight-each` for a
    multi-commit branch.
 2. Open the PR. Commit with `just agent commit`, write the PR body to a file,
-   and run `just agent pr <body-file>`. It pushes the branch and runs
-   `gh pr create --base experimental`. It refuses on `experimental` or `main`
+   and run `just agent pr <body-file>`. It pushes the branch and opens the PR
+   to `experimental` through `gh api`, so it also works in a cloud session. It
+   refuses on `experimental` or `main`, or when the branch has an open PR,
    and refuses a body missing the [disclosure line](#the-pr-body) or
    containing a kaomoji or text face, or, when the branch adds a skill,
    hook, checker or script, lacking an `Extraction:` line.

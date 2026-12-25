@@ -32,18 +32,17 @@ opened, instead of leaving it to be remembered (2026-12-15: a session added
 several such mechanisms and recorded none). `pr --edit` checks it only when
 the checkout is on the PR's head branch.
 
-`pr`: `gh pr create --base experimental --head <branch> --body-file F`
-for the current branch, after `git push -u origin <branch>` when its
-upstream isn't origin/<branch> (a branch cut from origin/experimental
-tracks the trunk, and a plain push from there is refused) (plain `git push` when it is ahead of one: gh asks where to
-push otherwise, and an agent has no terminal to answer). The title
-defaults to the only commit's subject; several commits need --title.
-Refuses on experimental, main, or a detached HEAD, and refuses a body
-missing the LLM-disclosure line (`🤖 Co-written by an LLM agent`, skill
-ship) before the first `## ` heading --
+`pr`: checks the body, then runs helen's `ship.py open`
+(.helen/skills/remote/ship/scripts/ship.py), which pushes the branch and
+opens the PR to `base` in .helen/config.toml through `gh api`; `gh pr` is
+refused in cloud sessions. The title defaults to the only commit's subject;
+several commits need --title. It refuses, and pushes nothing, on
+experimental, main or a detached HEAD, and when the branch has an open PR.
+`pr` refuses a body missing the LLM-disclosure line (`🤖 Co-written by an
+LLM agent`, skill ship) before the first `## ` heading --
 .github/PULL_REQUEST_TEMPLATE.md asks for it there only. The body goes in
-a file because backticks in an inline --body are executed by the shell.
-`--edit <n>`: `gh pr edit <n> --body-file F` (and --title), same check.
+a file because backticks in an inline body are executed by the shell.
+`--edit <n>`: replaces the body (and --title) through `gh api`, same check.
 """
 import argparse
 import os
@@ -59,6 +58,8 @@ import no_faces  # noqa: E402
 
 BASE = "experimental"
 PROTECTED = {"experimental", "main"}
+HELEN_SHIP = (Path(__file__).resolve().parents[2]
+              / ".helen/skills/remote/ship/scripts/ship.py")
 
 
 def run(cmd, **kw):
@@ -232,7 +233,8 @@ def extraction_problems(body, added):
 
 def edit_is_on_head_branch(pr):
     """True when this checkout is on the branch the PR was opened from."""
-    head = out(["gh", "pr", "view", pr, "--json", "headRefName", "-q", ".headRefName"])
+    head = out(["gh", "api", f"repos/{{owner}}/{{repo}}/pulls/{pr}",
+                "--jq", ".head.ref"])
     return head is not None and head == out(["git", "branch", "--show-current"])
 
 
@@ -268,48 +270,15 @@ def cmd_pr(args):
                 say(f"  - {problem}")
             return 1
     if args.edit:
-        cmd = ["gh", "pr", "edit", args.edit, "--body-file", args.body_file]
+        cmd = ["gh", "api", "-X", "PATCH",
+               f"repos/{{owner}}/{{repo}}/pulls/{args.edit}",
+               "-F", f"body=@{args.body_file}", "--jq", ".html_url"]
+        if args.title:
+            cmd += ["-f", f"title={args.title}"]
+    else:
+        cmd = [sys.executable, str(HELEN_SHIP), "open", args.body_file]
         if args.title:
             cmd += ["--title", args.title]
-        say(f"$ {shlex.join(cmd)}")
-        return run(cmd).returncode
-
-    branch = out(["git", "branch", "--show-current"])
-    if branch is None:
-        sys.exit("not in a git repository")
-    if branch == "":
-        sys.exit("refusing on a detached HEAD: a PR needs a branch")
-    if branch in PROTECTED:
-        sys.exit(f"refusing on {branch}: branch first (git switch -c"
-                 " <feat/...>); a PR is opened from a topic branch")
-    run(["git", "fetch", "-q", "origin"])
-    subjects = (out(["git", "log", "--format=%s", f"origin/{BASE}..HEAD"])
-                or "").splitlines()
-    if not subjects:
-        sys.exit(f"refusing: {branch} has no commits ahead of origin/{BASE}")
-    title = args.title
-    if not title:
-        if len(subjects) > 1:
-            sys.exit(f"{len(subjects)} commits ahead of origin/{BASE}:"
-                     " pass --title")
-        title = subjects[0]
-    # An upstream other than origin/<branch> counts as none: `git switch
-    # -c x origin/experimental` (and worktree add -b) tracks the trunk,
-    # and a plain push there is refused (or worse, aimed at it).
-    if out(["git", "rev-parse", "--abbrev-ref", "--symbolic-full-name",
-            "@{u}"]) != f"origin/{branch}":
-        push = ["git", "push", "-u", "origin", branch]
-    elif out(["git", "rev-list", "--count", "@{u}..HEAD"]) not in ("0", None):
-        push = ["git", "push"]
-    else:
-        push = None
-    if push:
-        say(f"$ {shlex.join(push)}")
-        if run(push).returncode != 0:
-            say("push FAILED; no PR opened")
-            return 1
-    cmd = ["gh", "pr", "create", "--base", BASE, "--head", branch,
-           "--title", title, "--body-file", args.body_file]
     say(f"$ {shlex.join(cmd)}")
     return run(cmd).returncode
 
