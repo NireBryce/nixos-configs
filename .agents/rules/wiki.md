@@ -6,7 +6,7 @@ paths:
 # Editing wiki pages
 
 Start at `wiki/00-INDEX-for-agents.md`, which routes by task. Procedure for a
-change that may have made a page stale: skill `wiki-sync`. New page: skill
+change that may have made a page stale: skill `docs-sync`. New page: skill
 `new-wiki-page`.
 
 ## Long pages: a pair or a Quick facts section

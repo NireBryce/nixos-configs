@@ -15,7 +15,7 @@ similar against
 [wiki/upkeep-and-admin/maintenance-schedule.md](../../../wiki/upkeep-and-admin/maintenance-schedule.md).
 Also use it for any change that introduces or rotates a credential, key, or
 certificate with an expiry, a rotation cadence, or a silent-breakage property:
-update the page in the same change (`wiki-sync`). Secret *values* are out of
+update the page in the same change (`docs-sync`). Secret *values* are out of
 scope (`secrets-hygiene`).
 
 ## Why
@@ -102,7 +102,7 @@ The plaintext is intentional; re-read that section before changing it.
 
 - [wiki/upkeep-and-admin/maintenance-schedule.md](../../../wiki/upkeep-and-admin/maintenance-schedule.md): the page.
 - `secrets-hygiene`: touch secrets without printing plaintext.
-- `wiki-sync`: the general discipline this specializes.
+- `docs-sync`: the general discipline this specializes.
 - `homelab/backup-runbook.md` "Rotating the secrets": the worked rotation procedure this page points to.
 
 _Last modified: 2026-12-15_

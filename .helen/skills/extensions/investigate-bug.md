@@ -21,7 +21,7 @@
 - Without a real `just switch` and a live re-check, a fix is *in the tree*, and not
   *fixed*. Say which in both the issue and the wiki page. "Before calling it done" in
   `AGENTS.md` names the rungs; an undated "verified" means *evaluates*.
-- Record the result with skill `wiki-sync` for a wiki page, and `propose-issue` for a
+- Record the result with skill `docs-sync` for a wiki page, and `propose-issue` for a
   bug that stays open.
 - On 2026-08-24 a ble.sh completion bug was worked out again in hours of work, two days
   after it was written up in `wiki/config-structure/categories/shell-config/blesh.md`

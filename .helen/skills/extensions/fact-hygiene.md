@@ -11,7 +11,7 @@ others. "#6" means item 6 under "Preventing it".
 - **Kind 2:** whether a secret is set, a host is switched, or a service is reachable.
   "State" in `AGENTS.md` is the narrower rule for switch and boot status.
 - **Kind 3:** a host, module, option or secret that a `.nix` comment names. No check
-  reads those mentions: `just modules` covers module renames, and skill `wiki-sync`
+  reads those mentions: `just modules` covers module renames, and skill `docs-sync`
   covers claims in `wiki/`.
 - **Kind 4:** a count of files, modules, subdirectories, hosts, recipes or skills; a
   line count; a kernel, Mesa or package version; a timer, retention, size or timeout.
@@ -28,7 +28,7 @@ others. "#6" means item 6 under "Preventing it".
 - Item 7: search `flake/modules` for the exact name too, and not only `wiki/`. Good
   wording is in `podman.nix`, `hosts.nix` and `invariants.nix` ("since removed").
 - When a claim is wrong, search both `wiki/` and `flake/`, and correct the wiki pages
-  with skill `wiki-sync`. A bug recorded in a comment stays.
+  with skill `docs-sync`. A bug recorded in a comment stays.
 - To find the commit behind a date or a hash, use skill `git-archaeology`.
 
 ## Incidents

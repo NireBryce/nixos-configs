@@ -113,7 +113,7 @@ remind  = "Agent config: a guard's patterns and its test_guards.py fixtures chan
 id        = "wiki-pages"
 paths     = ["wiki/**"]
 rules     = "wiki.md"
-skill     = "wiki-sync"
+skill     = "docs-sync"
 remind_on = "never"
 
 # -- narrower areas ---------------------------------------------------------

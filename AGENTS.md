@@ -49,7 +49,7 @@ reason.
   (Working in this repo)
 - **Say which rung you reached**, never more. (Before calling it done)
 - **A change that makes a wiki page stale fixes it in the same change** —
-  skill `wiki-sync`. (Docs)
+  skill `docs-sync`. (Docs)
 - **Commit trailer `Co-Authored-By: <your agent name>`; prose says "the
   user".** (Conventions)
 
@@ -156,7 +156,7 @@ times (detail: `wiki/meta/memory.md`). Check them before deriving anything.
   deny names the rule it enforces.
 - **Looked up:** the wiki (`wiki/00-INDEX-for-agents.md`), lessons, open threads
   (`just threads "<words>"`), `_loose-ends/` (work awaiting an action).
-- **New knowledge:** config behavior goes in a wiki page (`wiki-sync`), a
+- **New knowledge:** config behavior goes in a wiki page (`docs-sync`), a
   procedure in a skill (`new-skill`), a mistake in a lesson, a waiting task in
   `_loose-ends/`. Chat is not memory.
 
@@ -367,7 +367,7 @@ section only records what they bought. Omit the section when nothing turned
 up; don't write "none".
 
 **Then** run the preflight as skill `ship` step 1 describes (`just
-preflight` is what CI runs), and load skill `wiki-sync` for any wiki page the
+preflight` is what CI runs), and load skill `docs-sync` for any wiki page the
 change made stale.
 
 ## Conventions
@@ -566,7 +566,7 @@ facts` (read that first). Edit both halves of a pair in the same change:
 `.agents/rules/wiki.md`, which Claude Code loads when a `wiki/**` file is read.
 
 A change that makes a wiki page stale corrects it in the same change (skill
-`wiki-sync`; `just wiki-lint` checks the mechanical claims).
+`docs-sync`; `just wiki-lint` checks the mechanical claims).
 `wiki/agent-lessons-learned.md` lists every past mistake as one line. A new
 lesson goes in its Home page as well as that index, and § numbers are never
 renumbered.

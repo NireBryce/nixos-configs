@@ -12,7 +12,7 @@ when_to_use: Creating any new page under wiki, such as a category page, a homela
 
 Use this skill when creating any new page under `wiki/` (a category page for a
 new homelab service, a `homelab/` runbook, a top-level topic page). Do not use
-it for fixing facts on an existing page (`wiki-sync`), tightening prose
+it for fixing facts on an existing page (`docs-sync`), tightening prose
 (`trim-docs`), moving resolved narrative out (`wiki-history-sweep`), or
 writing a skill (`new-skill`).
 
@@ -64,11 +64,11 @@ The steps produce those in the order the checks need them.
 7. **Run `just wiki-lint`.** It checks imports, counts, links, anchors,
    recipes, dates, pair rules and generated tables. Expect no finding for the
    new page. A clean run means the page *evaluates* against the lint, not that
-   its facts are right (`wiki-sync`).
+   its facts are right (`docs-sync`).
 
 ## If something fails
 
-- `just wiki-lint` reports a date problem: dates are absolute (`wiki-sync`'s
+- `just wiki-lint` reports a date problem: dates are absolute (`docs-sync`'s
   edit rules apply). Go back to step 2.
 - Contents blocks appeared on exempt pages (`agent-lessons-learned*`,
   `-for-agents.md`): `gen-contents` run across them adds blocks that should not
@@ -83,6 +83,6 @@ The steps produce those in the order the checks need them.
 
 `wiki/meta/style-guide-wiki.md` (Content shape, Directory hierarchy, Two
 audiences per page) and `wiki/meta/style-guide-wiki-for-agents.md`;
-`wiki-sync`; `trim-docs`; `new-homelab-service` step 9 "docs".
+`docs-sync`; `trim-docs`; `new-homelab-service` step 9 "docs".
 
 _Last modified: 2026-12-20_

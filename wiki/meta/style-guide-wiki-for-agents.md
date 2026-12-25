@@ -138,7 +138,7 @@ belongs in the linked file's own header.
 ## Rotting
 
 Whichever change makes a page stale corrects it in the same change (skill
-`wiki-sync`); only `just wiki-lint` checks links.
+`docs-sync`); only `just wiki-lint` checks links.
 
 **Generated tables** (since 2026-10-01): `<!-- generated:<name> ... -->` …
 `<!-- /generated -->` regions, rewritten by `just wiki-gen`

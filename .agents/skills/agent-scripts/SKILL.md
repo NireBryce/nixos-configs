@@ -136,7 +136,7 @@ branches merged elsewhere belong to `just branches prune`.
    check that it does. A script that reports success has not been tested
    (§1). Then commit it **on its own** in the current branch/PR as
    `feat(agent-scripts): <name>`. Do not open a separate PR.
-4. Skill `wiki-sync` covers naming it on its topic's wiki page. If a skill
+4. Skill `docs-sync` covers naming it on its topic's wiki page. If a skill
    spells out the steps the script replaces (ship's preview, the cleanup),
    point that skill at the script.
 

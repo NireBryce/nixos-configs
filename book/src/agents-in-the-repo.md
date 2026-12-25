@@ -194,7 +194,7 @@ as a host's role). To change a generated fact, change its source and run
 
 **Skills for audits.**
 
-- `wiki-sync`: the end-of-change procedure. Name what changed as facts, grep
+- `docs-sync`: the end-of-change procedure. Name what changed as facts, grep
   the wiki for them, fix each page and its sibling.
 - `docs-audit-all`: a standalone whole-repo accuracy pass. It ranks docs with
   `just agent doc-drift`, splits them across parallel subagents with `just
@@ -274,7 +274,7 @@ repo happens only when the repo owner asks.
 | Rules files | Loaded by path under Claude Code; `rules` lint | Opening them under other harnesses |
 | Skills | Discovery, listing, `skill-files` lint | Loading the skill when it applies |
 | Lessons | Lesson-reminder hook; `lessons` lint | Writing the article, entry, Home rule and map topic |
-| Docs | `wiki-lint` (including its `generated` check) in preflight; edit-check hook | `wiki-sync`, `docs-audit-all`, `wiki-fact-check`, `book-fact-check`, `trim-docs`, `fact-hygiene` |
+| Docs | `wiki-lint` (including its `generated` check) in preflight; edit-check hook | `docs-sync`, `docs-audit-all`, `wiki-fact-check`, `book-fact-check`, `trim-docs`, `fact-hygiene` |
 | Scripts | Helper names at session start | `agent-scripts`; checking `just agent` first |
 | Proposals | None | `boyscouting`, `propose-issue` |
 | Extraction | None | The `extract-*` skills |
@@ -292,7 +292,7 @@ repo happens only when the repo owner asks.
 - `.agents/hooks/session-start.sh`, `.agents/hooks/lesson-reminder-pretooluse.py`,
   `.agents/hooks/edit-check-posttooluse.sh`
 - `.agents/scripts/lessons.py`, `.agents/scripts/book_lint.py`
-- `.agents/skills/`: `new-skill`, `ship`, `wiki-sync`, `docs-audit-all`,
+- `.agents/skills/`: `new-skill`, `ship`, `docs-sync`, `docs-audit-all`,
   `wiki-fact-check`, `book-fact-check`, `trim-docs`, `fact-hygiene`,
   `agent-scripts`, `boyscouting`, `propose-issue`, `extract-agent-tooling`,
   `extract-nix-tooling`, `extract-agent-tooling-all`

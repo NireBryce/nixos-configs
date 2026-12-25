@@ -92,7 +92,7 @@ Run `new-homelab-service`'s ladder (eval, `just modules`, `caddy adapt`, real bu
 
 ## Docs
 
-Run `wiki-sync`, including step 5: three pages below have `-for-agents.md` siblings with the same URL map and traps, and `just wiki-lint` fails if a date moves without its sibling. Likely stale: `wiki/config-structure/categories/reverse-proxy.md`, `tailscale-services/README.md`, the URL map in `wiki/homelab/reaching-services.md`, and any open issue this closes (`gh issue list --search "Tailscale Services"`).
+Run `docs-sync`, including step 4: three pages below have `-for-agents.md` siblings with the same URL map and traps, and `just wiki-lint` fails if a date moves without its sibling. Likely stale: `wiki/config-structure/categories/reverse-proxy.md`, `tailscale-services/README.md`, the URL map in `wiki/homelab/reaching-services.md`, and any open issue this closes (`gh issue list --search "Tailscale Services"`).
 
 ## See also
 

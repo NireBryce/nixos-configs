@@ -73,7 +73,7 @@ moves, and its place can change then.
 | --- | --- |
 | `agent-workflow` | `use-a-worktree`, `ship`, `handoff`, `propose-issue`, `suggest-features`, `review`, `boyscouting`, `boyscouting-all`, `agent-scripts`, `guards-without-hooks`, `new-skill`, `fact-hygiene`, `investigate-bug`, `git-archaeology`, `planted-defects`, `task-report` |
 | `nix-flakes` | `new-flake-input`, `home-manager-dotfiles`, `new-package`, `package-platform-support`, `impermanence-initrd`, `plasma-manager`, plus the Nix traps in `.agents/rules/nix.md` |
-| `docs-hygiene` | `wiki-sync`, `new-wiki-page`, `wiki-fact-check`, `wiki-concepts`, `wiki-history-sweep`, `docs-audit-all`, `book-fact-check`, `trim-docs`, `trim-history`, `explain-tricky-code` |
+| `docs-hygiene` | `docs-sync` (`wiki-sync` here until 2026-12-25), `new-wiki-page`, `wiki-fact-check`, `wiki-concepts`, `wiki-history-sweep`, `docs-audit-all`, `book-fact-check`, `trim-docs`, `trim-history`, `explain-tricky-code` |
 | `secrets-sops` | `secrets-hygiene`, `low-side-secrets`, `triage-flagged-secrets` |
 | stay here | `new-host-config`, `new-homelab-service`, `new-tailscale-service`, `maintenance-schedule`, `keybinding-cheatsheet`, `cod-completions`, `new-flake-module` (about dirs-as-categories and this repo's recipes), `comment-wrap` (wraps `just comment-wrap`) |
 
@@ -184,13 +184,13 @@ The move skill's steps come from these, seen in `use-a-worktree` and
    `task-report` and `planted-defects` moved together
    ([helen PR 22](https://github.com/NireBryce/helen/pull/22)): the user allowed
    several skills in one PR (2026-12-25), with one commit for each skill.
-   Next is `wiki-sync`, which becomes `docs-sync` in `helen`, because two other
-   repos have it under that name and not every repo has a wiki (the user,
-   2026-12-25).
+   `docs-sync` ([helen PR 23](https://github.com/NireBryce/helen/pull/23))
+   replaces `wiki-sync` here. Two other repos had it under that name, and not
+   every repo has a wiki (the user, 2026-12-25).
 7. Move the remaining skills, one commit per skill, using the move skill and fixing
    it when it gets something wrong. Each PR fixes the wiki pages, `AGENTS.md`
    pointers and `.agents/lessons-map.toml` entries that name a moved skill
-   (skill `wiki-sync`).
+   (skill `docs-sync`).
 8. Done 2026-12-24: the `extract-*` skills and
    `_loose-ends/extraction-candidates/` point at `helen` and the move skill.
 9. When every plugin has moved, delete this note, the `_loose-ends/README.md` row for `helen/`, and the

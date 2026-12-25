@@ -5,6 +5,6 @@
   many Nix cases. Group `deadnix`'s suggested removals in one commit.
 - **Checks** for step 5: `just agent preflight-brief`, or `just wiki-lint` when the diff is
   docs only (skill `ship`, step 1).
-- Stale facts in the wiki are for skill `wiki-sync`.
+- Stale facts in the wiki are for skill `docs-sync`.
 - Also delete the reports in `_loose-ends/reports/` whose task is done (skill `task-report`,
   step 5).

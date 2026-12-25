@@ -1,7 +1,7 @@
 # trim-docs in nixos-configs
 
 - **It covers** the wiki, `.agents/skills/*/SKILL.md`, `AGENTS.md` and the notes under
-  `_loose-ends/`. A stale fact is for `wiki-sync`, a new page for `new-wiki-page`, and
+  `_loose-ends/`. A stale fact is for `docs-sync`, a new page for `new-wiki-page`, and
   comments in a module follow `wiki/config-structure/module-style-guide.md`.
 - **Steps 1 and 6:** the checks are `just wiki-lint`. Hard findings must be zero after the
   trim, and REVIEW findings must not have grown.
