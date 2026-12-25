@@ -250,16 +250,17 @@ wiki-gen-test:
 
 # The concept pages (wiki/concepts/): `rotate` moves the oldest entries of
 # recent.md into the glossary once it passes the wiki's word cap; `review`
-# and `suggest` are skill wiki-concepts' Haiku passes (`claude -p`, refused
-# unless the login is a subscription, so no API usage is billed); `brief`,
-# `checked` and `swept` prepare inputs and stamp dates. Details:
-# wiki/meta/scripts/concepts.py's docstring; wiki-lint checks the pages.
+# and `suggest` are skill wiki-concepts' Haiku passes, which do nothing until
+# the user has chosen a route (`--direct`, or `--prompt` for subagents) and
+# never call a model in CI; `brief`, `checked` and `swept` prepare inputs and
+# stamp dates. The script is helen's, and its docstring has the details;
+# wiki-lint checks the pages.
 # Rotate, review, suggest or stamp the wiki's concept entries
 [positional-arguments]
 wiki-concepts *args:
-    python3 wiki/meta/scripts/concepts.py "$@"
+    python3 .helen/skills/remote/wiki-concepts/scripts/concepts.py "$@"
 
-# Fixture tests for concepts.py and its wiki-lint check; pure stdlib; in preflight and CI
+# Fixture tests for the wiki-lint check of the concept pages; pure stdlib; in preflight and CI
 wiki-concepts-test:
     python3 wiki/meta/scripts/test_concepts.py
 

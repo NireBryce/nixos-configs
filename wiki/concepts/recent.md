@@ -1,6 +1,6 @@
 # Recently introduced concepts
 
-_Last modified: 2026-12-20_
+_Last modified: 2026-12-25_
 
 Terms, conventions and mechanisms this repo introduced recently, newest
 first, so a reader who meets one without a definition can look it up. The
@@ -106,9 +106,10 @@ New concepts get an entry on this page. When the page passes the
 long-page word cap, the oldest entries move to the glossary. Each entry's
 `Anchor` must still appear in one of its `Where` files, which wiki-lint
 checks without a model; a Haiku pass checks the meaning of entries
-whose `Checked` date is past the review age (`REVIEW_DAYS`).
+whose `Checked` date is past the review age (`REVIEW_DAYS`), when the user
+agrees to it.
 
-Where: `wiki/meta/scripts/concepts.py`, `tools/docchecks/concepts.py`, `.agents/skills/wiki-concepts/SKILL.md`
+Where: `.helen/skills/remote/wiki-concepts/scripts/concepts.py`, `tools/docchecks/concepts.py`, `.agents/skills/wiki-concepts/SKILL.md`
 Anchor: `REVIEW_DAYS`
 
 ### Related-research section
@@ -163,14 +164,3 @@ names the highest rung reached and claims nothing above it.
 
 Where: `AGENTS.md`
 Anchor: `Say which rung you reached`
-
-### Sibling-reviewed line
-_Introduced: 2026-09-11 · Checked: 2026-12-05_
-
-A dated `_Sibling reviewed:_` line with a reason, written on a
-`-for-agents` sibling when its source changed with nothing to sync. It
-satisfies the siblings check without bumping the sibling's date, which
-would hide a missed edit.
-
-Where: `.agents/rules/wiki.md`
-Anchor: `_Sibling reviewed:_`

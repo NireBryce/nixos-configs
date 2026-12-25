@@ -127,9 +127,9 @@ class Lines(Tree if SOURCE else unittest.TestCase):
                 '## Entries\n\n### One\n_Introduced: 2026-01-01 · '
                 'Checked: 2999-01-01_\n\nText.\n\nWhere: `gone.py`\n'
                 'Anchor: `x`\n\n### Two\n\nNo date line, nor a last newline.')
-        script = REPO / 'wiki' / 'meta' / 'scripts' / 'concepts.py'
-        self.write('wiki/meta/scripts/concepts.py', script.read_text())
         plugin = load('concepts')
+        script = f'{plugin.SCRIPTS}/concepts.py'
+        self.write(script, (REPO / script).read_text())
         shared = plugin._load(REPO)
         self.write(shared.RECENT, page)
         self.write(shared.GLOSSARY, '# G\n\n## Entries\n')
