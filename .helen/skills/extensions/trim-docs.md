@@ -8,7 +8,8 @@
 - **After a big trim**, run `just wiki-restatement`. It shows where the same prose now lives
   in two layers, which is the next session's stale-claim risk.
 - **After any change to a heading**, run `factcheck fix-contents <page>`.
-- **Tone:** `AGENTS.md`, "Write plainly", has the full list.
+- **Tone:** `AGENTS.md`, "Write plainly", has the full list. If shorter text is not the goal,
+  use skill `plain-prose`.
 - **Rung:** say "lint passes, nothing built or run".
 
 ## What lint pins in place

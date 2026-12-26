@@ -1,6 +1,6 @@
 # Writing style guide
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-26_
 
 Rules for text written in this repo: docs, skills, code comments, commit
 messages, PR bodies and issues. The general rules come first. Issue bodies,
@@ -71,6 +71,8 @@ on the text.
   another, no narration of the session. A PR body follows "PR bodies" there:
   a "Why" that states the problem, and every count and claim checked against
   the final diff.
+- Follow skill `plain-prose` before you commit or send text that you wrote. It
+  has the steps for a read-through, which no check does for you.
 - Rewrites of agent text that broke these rules, with the fixed version, are
   in `wiki/llm-aided-dev/claude-language-examples.md`.
 - Keep chat replies short and put long detail where it isn't re-read: the PR
@@ -85,6 +87,9 @@ on the text.
 <!-- /block:write-plainly -->
 
 ## Read-through
+
+Skill `plain-prose` has the steps. It also lists the problems that a search for
+words does not find, with an example of each.
 
 Re-read the text once as the person who will act on it, without your
 session in mind. Rewrite or cut:

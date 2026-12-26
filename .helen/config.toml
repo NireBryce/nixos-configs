@@ -1,6 +1,6 @@
 # Shared skills copied from https://github.com/NireBryce/helen. `just helen
 # sync` writes skills/remote/, lock.json and helen.py; edit those in helen.
-skills = ["boyscouting", "boyscouting-all", "docs-audit-all", "docs-sync", "explain-tricky-code", "fact-hygiene", "git-archaeology", "handoff", "investigate-bug", "new-flake-input", "new-wiki-page", "planted-defects", "propose-issue", "ship", "task-report", "trim-docs", "use-a-worktree", "wiki-concepts", "wiki-fact-check", "wiki-history-sweep"]
+skills = ["boyscouting", "boyscouting-all", "docs-audit-all", "docs-sync", "explain-tricky-code", "fact-hygiene", "git-archaeology", "handoff", "investigate-bug", "new-flake-input", "new-wiki-page", "plain-prose", "planted-defects", "propose-issue", "ship", "task-report", "trim-docs", "use-a-worktree", "wiki-concepts", "wiki-fact-check", "wiki-history-sweep"]
 
 [use-a-worktree]
 base = "origin/experimental"

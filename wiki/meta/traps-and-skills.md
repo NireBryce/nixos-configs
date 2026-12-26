@@ -1,6 +1,6 @@
 # Traps & skills
 
-_Last modified: 2026-11-03_
+_Last modified: 2026-12-26_
 
 [`../../CLAUDE.md`](../../CLAUDE.md)'s "Traps" section has a one-line summary of
 each trap. The full mechanism, code, and worked examples live in the matching
@@ -20,6 +20,7 @@ one-liner.
 | Landing work on `experimental` | `.agents/skills/ship/SKILL.md` |
 | Filing a bug noticed while doing something else | `.agents/skills/propose-issue/SKILL.md` |
 | Checking whether a change left a `wiki/` page stale | `.agents/skills/docs-sync/SKILL.md` |
+| Writing text that others will read, or making text easier to read | `.agents/skills/plain-prose/SKILL.md` |
 | Tightening wiki/skill/AGENTS prose for conciseness | `.agents/skills/trim-docs/SKILL.md` |
 | Compressing a module's history section | `.agents/skills/trim-history/SKILL.md` |
 | Writing a new skill | `.agents/skills/new-skill/SKILL.md` |
