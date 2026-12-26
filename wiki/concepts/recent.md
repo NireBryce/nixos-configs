@@ -1,6 +1,6 @@
 # Recently introduced concepts
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-26_
 
 Terms, conventions and mechanisms this repo introduced recently, newest
 first, so a reader who meets one without a definition can look it up. The
@@ -85,7 +85,7 @@ clear, and keep them out of everything that leaves the transcript.
 `just no-faces`, `.githooks/commit-msg` and `ship.py pr` refuse them. Single
 emoji are not text faces and are not checked.
 
-Where: `flake/scripts/no_faces.py`, `AGENTS.md`
+Where: `.agents/checks/no_faces.py`, `AGENTS.md`
 Anchor: `FACE_GLYPHS`
 
 ### Recent-pages tables

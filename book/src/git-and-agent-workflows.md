@@ -374,7 +374,7 @@ checkout and `<scratch>` the session's scratch directory.
   `.agents/scripts/agent.just`
 - `.agents/settings.json`, `.agents/hooks/session-start.sh`
 - `.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push`
-- `flake/scripts/check_trailers.py`, `flake/scripts/offline_checks.py`,
+- `.agents/checks/check_trailers.py`, `flake/scripts/offline_checks.py`,
   `flake/scripts/with-nix-tools.sh`
 - `.justfile`, `.github/workflows/check.yml`, `.github/PULL_REQUEST_TEMPLATE.md`
 - [18-say-which-rung.md](../../wiki/agent-lessons-learned/18-say-which-rung.md)

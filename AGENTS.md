@@ -12,7 +12,8 @@
 > check` fails on an edit to it, and what is true only here goes in
 > `.helen/skills/extensions/<name>.md` (skill `new-skill`). helen also writes
 > the files that `.helen/*-lock.json` list (the lock-update workflow, templates,
-> two hooks, `.agents/rules/helen/`): change them through `.helen/config.toml`.
+> some hooks, `.agents/checks/`, `.agents/rules/helen/`): change them through
+> `.helen/config.toml`.
 >
 > **Where a harness has a skill-loading tool, load a named skill with it**
 > (Claude Code: the `Skill` tool, by name), not by reading the file. The tool

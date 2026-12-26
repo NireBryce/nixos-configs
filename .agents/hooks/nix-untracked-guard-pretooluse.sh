@@ -1,81 +1,58 @@
 #!/usr/bin/env bash
-# PreToolUse hook (Bash matcher). Warns when a flake-evaluating command runs
-# while untracked .nix files exist: flakes in a git repo ignore untracked
-# files entirely, so a module written minutes ago silently does not exist
-# from the evaluation's point of view -- AGENTS.md, "git add before nix
-# eval". `just modules` catches this at preflight time; this catches it at
-# the moment of the mistake instead, before the wrong result gets read.
+# Written by `helen.py hooks sync` from helen, by [hooks] in helen's
+# config.toml. Change it there: `helen.py check` fails on an edit here.
+# PreToolUse hook for the Bash tool. A flake in a git repository ignores files that git
+# does not track, so a new module does not exist for Nix, and Nix does not say so. This
+# hook warns before a command that evaluates the flake while such a .nix file exists.
 #
-# Warn-only systemMessage, never an ask: untracked .nix files are often
-# deliberate (a scratch experiment, a not-yet-wanted module), and the worst
-# case without the warning is one evaluation trusted too far -- no damage
-# to undo. systemMessage rather than permissionDecision, so the warning is
-# not a silent no-op under an auto permission mode (git-guard's header has
-# the full mechanism).
+# It only warns, because an untracked file can be on purpose, and the command does no harm.
+# It says it once in a session for the same files. When a file is added or removed, it says
+# it again. The state is a file in XDG_RUNTIME_DIR, or in /tmp.
 #
-# The warning is said once per session for the same set of untracked files
-# (state under XDG_RUNTIME_DIR or /tmp, keyed by the payload's session id); a
-# changed set says it again.
+# It reads the text of the command. `nix eval`, `build`, `run`, `develop`, `profile` and
+# `flake`, `nh`, and `just` with one of the `recipes` count. `echo nix eval` counts too:
+# one warning too many does no harm. `nix fmt` and `nix shell` do not count, because they
+# do not evaluate the flake of this repository.
 #
-# Known limits: the match is a string pattern, so `echo nix eval` warns and
-# a flake-ref form like `nix run nixpkgs#hello` warns though it never reads
-# this repo -- over-warning is the safe direction here. `nix fmt` and
-# `nix shell` are left out: they do not evaluate this repo's flake.
-# `nix develop` IS watched -- it evaluates this flake's devShells, lower
-# stakes than a system eval but the same invisibility. A command that
-# evaluates through a script (rebuild.sh under `just build`) is caught via
-# the `just <recipe>` shapes below, not by parsing the script. `just
-# modules` is deliberately excluded: modules.py runs its own untracked
-# check and would double-warn.
+# It needs jq.
 set -euo pipefail
 
-. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
-require_jq nix-untracked-guard "this command was NOT checked for untracked .nix files."
-
-input=$(cat)
-command=$(jq -r '.tool_input.command // empty' <<<"$input")
-
-# `nix` may carry options before its subcommand (`nix --option x y eval`), and
-# `just` may carry `name=value` overrides before the recipe (`just
-# host=nire-cube build`, the form AGENTS.md teaches).
-nix_re='\bnix([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*){0,2})*[[:space:]]+(eval|build|run|develop|profile|flake)\b'
-nh_re='\bnh[[:space:]]+(os|home|d)\b'
-just_re='\bjust([[:space:]]+[A-Za-z_][A-Za-z0-9_-]*=[^[:space:]]*)*[[:space:]]+(build|boot|switch|check|update|diff|fingerprint|fingerprint-home)\b'
-if ! grep -qE "$nix_re|$nh_re|$just_re" <<<"$command"; then
+if ! command -v jq >/dev/null 2>&1; then
+    cat >/dev/null
+    printf '%s\n' '{"systemMessage":"nix-untracked-guard: jq not on PATH, so this command was NOT checked for untracked .nix files. Install jq to re-arm the hook."}'
     exit 0
 fi
 
-# Evaluate against the repo the command would run in -- the tool's cwd, not
-# the project dir, so this stays correct inside a git worktree (where the
-# same untracked rule applies to the worktree's own files).
+recipes="build boot switch check update diff fingerprint fingerprint-home"
+input=$(cat)
+command=$(jq -r '.tool_input.command // empty' <<<"$input")
+
+# Options can come before the subcommand of `nix`, and `name=value` before a recipe.
+nix_re='\bnix([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*){0,2})*[[:space:]]+(eval|build|run|develop|profile|flake)\b'
+nh_re='\bnh[[:space:]]+(os|home|d)\b'
+just_re="\\bjust([[:space:]]+[A-Za-z_][A-Za-z0-9_-]*=[^[:space:]]*)*[[:space:]]+(${recipes// /|})([^[:alnum:]_-]|\$)"
+grep -qE "$nix_re|$nh_re|$just_re" <<<"$command" || exit 0
+
+# The folder that the command runs in, so that it is right in a worktree too.
 cwd=$(jq -r '.cwd // empty' <<<"$input")
 [ -n "$cwd" ] || cwd="${CLAUDE_PROJECT_DIR:-.}"
 root=$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null) || exit 0
-
 untracked=$(git -C "$root" ls-files --others --exclude-standard -- '*.nix')
+[ -n "$untracked" ] || exit 0
 
-# Say it once per session for the same set of files: the warning repeated on
-# every eval is noise once it has been read. The set changing (a file added or
-# removed) says it again. No session id, no memory.
-if [ -n "$untracked" ]; then
-    session=$(jq -r '.session_id // empty' <<<"$input")
-    session=${session//[^A-Za-z0-9_-]/}
-    if [ -n "$session" ]; then
-        state="${XDG_RUNTIME_DIR:-/tmp}/nix-untracked-guard-$session"
-        fingerprint=$(cksum <<<"$untracked")
-        if [ -f "$state" ] && [ "$(cat "$state")" = "$fingerprint" ]; then
-            exit 0
-        fi
-        printf '%s\n' "$fingerprint" >"$state" 2>/dev/null || true
+session=$(jq -r '.session_id // empty' <<<"$input")
+session=${session//[^A-Za-z0-9_-]/}
+if [ -n "$session" ]; then
+    state="${XDG_RUNTIME_DIR:-/tmp}/nix-untracked-guard-$session"
+    fingerprint=$(cksum <<<"$untracked")
+    if [ -f "$state" ] && [ "$(cat "$state")" = "$fingerprint" ]; then
+        exit 0
     fi
+    printf '%s\n' "$fingerprint" 2>/dev/null >"$state" || true
 fi
-if [ -n "$untracked" ]; then
-    count=$(wc -l <<<"$untracked")
-    # systemMessage reaches only the human (Claude Code's UI);
-    # hookSpecificOutput.additionalContext is what reaches the model. Hence both.
-    jq -n --arg count "$count" --arg first "$(head -n 1 <<<"$untracked")" \
-        '("UNTRACKED .nix FILES (" + $count + ", e.g. " + $first + "): flakes ignore untracked files, so anything not git-added is invisible to this evaluation -- git add before trusting its result (AGENTS.md, \"git add before nix eval\").") as $m
-         | { systemMessage: ("⚠️  " + $m),
-             hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: $m } }'
-fi
-exit 0
+
+# The systemMessage reaches only the person, and additionalContext only the agent.
+jq -n --arg count "$(grep -c . <<<"$untracked")" --arg first "${untracked%%$'\n'*}" '
+    ("UNTRACKED .nix FILES (" + $count + ", e.g. " + $first + "): a flake ignores files that git does not track, so Nix does not see them. Run git add before you trust the result.") as $message
+    | { systemMessage: ("⚠️  " + $message),
+        hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: $message } }'

@@ -1620,6 +1620,56 @@ class JustGuardPreToolUse(GuardCase):
                     "printf '%s\\n' \"it's just text\" > /tmp/m.txt"):
             self.assertPass(self.script, cmd, cwd=REPO)
 
+@unittest.skipUnless(shutil.which("jq"), "the hooks need jq")
+class GuardCheck(unittest.TestCase):
+    """`just agent guard-check`: helen's script can ask every Bash hook that
+    settings.json has. A hook that it cannot run gives status 4."""
+    script = REPO / ".helen/skills/remote/guards-without-hooks/scripts/guard_check.py"
+
+    def check(self, command):
+        return subprocess.run(
+            [sys.executable, str(self.script), "--repo", str(REPO), "--", command],
+            capture_output=True, text=True, timeout=60, check=False)
+
+    def test_every_hook_is_asked(self):
+        result = self.check("ls")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_denied_command(self):
+        result = self.check("git push origin main")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+
+
+class CommitMsgFaces(unittest.TestCase):
+    """commit-msg in a repo without .agents/checks/no_faces.py, as in a worktree
+    on a branch older than the script (core.hooksPath is shared by every
+    worktree). The hook uses the copy of its own checkout."""
+
+    def run_hook(self, text):
+        with tempfile.TemporaryDirectory() as tmp:
+            environment = {"PATH": os.environ["PATH"], "HOME": tmp,
+                           "GIT_CONFIG_GLOBAL": os.devnull,
+                           "GIT_CONFIG_NOSYSTEM": "1"}
+            subprocess.run(["git", "init", "-q", tmp], check=True,
+                           env=environment)
+            message = pathlib.Path(tmp) / "COMMIT_EDITMSG"
+            message.write_text(text, encoding="utf-8")
+            return subprocess.run(
+                ["bash", str(GIT_HOOKS / "commit-msg"), str(message)],
+                cwd=tmp, env=environment, capture_output=True, text=True,
+                check=False)
+
+    def test_passes_a_clean_message_without_the_script_in_the_tree(self):
+        result = self.run_hook("fix: the thing\n\nbody\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_still_refuses_a_face_without_the_script_in_the_tree(self):
+        face = "^" + "_^"
+        result = self.run_hook(f"fix: the thing {face}\n")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(face, result.stderr)
+
+
 class CommitMsgHook(unittest.TestCase):
     script = GIT_HOOKS / "commit-msg"
 

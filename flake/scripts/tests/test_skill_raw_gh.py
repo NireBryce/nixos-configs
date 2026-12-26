@@ -70,6 +70,18 @@ class CheckTests(unittest.TestCase):
         self.skill('Read it with `gh pr view 7 --comments`.')
         self.assertEqual([finding.tag for finding in self.findings()], ['RAW GH'])
 
+    def test_a_name_in_the_output_of_jq_passes(self):
+        self.skill("gh api repos/a/b --jq '{fork: .fork, issues: .has_issues}'")
+        self.assertEqual(self.findings(), [])
+
+    def test_each_way_to_ask_for_the_text_fails(self):
+        for path in ('repos/a/b/issues/7/comments', 'repos/a/b/pulls/7/reviews',
+                     'repos/a/b/issues', "search/issues -f q='x'",
+                     "graphql -f query='{ comments(first: 9) }'",
+                     "repos/a/b --jq '{issues: .has_issues, x: .comments}'"):
+            self.skill(f'gh api {path}')
+            self.assertEqual(len(self.findings()), 1, path)
+
     def test_issue_view_fails(self):
         self.skill('Check with `gh issue view 12`.')
         self.assertEqual(len(self.findings()), 1)

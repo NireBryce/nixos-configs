@@ -15,7 +15,8 @@ Hard finding (a run fails):
   (pipe any output through it) or `just threads`.
 
 Structured reads that print no free text (`gh pr view <n> --json state`) are
-not flagged.
+not flagged. Neither is a name in the output of `--jq`, as in
+`{issues: .has_issues}`.
 """
 import re
 
@@ -26,7 +27,7 @@ SEE = 'skill `new-skill`'
 RAW = re.compile(
     r'gh (?:pr view[^\n`]*--comments'
     r'|issue view'
-    r'|api [^\n`]*(?:comments|reviews|issues)'
+    r'|api [^\n`]*(?<!\w)(?:comments|reviews|issues)(?!\w|:)'
     r'|run view[^\n`]*--log)')
 FENCED = re.compile(r'gh-text|untrusted|just threads')
 

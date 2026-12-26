@@ -1,6 +1,6 @@
 # Shared skills copied from https://github.com/NireBryce/helen. `just helen
 # sync` writes skills/remote/, lock.json and helen.py; edit those in helen.
-skills = ["boyscouting", "boyscouting-all", "docs-audit-all", "docs-sync", "explain-tricky-code", "fact-hygiene", "git-archaeology", "handoff", "investigate-bug", "new-flake-input", "new-wiki-page", "plain-prose", "planted-defects", "propose-issue", "ship", "task-report", "trim-docs", "use-a-worktree", "wiki-concepts", "wiki-fact-check", "wiki-history-sweep"]
+skills = ["boyscouting", "boyscouting-all", "docs-audit-all", "docs-sync", "explain-tricky-code", "fact-hygiene", "git-archaeology", "guards-without-hooks", "handoff", "investigate-bug", "maintenance-schedule", "new-flake-input", "new-wiki-page", "plain-prose", "planted-defects", "propose-issue", "ship", "suggest-features", "task-report", "trim-docs", "use-a-worktree", "wiki-concepts", "wiki-fact-check", "wiki-history-sweep"]
 
 [use-a-worktree]
 base = "origin/experimental"
@@ -51,9 +51,9 @@ areas = ["config-structure", "homelab", "experiments", "agent-lessons-learned"]
 private = ["nire", "elly", "durandal", "tenacity", "lysithea", "ts-cube",
            "ts-hive", "moose-micro", "infra-notes"]
 
-# What follows is written by helen into .github/, .agents/hooks/ and
-# .agents/rules/helen/. Change it here, run `just helen <table> compare`, then
-# `just helen <table> sync`.
+# What follows is written by helen into .github/, .agents/hooks/,
+# .agents/checks/ and .agents/rules/helen/. Change it here, run `just helen
+# <table> compare`, then `just helen <table> sync`.
 
 # `pins` is on: helen also sets the version of each action in check.yml and
 # book.yml.
@@ -130,7 +130,7 @@ links = """
   about: Topic index over the repo's own docs -- check whether a page already covers it."""
 
 [hooks]
-scripts = ["git-guard", "session-start"]
+scripts = ["choices-reminder", "git-guard", "nix-untracked", "session-start", "untrusted-output"]
 
 [hooks.git-guard]
 trunks = "main experimental"
@@ -139,5 +139,22 @@ message-commands = ["just agent commit"]
 [hooks.session-start]
 trunk = "experimental"
 
+[hooks.choices-reminder]
+changing-commands = ["just switch", "just boot"]
+
+# `just modules` is not in the list: modules.py has its own check for untracked files.
+[hooks.nix-untracked]
+recipes = "build boot switch check update diff fingerprint fingerprint-home"
+
+[hooks.untrusted-output]
+readers = ["just threads", "just agent journal"]
+filters = ["just agent untrusted", "untrusted.py"]
+
 [rules]
 topics = ["nix", "scripts"]
+
+[checks]
+names = ["no-faces", "short-names", "trailers"]
+
+[checks.short-names]
+baseline = "flake/scripts/short-names-baseline.json"
