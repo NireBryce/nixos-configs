@@ -33,7 +33,6 @@
                     # closure / derivation inspection
                     nix-tree
                     nix-diff
-                    nix-du
                     # fetcher calls from repository URLs
                     nurl
                 ];

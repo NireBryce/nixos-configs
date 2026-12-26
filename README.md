@@ -86,7 +86,7 @@ Dev shells
 ----------
 
 The Nix tooling for working on this repo (nixd, nil, nixfmt, statix,
-deadnix, nix-tree, nix-diff, nix-du, nurl) isn't installed on the hosts.
+deadnix, nix-tree, nix-diff, nurl) isn't installed on the hosts.
 Run `nix develop ./flake` from the repo root to get it
 (`flake/modules/dev-shell.nix`). `just lint` enters that shell by itself
 when statix and deadnix aren't on PATH.
