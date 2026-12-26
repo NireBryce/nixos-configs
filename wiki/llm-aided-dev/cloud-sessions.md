@@ -1,6 +1,6 @@
 # Claude Code cloud sessions: plan and runbook
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-26_
 
 What to set up so a repo works well when the agent runs in a Claude Code
 cloud session (claude.ai/code, or the app driving a remote container)
@@ -29,9 +29,9 @@ polymorph and this repo; the tracking issue is
 
 | thing | in a cloud session | so |
 |---|---|---|
-| remote branch delete (`git push origin --delete`) | the git proxy answers HTTP 403; the GitHub MCP tools have no delete-branch call | turn on GitHub's auto-delete of head branches |
-| `just` | not installed | setup script: `pip install rust-just` |
-| `nix` | present, cannot fetch flake inputs (AGENTS.md, "Commands") | `nix eval`/`build`/`flake check` rungs are CI's; the git hooks degrade to `offline_checks.py` |
+| remote branch delete (`git push origin --delete`) | the git proxy answers HTTP 403. Claude Code's [documentation](https://code.claude.com/docs/en/cloud-environments) says that it rejects branch deletions, and names no setting for it (2026-12-26) | turn on GitHub's auto-delete of head branches. The user deletes a branch that never merged |
+| `just` | not installed | setup script: `pip install rust-just`. Where nix can fetch the flake inputs, `nix develop ./flake --command just <recipe>` works too (2026-12-26) |
+| `nix` | present. Whether it can fetch the flake inputs differs: it got HTTP 403 on 2026-10-31, and on 2026-12-26 a session ran the whole `just preflight` | try `nix develop ./flake --command true` first. If it fails, `nix eval`/`build`/`flake check` rungs are CI's, and the git hooks degrade to `offline_checks.py` |
 | pre-push hook (`offline_checks.py preflight`) | failed on 2026-10-31: `flake/scripts/tests/test_orphan_gate.py` skips only when `nix` is absent, and here `nix` is present but its input downloads get HTTP 403. Since 2026-12-16 the offline set skips it (`NEEDS_NIX`); not yet run in a cloud session | if it still fails, push with `--no-verify` after reading the failure; [#617](https://github.com/NireBryce/nixos-configs/issues/617) tracks it |
 | `gh` | `gh api` works on REST paths; `gh pr`, `gh issue` and `gh repo view` answer HTTP 403, because they use GraphQL (2026-12-25) | a script or recipe uses `gh api`; `just threads`, `just close-fixed` and the `just agent` helpers do since [#830](https://github.com/NireBryce/nixos-configs/issues/830). Issues linked to a PR on the web page can't be read there |
 | repo `.claude/settings.json` (hooks, `attribution.commit`) | likely not loaded when the session starts above the repos | CI trailer check is the layer that holds; setup script wires `core.hooksPath` |
@@ -40,23 +40,24 @@ polymorph and this repo; the tracking issue is
 
 ## Plan
 
-Status as of 2026-10-31. A row is done when its runbook step is applied
-and [4. Check it](#4-check-it) passes for that repo.
+Status as of 2026-12-26 for this repo and polymorph, and as of 2026-10-31 for
+factcheck. A row is done when its runbook step is applied and
+[4. Check it](#4-check-it) passes for that repo. In polymorph, the commands of
+that check for `just` and the hooks path have not been run in a new session.
 
 | step | nixos-configs | factcheck | polymorph |
 |---|---|---|---|
-| 1. auto-delete head branches | on | **to do** | **to do** |
+| 1. auto-delete head branches | on | **to do** | on |
 | 1. Claude GitHub App installed | yes | yes | yes |
 | 2. setup script (`just`, hooks path) | **to do** (one per environment, covers all three) | | |
-| 3. `.agents/settings.json` with `attribution.commit` | yes | yes | **to do** |
-| 3. SessionStart hook | yes | yes | **to do** |
-| 3. `.githooks/commit-msg` | yes | yes | **to do** |
-| 3. CI trailer check over a PR's commits | yes (`check.yml`) | yes (`ci.yml`) | **to do** |
+| 3. `.agents/settings.json` with `attribution.commit` | yes | yes | yes |
+| 3. SessionStart hook | yes | yes | yes |
+| 3. `.githooks/commit-msg` | yes | yes | yes |
+| 3. CI trailer check over a PR's commits | yes (`check.yml`) | yes (`ci.yml`) | yes (`check.yml`) |
 | 3. `.claude/` a real directory of symlinks | yes | yes | yes |
 
-Order: step 1 and step 2 first (settings only, no PR, and they fix every
-session at once), then polymorph's step 3 as one PR there, copied from
-factcheck's files. A new repo starts from the runbook.
+What is left is step 1 for factcheck and step 2 (settings only, no PR, and they
+fix every session at once). A new repo starts from the runbook.
 
 ## Runbook: one repo
 

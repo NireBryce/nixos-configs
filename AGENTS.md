@@ -500,10 +500,10 @@ read-only and only meaningful when run on the host they check.
 `.agents/settings.json` pre-approves a few read-only recipes; what may join
 them: `.agents/rules/agent-config.md`.
 
-**With no usable nix** (a Claude Code cloud container has nix but can't fetch
-the flake inputs, and has no `just` until its setup script installs it), the
-git hooks run `flake/scripts/offline_checks.py` instead of failing, and say
-what they left to CI. Run the same set by hand with `python3
+**With no usable nix** (some Claude Code cloud containers have nix but can't
+fetch the flake inputs, and none has `just` until its setup script installs
+it), the git hooks run `flake/scripts/offline_checks.py` instead of failing, and
+say what they left to CI. Run the same set by hand with `python3
 flake/scripts/offline_checks.py preflight` (what `just preflight-offline`
 runs). That set skips `test_orphan_gate.py`, which needs to fetch the flake
 inputs; it has not yet been run in a cloud session (issue #617).
