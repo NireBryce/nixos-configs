@@ -1,6 +1,6 @@
 # Claude language examples
 
-_Last modified: 2026-12-22_
+_Last modified: 2026-12-26_
 
 Pairs of text as an agent wrote it and as it should read. Each pair names
 the habit it shows. Add a pair when a reviewer or the user rewrites agent
@@ -17,6 +17,12 @@ in AGENTS.md "Write plainly" and [the writing style guide](writing-style-guide.m
 - [A vague time and a vague noun](#a-vague-time-and-a-vague-noun)
 - [A reason told as one consumer's wish](#a-reason-told-as-one-consumers-wish)
 - [A problem stated as if the tool still has it](#a-problem-stated-as-if-the-tool-still-has-it)
+- [A sentence the reader has to decode](#a-sentence-the-reader-has-to-decode)
+- [A pronoun whose referent is out of sight](#a-pronoun-whose-referent-is-out-of-sight)
+- [A saying in place of an instruction](#a-saying-in-place-of-an-instruction)
+- [A contrast that adds nothing](#a-contrast-that-adds-nothing)
+- [A sentence that needs its heading](#a-sentence-that-needs-its-heading)
+- [A term used before it is explained](#a-term-used-before-it-is-explained)
 
 ## Quick facts
 
@@ -33,6 +39,14 @@ Each habit below has its before and after further down.
   does.
 - When a tool reports a problem, don't write that nothing does. Name what
   stays silent, or write "without the tool".
+- Say directly what happens and why, so that the reader does not have to
+  work it out.
+- Repeat the noun when "it", "neither" or "the others" refers to an
+  earlier sentence.
+- Write the instruction, not a saying that implies it.
+- Drop "and not Y" when "X" already says everything.
+- Write each sentence so that it reads without its heading.
+- Use a term only after you explain it, headings included.
 
 ## A section that only gives provenance
 
@@ -475,3 +489,128 @@ The `links` check
 tests only that the target file exists, so it passes a link whose file
 exists and whose fragment does not; this check reports that link.
 ```
+
+## A sentence the reader has to decode
+
+From helen's manual, in the chapter about sharing hooks. The reader has to
+work out that the hook gives no sign of the problem, and that `check`
+therefore reports it.
+
+Before:
+
+```
+a hook
+that nothing runs looks the same as one that has nothing to say. Take the entry out, and it
+is reported:
+```
+
+After:
+
+```
+`check` also reports a hook that has no entry in the settings, because Claude Code gives
+no error for it. To see this, save the old settings again as `.claude/settings.json`:
+```
+
+The rewrite names the command, the condition and the reason.
+
+## A pronoun whose referent is out of sight
+
+From the guide to adopting helen, in helen's wiki. "Neither" refers to two
+folders in the sentence before it, and "touches" does not say what helen
+leaves alone.
+
+Before:
+
+```
+A skill that only this repository needs goes to `.helen/skills/local/<name>/`, or stays where
+it is in `.agents/skills/`. helen touches neither.
+```
+
+After:
+
+```
+Keep a skill that only your repository needs. You can leave it in `.agents/skills/` or
+move it to `.helen/skills/local/<name>/`. helen does not change skills in either place.
+```
+
+The rewrite says what does not change, and that it is the skills in both
+places.
+
+## A saying in place of an instruction
+
+From helen's wiki, in a list of rules for scripts. The second sentence is
+true, but does not say what to do.
+
+Before:
+
+```
+- Delete only what the script made itself, or what it can prove has landed. The name of a branch
+  proves nothing.
+```
+
+After:
+
+```
+- Delete a branch or a worktree only if the script created it, or if its commits are in
+  the base branch. Do not decide from its name whether a branch was merged.
+```
+
+The rewrite gives the instruction, and says what counts as proof.
+
+## A contrast that adds nothing
+
+From the guide to writing an extension, in helen's wiki. The habit is "X,
+and not Y", where X alone is the whole rule.
+
+Before:
+
+```
+- **Give the command, and not a description of it.** "Run `make ci`" and not "run the usual
+  checks".
+```
+
+After:
+
+```
+- Write the exact command. "Run `make ci`" is clear; "run the usual checks" is not.
+```
+
+The rewrite states the rule once, and shows a good and a bad example.
+
+## A sentence that needs its heading
+
+From helen's manual, under the heading "Network". A reader who skims past
+the heading does not know what "none" is.
+
+Before:
+
+```
+`check` and `list` use none.
+```
+
+After:
+
+```
+`list` and `check` do not use the network.
+```
+
+The rewrite names the network in the sentence.
+
+## A term used before it is explained
+
+A heading from the guide to adopting helen, in helen's wiki. "Kind" is a
+word from helen's code that the page never explains.
+
+Before:
+
+```
+## Then the other kinds
+```
+
+After:
+
+```
+## Add rules, templates, hooks and workflows
+```
+
+The rewrite names the four types of file.
