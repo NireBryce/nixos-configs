@@ -21,7 +21,9 @@ through a quoted heredoc (`<<'EOF'`). Appends `Co-Authored-By: <agent>`
 trailer paragraph already has a Co-Authored-By line (a body line that
 happens to start with one does not count) -- and warns when that one
 carries an email or model, which AGENTS.md's trailer rule forbids. Refuses to
-commit on experimental or main: work lands there only through a PR.
+commit on experimental or main: work lands there only through a PR. Refuses
+a path that was untracked with `git rm --cached` and is still on disk, because
+`git commit -- <path>` would track it again.
 
 Extraction. A PR that adds a skill, hook, checker or script (the paths in
 `WATCHED`; tests excluded) needs an `Extraction:` line in the body, outside
@@ -142,7 +144,35 @@ def cmd_commit(args):
             "or commits only partly. Stage it yourself (`git add -A -- <path>`), "
             "check `git diff --cached --name-only` lists only what you mean, "
             "then `git commit -F <msgfile>` with the trailer in the message.")
+    untracked = undone_untracks(paths)
+    if untracked is None:
+        sys.exit("cannot read the staged deletions from git; nothing was committed")
+    if untracked:
+        listed = ", ".join(untracked[:4]) + (
+            f" and {len(untracked) - 4} more" if len(untracked) > 4 else "")
+        sys.exit(
+            f"refusing: {listed} removed from the index and still on disk, and "
+            "`git commit -- <path>` would track it again. To stop tracking it, "
+            "stage the other paths yourself (`git add -- <other path>`), check "
+            "`git diff --cached --name-only` lists only what you mean, then "
+            "`git commit -F <msgfile>` with the trailer in the message. To "
+            "keep tracking it, `git add` it and run this again.")
     return run(["git", "commit", "-F", "-", "--", *paths], input=msg).returncode
+
+
+def undone_untracks(paths):
+    """The files under `paths` whose deletion is staged and that are still in
+    the work tree, from the top of the repository, or None when git fails.
+    `git commit -- <path>` takes a path from the work tree, so it would add
+    them again without a word (#616)."""
+    top = out(["git", "rev-parse", "--show-toplevel"])
+    # A rename would hide the deletion of its old name.
+    names = out(["git", "diff", "--cached", "--name-only", "-z", "--no-renames",
+                 "--no-relative", "--diff-filter=D", "--", *paths])
+    if top is None or names is None:
+        return None
+    return [name for name in names.split("\0")
+            if name and os.path.lexists(os.path.join(top, name))]
 
 
 def type_changed(path):

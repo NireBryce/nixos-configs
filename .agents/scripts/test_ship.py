@@ -457,6 +457,58 @@ class Commit(Base):
         self.assertEqual(result.returncode, 1)
         self.assertIn("changed type", result.stderr)
 
+    def test_an_untrack_that_the_commit_would_undo_is_refused(self):
+        # `git rm --cached` keeps the files, and `git commit -- <path>` takes
+        # them from the work tree again (#616).
+        (self.repo / "build").mkdir()
+        for name in ("caf\u00e9.txt", "out.txt"):
+            (self.repo / "build" / name).write_text("x\n")
+        git(self.repo, "add", "build")
+        self._commit_only("build")
+        git(self.repo, "rm", "-rq", "--cached", "build")
+        (self.repo / "note").write_text("x\n")
+        git(self.repo, "add", "note")
+        head = git(self.repo, "rev-parse", "HEAD")
+        for cwd, paths in ((self.repo, ("build", "note")),
+                           (self.repo / "build", ("out.txt",))):
+            with self.subTest(paths=paths):
+                result = self.ship("commit", "--", *paths, stdin=self.MSG, cwd=cwd)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("build/out.txt", result.stderr)
+                self.assertIn("still on disk", result.stderr)
+                self.assertEqual(git(self.repo, "rev-parse", "HEAD"), head)
+                self.assertEqual(git(self.repo, "ls-files", "build"), "")
+        # A path that is not part of the untrack can still be committed.
+        result = self.ship("commit", "--", "note", stdin=self.MSG)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.committed(), ["note"])
+
+    def test_an_untracked_file_that_another_one_resembles_is_refused(self):
+        # git shows the pair as a rename, which hides the deletion.
+        text = "".join(f"line {number}\n" for number in range(20))
+        (self.repo / "old").write_text(text)
+        git(self.repo, "add", "old")
+        self._commit_only("old")
+        git(self.repo, "rm", "-q", "--cached", "old")
+        (self.repo / "new").write_text(text)
+        git(self.repo, "add", "new")
+        result = self.ship("commit", "--", "old", "new", stdin=self.MSG)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("still on disk", result.stderr)
+
+    def test_deletions_and_renames_commit(self):
+        for name in ("gone", "before"):
+            (self.repo / name).write_text(f"{name}\n")
+        git(self.repo, "add", "gone", "before")
+        self._commit_only("gone", "before")
+        git(self.repo, "rm", "-q", "gone")
+        git(self.repo, "mv", "before", "after")
+        result = self.ship("commit", "--", "gone", "before", "after",
+                           stdin=self.MSG)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(git(self.repo, "ls-files", "gone", "before", "after"),
+                         "after")
+
     def test_detached_head_refused(self):
         # ship-land leaves a linked worktree detached; a commit there would
         # belong to no branch.
