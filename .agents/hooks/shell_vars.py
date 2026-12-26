@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Written by `helen.py hooks sync` from helen, by [hooks] in helen's
+# config.toml. Change it there: `helen.py check` fails on an edit here.
 """Resolve the shell variables a command assigns at its start, for
 git-guard-pretooluse.sh.
 
@@ -39,7 +41,7 @@ backslash escapes. The assignment lines are dropped from the output: they
 move no repo, and the guard's whitelist does not model them.
 
 When nothing can be resolved, the command is printed unchanged, so the
-guard falls back to asking exactly as before.
+guard falls back to asking.
 
 Usage: shell_vars.py < command   prints the resolved command on stdout.
 """

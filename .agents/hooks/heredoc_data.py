@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Written by `helen.py hooks sync` from helen, by [hooks] in helen's
+# config.toml. Change it there: `helen.py check` fails on an edit here.
 """Drop the body of a heredoc that is only a commit message, for
 git-guard-pretooluse.sh.
 
@@ -6,14 +8,14 @@ The git guard reads the whole command string, heredoc bodies included,
 because a heredoc can be code (`bash <<'EOF'`, `python3 - <<'EOF'`). A
 commit message that quotes a discarding git command, to say what the
 commit fixes, then reads as that command, and on a dirty tree (a commit's
-tree is dirty by definition) the guard denies the commit.
+tree is dirty by definition) the guard would deny the commit.
 
 This removes a heredoc's body and its terminator line only when the line
 that opens it is one of the commands below and nothing else, so the body
 can only become a commit message:
 
-    just agent commit [<args>] <<'WORD'
     git [-C <path>] commit [<args>] (-F -|--file=-|--file -) [<args>] <<'WORD'
+    <a command of the setting `message-commands`> [<args>] <<'WORD'
 
 The delimiter must be quoted (`'WORD'` or `"WORD"`): with a bare WORD the
 shell still expands `$(...)` and backticks in the body, so it is not data.
@@ -33,13 +35,17 @@ import re
 import sys
 
 WORD = r"(?P<quote>['\"])(?P<word>[A-Za-z_][A-Za-z0-9_]*)(?P=quote)"
-# `|| exit [N]` after the delimiter stops the call when the commit fails
-# (AGENTS.md, "Shape a Bash call"); it runs nothing the body reaches.
+# `|| exit [N]` after the delimiter stops the call when the commit fails. It runs
+# nothing that the body reaches.
 EXIT_TAIL = r"(?:[ \t]*\|\|[ \t]*exit(?:[ \t]+[0-9]+)?)?"
 OPENER = re.compile(rf"<<(?P<dash>-?)[ \t]*{WORD}{EXIT_TAIL}[ \t]*$")
 PLAIN_ARG = r"[ \t]+[^ \t|;&()`<>$]+"
+# Commands of this repository that read a commit message from their input and never run
+# it, such as "just commit".
+MESSAGE_COMMANDS = ["just agent commit"]
 MESSAGE_READERS = (
-    re.compile(rf"^[ \t]*just[ \t]+agent[ \t]+commit(?:{PLAIN_ARG})*[ \t]*$"),
+    *(re.compile(r"^[ \t]*" + r"[ \t]+".join(map(re.escape, command.split()))
+                 + rf"(?:{PLAIN_ARG})*[ \t]*$") for command in MESSAGE_COMMANDS),
     re.compile(rf"^[ \t]*git(?:[ \t]+-C[ \t]+[^ \t|;&()`<>$]+)?[ \t]+commit"
                rf"(?:{PLAIN_ARG})*?(?:[ \t]+-F[ \t]+-|[ \t]+--file=-|[ \t]+--file[ \t]+-)"
                rf"(?:{PLAIN_ARG})*[ \t]*$"),

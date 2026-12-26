@@ -29,7 +29,7 @@ Reminders, never decisions:
     `factcheck lessons` fails loudly there instead).
   - **forgotten on compaction**: compaction summarizes a shown reminder away
     but keeps the session id, so without a reset the topic would never be
-    shown again. session-start.sh runs this script with `--forget` when the
+    shown again. session-start-extra runs this script with `--forget` when the
     SessionStart `source` is `compact`, which deletes the session's state
     files. The next matching edit or command then reminds again.
 

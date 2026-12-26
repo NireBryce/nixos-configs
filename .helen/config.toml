@@ -50,3 +50,91 @@ areas = ["config-structure", "homelab", "experiments", "agent-lessons-learned"]
 [move-skill]
 private = ["nire", "elly", "durandal", "tenacity", "lysithea", "ts-cube",
            "ts-hive", "moose-micro", "infra-notes"]
+
+# What follows is written by helen into .github/, .agents/hooks/ and
+# .agents/rules/helen/. Change it here, run `just helen <table> compare`, then
+# `just helen <table> sync`.
+
+# `pins` is on: helen also sets the version of each action in check.yml and
+# book.yml.
+[actions]
+workflows = ["update-flake-lock"]
+
+# The branch and the issue title are the ones that wiki/upkeep-and-admin/ names.
+[actions.update-flake-lock]
+base = "experimental"
+flakes = ["flake"]
+cron = "0 9 * * 1"
+branch = "update_flake_lock_action"
+issue-title = "update-flake-lock: weekly lock PR needs attention"
+review = """
+The lock diff is the review: this repo pins nixpkgs deliberately, and an input bump can change what hosts build and boot, including the hosts that wipe `/root` at every boot. Check the diff, confirm `nix flake check + module tree` went green, and merge through the normal ship flow when the change is wanted. The token's expiry and rotation: `wiki/upkeep-and-admin/maintenance-schedule.md`, item 10."""
+
+[templates]
+files = ["pull-request", "bug-report", "issue-config"]
+
+[templates.pull-request]
+disclosure = "🤖 Co-written by an LLM agent"
+disclosure-last = false
+intro = """
+Wording: "PR bodies" in wiki/llm-aided-dev/writing-style-guide.md. An agent's
+email address (some signatures end with one) stays out of the body."""
+verified = """
+`just check` / `just modules` are enforced by CI on this PR -- this
+section is for anything CI can't check: a real `just switch` on a host,
+drvPath comparisons against unaffected hosts, a live check against a
+running service, etc."""
+extra = """
+If this PR adds a skill, hook, checker or script, add a line here:
+`Extraction: recorded in _loose-ends/extraction-candidates/<folder>/<name>.md`
+or `Extraction: none: <reason of at least three words>`. `just agent pr`
+refuses the body without it."""
+risk = "wiki/llm-aided-dev/risk-and-impact.md"
+
+[templates.bug-report]
+description = "Something in this config or on one of its hosts is broken or behaving wrong."
+stages = [
+    "evaluation fails (nix eval / flake check errors)",
+    "build fails",
+    "switch/boot fails",
+    "runs, but misbehaves",
+    "docs are wrong (nothing was run)",
+]
+stages-note = "The repo distinguishes evaluating from building from running -- say which rung you observed (see wiki/agent-lessons-learned.md §18)."
+what = "Actual behavior, expected behavior, and the exact command or URL that shows it."
+output = "The relevant tail of the command's output, or journalctl -u <unit> -n 50. Redact anything secret-shaped."
+search = "Whether this is already a known thread -- the output of `just threads \"<keywords>\"`, or \"nothing found\"."
+risk = "wiki/llm-aided-dev/risk-and-impact.md"
+fields = """
+- type: dropdown
+  id: host
+  attributes:
+    label: Host
+    description: Which machine shows the problem? "not host-specific" covers repo/doc issues that are not about a machine.
+    options:
+      - "nire-durandal (workstation)"
+      - "nire-tenacity (handheld)"
+      - "nire-cube (mini PC / services)"
+      - "nire-lysithea (darwin laptop)"
+      - not host-specific
+  validations:
+    required: true"""
+
+[templates.issue-config]
+links = """
+- name: Repo wiki
+  url: https://github.com/NireBryce/nixos-configs/blob/experimental/wiki/00-INDEX.md
+  about: Topic index over the repo's own docs -- check whether a page already covers it."""
+
+[hooks]
+scripts = ["git-guard", "session-start"]
+
+[hooks.git-guard]
+trunks = "main experimental"
+message-commands = ["just agent commit"]
+
+[hooks.session-start]
+trunk = "experimental"
+
+[rules]
+topics = ["nix", "scripts"]

@@ -1,6 +1,6 @@
 # Where skills live, and how an agent loads one
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-26_
 
 Skills are written once under `.agents/skills/` and reached from Claude Code
 through the symlink `.claude/skills`. This page records what Claude Code's
@@ -61,6 +61,7 @@ generic skills moved to helen. The move is finished.
   plugin from a repo's committed `enabledPlugins`.
 - **helen owns which skills a repo has.** polymorph adapts what is in `.agents/`
   for other harnesses, and stores no skills.
+- **helen writes more than skills**: `.helen/config.toml` lists it.
 
 The deleted plan is in git history. This prints the commit that removed it:
 

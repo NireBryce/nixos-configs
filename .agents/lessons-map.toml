@@ -116,6 +116,18 @@ rules     = "wiki.md"
 skill     = "docs-sync"
 remind_on = "never"
 
+[[topic]]
+id        = "shared-nix"
+paths     = ["**/*.nix"]
+rules     = "helen/nix.md"
+remind_on = "never"
+
+[[topic]]
+id        = "shared-scripts"
+paths     = ["**/*.sh", "**/*.py", "**/*.just", "**/justfile", "**/.justfile"]
+rules     = "helen/scripts.md"
+remind_on = "never"
+
 # -- narrower areas ---------------------------------------------------------
 
 [[topic]]

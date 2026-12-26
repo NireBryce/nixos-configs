@@ -39,6 +39,16 @@ paths:
   repo's `ship` and no `ship-local`.
 - Guard fixtures live in `flake/scripts/tests/test_guards.py` (`just guards-test`);
   a guard's path patterns and its fixtures change together.
+- helen writes `git-guard-pretooluse.sh`, its modules `shell_vars.py` and
+  `heredoc_data.py`, and `session-start.sh`. `just helen check` fails on an edit
+  to one: change it in `NireBryce/helen`, with its test there, then run `just
+  helen hooks sync --update`. The settings are in `.helen/config.toml`. The
+  reasons and incidents that this repo's own copies recorded are in git: `git
+  show 27b4b9e3:.agents/hooks/git-guard-pretooluse.sh`, and `session-start.sh`
+  beside it.
+- `session-start-extra` is this repo's own part of the session-start hook, which
+  runs it and adds what it prints. It has no `.sh`, because the wiring tests
+  expect each `.sh` file in `.agents/hooks/` in `settings.json`.
 - `git-guard-pretooluse.sh` runs a command through `shell_vars.py` (a module
   beside the hooks, not a hook) before reading it: a lowercase variable the
   command assigns a plain path at its start is substituted in, so `t=/abs`
@@ -54,8 +64,9 @@ paths:
   the body), so a commit message quoting
   a discarding git command is not read as one. Every other heredoc is read
   as before, since `bash <<EOF` or `python3 - <<EOF` runs its body;
-  `HeredocData` in `test_guards.py` holds the shapes. Add a reader only if
-  it never runs its input.
+  `HeredocData` in `test_guards.py` holds the shapes. A command of this repo
+  that reads a message goes in `message-commands` in `.helen/config.toml`,
+  and only if it never runs its input.
 
 - ZCode hook support was removed on 2026-12-15 and shelved in
   `_loose-ends/shelved/zcode/`. Hooks are wired in `.agents/settings.json`
@@ -85,7 +96,7 @@ paths:
   `tool_use_id`, and `lesson-reminder-posttooluse.py` (PostToolUse, plus
   PostToolUseFailure) confirms it. A denied call
   never confirms, so its reminder comes again. Reminders also come again
-  after a compaction: session-start.sh runs the pre hook with `--forget` for
+  after a compaction: session-start-extra runs the pre hook with `--forget` for
   a SessionStart `source` of `compact`, which clears that session's
   records. It never decides; a
   broken map is one `systemMessage` and the call goes ahead. A guard that

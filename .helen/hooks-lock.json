@@ -1,0 +1,44 @@
+{
+  "source": "helen",
+  "commit": "28fad7beba54f354a6650663fb959a0574102e4eb5f1253d6c293ff7f5db787d",
+  "config": {
+    "scripts": [
+      "git-guard",
+      "session-start"
+    ],
+    "git-guard": {
+      "trunks": "main experimental",
+      "message-commands": [
+        "just agent commit"
+      ]
+    },
+    "session-start": {
+      "trunk": "experimental"
+    }
+  },
+  "pins": {},
+  "runs": {
+    ".agents/hooks/git-guard-pretooluse.sh": [
+      [
+        "PreToolUse",
+        "Bash",
+        30
+      ]
+    ],
+    ".agents/hooks/heredoc_data.py": [],
+    ".agents/hooks/shell_vars.py": [],
+    ".agents/hooks/session-start.sh": [
+      [
+        "SessionStart",
+        "",
+        60
+      ]
+    ]
+  },
+  "files": {
+    ".agents/hooks/git-guard-pretooluse.sh": "1b3be8a52dcb44fc3326182bc187e57114003d03c93d2299b9370904d0f01966",
+    ".agents/hooks/heredoc_data.py": "ae0d6cfab8684dcaaae48a25e161fbe0598b140aca0090dfe65cea40af84fed5",
+    ".agents/hooks/shell_vars.py": "645c9935c3d2c8850bf8bfb436087c65b8ff466a92be2b3d250f194c5c193048",
+    ".agents/hooks/session-start.sh": "b2af838912f7f63198775249b2c1c2f7831b4e0a53b24815dc4516b301967d59"
+  }
+}
