@@ -79,6 +79,20 @@ redraw_diagram() {
 }
 redraw_diagram
 
+# When flake.lock last changed, and which inputs moved since this host last
+# switched or booted: lock PRs merge without a person, so a pull can bring new
+# inputs unannounced. Shown before the build, while Ctrl-C is still cheap, and
+# again after it, since nh's output scrolls it away. Warn-only: lock_note.py's
+# header has the details.
+lock_note() {
+    python3 "$(dirname -- "$0")/lock_note.py" "$1" "$flake" "$host" \
+        || echo "rebuild.sh: no note about flake.lock (continuing)" >&2
+}
+lock_note_after() {
+    if [ "$action" = build ]; then lock_note after; else lock_note record; fi
+}
+lock_note show
+
 if [ "$class" = darwin ]; then
     # nix-darwin has no boot generation -- there is no bootloader to stage a
     # generation into, and `nh darwin` offers only build and switch. Say so
@@ -96,7 +110,10 @@ if [ "$class" = darwin ]; then
     # of 2026-09-09 came from -- nothing in this repo creates one).
     # `result` is gitignored at any depth, so the link never enters the
     # flake's store copy.
-    exec nh darwin "$action" "$flake" --hostname "$host" -o "$flake/result"
+    status=0
+    nh darwin "$action" "$flake" --hostname "$host" -o "$flake/result" || status=$?
+    if [ "$status" -eq 0 ]; then lock_note_after; fi
+    exit "$status"
 fi
 
 # One-time note, shown after a build, boot or switch: the hand-made git signing
@@ -125,7 +142,10 @@ ssh_sign_note() {
 if [ "$action" = build ] || [ "$action" = boot ]; then
     status=0
     nh os "$action" "$flake" --hostname "$host" -o "$flake/result" || status=$?
-    if [ "$status" -eq 0 ]; then ssh_sign_note; fi
+    if [ "$status" -eq 0 ]; then
+        lock_note_after
+        ssh_sign_note
+    fi
     exit "$status"
 fi
 
@@ -143,5 +163,8 @@ if [ "$status" -eq 0 ] && [[ "$warning" == *WARNING* ]]; then
     echo "  back in and \`sudo systemctl restart display-manager\` before anything" >&2
     echo "  locks. Stuck lock screen: \`loginctl unlock-sessions\`." >&2
 fi
-if [ "$status" -eq 0 ]; then ssh_sign_note; fi
+if [ "$status" -eq 0 ]; then
+    lock_note_after
+    ssh_sign_note
+fi
 exit "$status"

@@ -17,6 +17,7 @@ fails on an edit to it.
 ## Contents
 
 - [The weekly run](#the-weekly-run)
+- [The note in `just build`, `boot` and `switch`](#the-note-in-just-build-boot-and-switch)
 - [Where the GitHub credential lives](#where-the-github-credential-lives)
 - [Explored, not shipped: building on cube before proposing](#explored-not-shipped-building-on-cube-before-proposing)
 - [History](#history)
@@ -55,6 +56,23 @@ resume and SDDM's greeter crash-loops (nire-durandal, 2026-10-05/06, 2.42 →
 2.44). `just switch` warns when that would happen
 ([`glibc-guard.sh`](../../flake/scripts/glibc-guard.sh) has the mechanism);
 after a lock PR lands, `just boot` and a reboot avoid it entirely.
+
+## The note in `just build`, `boot` and `switch`
+
+Each command says, before and after the build, which inputs a `git pull`
+brought since this host last switched or booted:
+
+```
+flake.lock last changed 2026-12-26 02:00 (17 hours ago) in fa6c78ad.
+  2 inputs moved since the last switch or boot here (2026-12-20):
+    home-manager  2026-12-18 -> 2026-12-26
+    nixpkgs       2026-12-10 -> 2026-12-24
+```
+
+It compares with a copy of the lock that the last successful `just switch` or
+`just boot` saved, so the first run gives only the date. A rollback is not saved;
+`just diff-deployed` compares with what is running. The header of
+[`lock_note.py`](../../flake/scripts/lock_note.py) has the details.
 
 ## Where the GitHub credential lives
 
