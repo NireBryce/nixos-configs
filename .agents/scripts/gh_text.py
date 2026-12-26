@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import untrusted  # noqa: E402
 
 DEFAULT_MAX = 2000
+PAGE_SIZE = 100  # the most that GitHub gives at once
 RETRY_SECONDS = float(os.environ.get("GH_TEXT_RETRY_SECONDS", 3))  # tests: 0
 IGNORED_REVIEW_STATES = {"PENDING", "DISMISSED"}
 
@@ -63,15 +64,30 @@ def repo_owner():
     return completed.stdout.strip() or None if completed.returncode == 0 else None
 
 
-def api_list(path, tries=3):
-    """The JSON list at a GitHub API path for this repo, or None when gh
-    fails on every one of `tries` reads. gh fills in {owner} and {repo}
+def api_list(path):
+    """Every item of the JSON list at a GitHub API path for this repo, or
+    None when a page of it cannot be read."""
+    items, page = [], 1
+    while True:
+        part = api_page(path, page)
+        if part is None:
+            return None
+        items += part
+        if len(part) < PAGE_SIZE:
+            return items
+        page += 1
+
+
+def api_page(path, page, tries=3):
+    """One page of the JSON list at a GitHub API path for this repo, or None
+    when gh fails on every one of `tries` reads. gh fills in {owner} and {repo}
     from the current repository. One read failing alone and the next
     succeeding was seen on 2026-12-21 (#798's reviews), so a failure is
     re-read before the feedback is reported unreadable."""
     for attempt in range(tries):
         completed = subprocess.run(
-            ["gh", "api", f"repos/{{owner}}/{{repo}}/{path}?per_page=100"],
+            ["gh", "api", f"repos/{{owner}}/{{repo}}/{path}"
+             f"?per_page={PAGE_SIZE}&page={page}"],
             capture_output=True, text=True)
         if completed.returncode == 0:
             return json.loads(completed.stdout)

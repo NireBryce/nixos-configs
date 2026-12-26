@@ -24,14 +24,20 @@ if a[0] == "api" and a[1] == "repos/{owner}/{repo}":
         sys.exit(st["owner_rc"])
     print(st.get("owner", "owner")); sys.exit(0)
 if a[0] == "api":
-    path = a[1].split("?")[0].split("/", 3)[3]
+    path, _, query = a[1].partition("?")
+    path = path.split("/", 3)[3]
     if path in st.get("fail_once", []):
         st["fail_once"].remove(path)
         json.dump(st, open(os.environ["FAKE_STATE"], "w"))
         sys.exit(1)
     if st.get("api_rc") or path not in st["paths"]:
         print("api failed", file=sys.stderr); sys.exit(1)
-    print(json.dumps(st["paths"][path])); sys.exit(0)
+    answer = st["paths"][path]
+    if isinstance(answer, list):    # GitHub gives a list in pages
+        asked = dict(part.split("=") for part in query.split("&"))
+        size, page = int(asked.get("per_page", 30)), int(asked.get("page", 1))
+        answer = answer[(page - 1) * size:page * size]
+    print(json.dumps(answer)); sys.exit(0)
 sys.exit("fake gh: unhandled " + " ".join(a))
 '''
 
@@ -130,6 +136,17 @@ class PullRequest(Base):
         result = self.run_text("pr", paths)
         self.assertNotIn("ci says", result.stdout)
         self.assertIn("0 comment(s)", result.stdout)
+
+    def test_every_page_of_the_comments_is_read(self):
+        for count in (100, 101, 230):
+            with self.subTest(count=count):
+                result = self.run_text("pr", self.paths(**{
+                    "issues/7/comments": [
+                        comment(number, "owner", f"remark {number}.")
+                        for number in range(count)]}))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"{count} comment(s)", result.stdout)
+                self.assertIn(f"remark {count - 1}.", result.stdout)
 
     def test_reviews_with_nothing_to_read_are_left_out(self):
         def review(entry_id, state, body=""):
