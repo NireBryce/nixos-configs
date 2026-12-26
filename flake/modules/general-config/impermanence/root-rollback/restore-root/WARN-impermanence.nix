@@ -228,6 +228,10 @@
                 # listed here.
                 "/etc/ssh/ssh_host_mldsa44_ed25519_key"
                 "/etc/ssh/ssh_host_mldsa44_ed25519_key.pub"
+                # ECDSA P-384: a default hostKeys entry since the nixpkgs of
+                # 2026-12-24 (NixOS 27.05 release notes).
+                "/etc/ssh/ssh_host_ecdsa_nistp384_key"
+                "/etc/ssh/ssh_host_ecdsa_nistp384_key.pub"
             ];
         };
 
