@@ -40,9 +40,11 @@ paths:
 - Guard fixtures live in `flake/scripts/tests/test_guards.py` (`just guards-test`);
   a guard's path patterns and its fixtures change together.
 - helen writes `git-guard-pretooluse.sh`, its modules `shell_vars.py` and
-  `heredoc_data.py`, and `session-start.sh`. `just helen check` fails on an edit
-  to one: change it in `NireBryce/helen`, with its test there, then run `just
-  helen hooks sync --update`. The settings are in `.helen/config.toml`. The
+  `heredoc_data.py`, `session-start.sh`, `choices-reminder-stop.py`,
+  `nix-untracked-guard-pretooluse.sh` and `untrusted-output-posttooluse.sh`.
+  `just helen check` fails on an edit to one: change it in `NireBryce/helen`,
+  with its test there, then run `just helen hooks sync --update`. The settings
+  are in `.helen/config.toml`. The
   reasons and incidents that this repo's own copies recorded are in git: `git
   show 27b4b9e3:.agents/hooks/git-guard-pretooluse.sh`, and `session-start.sh`
   beside it.
@@ -81,10 +83,6 @@ paths:
   parse (it fails open). Its payload and transcript shape are not verified
   live; its limits are in the book chapter. The
   wiring test accepts `*-pretooluse.py`, `*-posttooluse.py` and `*-stop.py`.
-- helen writes `choices-reminder-stop.py`, `git-guard-pretooluse.sh`,
-  `nix-untracked-guard-pretooluse.sh`, `session-start.sh` and
-  `untrusted-output-posttooluse.sh`. Their settings are in the `[hooks]` tables
-  of `.helen/config.toml`; an edit to a script fails `just helen check`.
 - The other shell hooks source `hook-lib.bash` (`require_jq <name> <what was not
   checked>`) for the no-`jq` warning. It is not a hook and is not in
   `settings.json`. Every hook entry in `settings.json` carries a `timeout`.

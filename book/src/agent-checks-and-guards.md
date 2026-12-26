@@ -309,13 +309,14 @@ work is [polymorph issue 1](https://github.com/NireBryce/polymorph/issues/1).
 The hook scripts run only inside Claude Code, and only on their
 `Bash` tool. For any other harness, shell or tool,
 `just agent guard-check -- '<command>'` (`guard_check.py` in helen's skill
-`guards-without-hooks`)
-builds the same `PreToolUse` payload and pipes it through every hook that
+`guards-without-hooks`) builds the same `PreToolUse` payload and pipes it
+through every hook that
 `.agents/settings.json` attaches to the `Bash` matcher, so a hook added there
 is covered with no edit to the script. It executes nothing itself, and it
 never hands a `settings.json` entry to a shell: an entry must be a bare
 script under `.agents/hooks/` or `.claude/hooks/`, or it is refused and counts
-as a hook that could not run, because the script may be run in a checkout nobody has vetted.
+as a hook that could not run, because the script may be run in a checkout
+nobody has vetted.
 Hook output is printed with control characters replaced. Its exit
 status is 0 for no objection, 2 for a deny, 3 for an ask and 4 when a hook
 could not run (a missing `jq` counts, because the command was then not fully

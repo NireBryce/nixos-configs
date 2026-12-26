@@ -52,8 +52,8 @@ private = ["nire", "elly", "durandal", "tenacity", "lysithea", "ts-cube",
            "ts-hive", "moose-micro", "infra-notes"]
 
 # What follows is written by helen into .github/, .agents/hooks/,
-# .agents/checks/ and .agents/rules/helen/. Change it here, run `just helen <table> compare`, then
-# `just helen <table> sync`.
+# .agents/checks/ and .agents/rules/helen/. Change it here, run `just helen
+# <table> compare`, then `just helen <table> sync`.
 
 # `pins` is on: helen also sets the version of each action in check.yml and
 # book.yml.
