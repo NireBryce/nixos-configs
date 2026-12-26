@@ -19,6 +19,7 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
+| [Claude language examples](../llm-aided-dev/claude-language-examples.md) | `wiki/llm-aided-dev/claude-language-examples.md` | 2026-12-26 |
 | [Where skills live, and how an agent loads one](../llm-aided-dev/skill-locations.md) | `wiki/llm-aided-dev/skill-locations.md` | 2026-12-26 |
 | [`flake.lock` updates](../upkeep-and-admin/flake-lock-weekly-bump.md) | `wiki/upkeep-and-admin/flake-lock-weekly-bump.md` | 2026-12-26 |
 | [Fleet maintenance](../upkeep-and-admin/maintenance.md) | `wiki/upkeep-and-admin/maintenance.md` | 2026-12-26 |
@@ -33,7 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [Writing style guide](../llm-aided-dev/writing-style-guide.md) | `wiki/llm-aided-dev/writing-style-guide.md` | 2026-12-25 |
 | [Open threads](open-threads.md) | `wiki/meta/open-threads.md` | 2026-12-25 |
 | [Lessons learned](../agent-lessons-learned.md) | `wiki/agent-lessons-learned.md` | 2026-12-24 |
-| [Rust toolchain](../config-structure/rust-toolchain.md) | `wiki/config-structure/rust-toolchain.md` | 2026-12-22 |
 
 <!-- /generated -->
 
