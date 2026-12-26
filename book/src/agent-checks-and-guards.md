@@ -41,7 +41,7 @@ a security boundary.
 
 | Layer | Triggered by | Enforces | On failure | Lives in |
 |---|---|---|---|---|
-| Session-start hook | Session start | Puts host, branch, worktree, dirty count, hooks path and helper names in context; sets `core.hooksPath` to `.githooks` when unset | Reminds | `.agents/hooks/session-start.sh` |
+| Session-start hook | Session start | Puts host, branch, worktree, dirty count, hooks path and helper names in context; sets `core.hooksPath` to `.githooks` when unset | Reminds | `.agents/hooks/session-start.sh`, `.agents/hooks/session-start-extra` |
 | git guard | `Bash` call that runs git | No discarding uncommitted work; a pause before force pushes, branch force-deletes, history rewrites and similar | Denies discarding operations on a dirty tree (a clean tree passes); asks for the pause-worthy operations | `.agents/hooks/git-guard-pretooluse.sh` |
 | just guard | `Bash` call that runs `just` | A `Bash(just …)` allow rule only ever approves this repo's `.justfile` | Asks | `.agents/hooks/just-guard-pretooluse.sh` |
 | Workflow guard | `Bash` call that runs git or gh | Worktree for branch-moving git; no push to `main`; filings only in this repo | Asks for the worktree and filing rules; denies a push to `main` | `.agents/hooks/workflow-guard-pretooluse.py` |
@@ -72,17 +72,25 @@ last-fetched `origin/experimental` (only on `experimental`), and the output
 of `git worktree list`. When
 `core.hooksPath` is unset it runs `git config core.hooksPath .githooks`, the
 same command as `just install-hooks`; a different existing value is reported
-and left alone. The hook exits 0 on every path.
+and left alone, and a path that does not exist is reported, because then no git
+hook runs. The hook exits 0 on every path.
+
+`session-start.sh` comes from [helen](https://github.com/NireBryce/helen). It
+runs `session-start-extra`, which has what only this repo says: the `just agent`
+helper names and the note about the Bash guards.
 
 ## The git guard
 
-The guard works in two tiers.
+The guard comes from [helen](https://github.com/NireBryce/helen), with this
+repo's settings in `.helen/config.toml`. It works in two tiers.
 
 - State-checked tier: `reset --hard`, `checkout .`, `clean -f`, a forced
   `checkout` or `switch`, `checkout` onto paths, and `rm -f`. The guard runs
   `git status --porcelain` in the repository the command targets. A clean tree
   passes with no message; a dirty tree is denied with the dirty paths listed and an instruction to ask
   the user.
+  `checkout --ours` and `--theirs` pass on a path in conflict that the command
+  names, during a rebase, merge, cherry-pick or revert.
   When the guard cannot tell which repository the command acts on (anything
   beyond plain `cd <path>` and `git [-C <path>] <subcommand> <args>`
   segments), it asks. A path held in a variable counts as known only when

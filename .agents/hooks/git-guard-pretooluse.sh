@@ -1,86 +1,66 @@
 #!/usr/bin/env bash
-# PreToolUse hook (Bash matcher). Deterministic guard against destructive git
-# actions -- ones that discard commits, working-tree changes, stashes, or
-# branches with no straightforward undo. A mechanical backstop for AGENTS.md's
-# "confirm first" stance on anything hard to reverse, not a replacement for
-# judgment; it does not gate on branch name (that policy is skill `ship`'s).
+# Written by `helen.py hooks sync` from helen, by [hooks] in helen's
+# config.toml. Change it there: `helen.py check` fails on an edit here.
+# PreToolUse hook for the Bash tool. It stops a git command that would discard
+# uncommitted work, and asks before one that can lose commits, stashes or branches.
+# It reads the text of the command and is not a parser of git or of the shell: it
+# backs up the rule to confirm first, and does not replace it. It does not look at
+# the name of a branch; that is for skill `ship`.
 #
-# Two tiers, since 2026-09-29:
+# 1. DECIDED BY THE STATE OF THE TREE -- `reset --hard`, `checkout .`, `clean -f`, a
+#    forced `checkout` or `switch`, `checkout [<tree-ish>] [--] <paths>` and `rm -f`
+#    without --cached. The hook runs `git status --porcelain` in the repository that
+#    the command is for:
+#    - a clean tree: allowed, with no message, because nothing can be lost;
+#    - a dirty tree: denied, with the paths. An ask has no effect under
+#      `--permission-mode auto`, and a deny reaches the agent in every mode;
+#    - a repository that the hook cannot be sure of, or a status that fails: an ask.
+#    The forms with paths look only at those paths when they are plain words, so an
+#    unrelated change does not block them. `--pathspec-from-file` counts as the whole
+#    tree. Taking paths from a tree-ish counts the untracked and ignored files that it
+#    would overwrite too. `clean` counts what it deletes, the others tracked changes.
+#    `checkout --ours` and `--theirs` do not count a path that a rebase, merge,
+#    cherry-pick or revert left in conflict.
+#    The repository is the payload's `cwd`, moved by each `cd <dir>` before the git
+#    command, then by `git -C <dir>`. The status runs without GIT_DIR, GIT_WORK_TREE
+#    and GIT_INDEX_FILE, with core.fsmonitor off so that it runs no program that the
+#    repository names, and with --no-optional-locks so that it takes no lock. The
+#    command itself inherits those variables, so when one is set the hook asks.
 #
-# 1. STATE-CHECKED -- `reset --hard`, `checkout .`/`checkout -- .`,
-#    `clean -f`, a forced `checkout`/`switch` (-f, --discard-changes),
-#    `checkout [<tree-ish>] [--] <paths>` (two or more words, a `--`, a
-#    path-only flag like --ours, or a lone word that doesn't resolve as a
-#    commit in the target repo), and `rm -f` without --cached. Each op is
-#    recognised in git's subcommand position, not as a word anywhere in the
-#    segment. What these
-#    destroy is what `git status --porcelain` lists, so the hook runs it in
-#    the repo the command targets and decides on the answer, not the string.
-#    The path forms check only their named pathspecs when those are plain
-#    words (the whole tree otherwise), so discarding one file isn't blocked
-#    by an unrelated dirty one. --pathspec-from-file (either spelling)
-#    makes the target the whole tree, and its value is never read as a
-#    pathspec or tree-ish. Checking out of a tree-ish also counts untracked
-#    and ignored files that tree-ish would overwrite:
-#    clean tree -> allow silently (nothing to lose; this is the ship skill's
-#    `reset --hard origin/experimental` recovery after `git branch <b>`);
-#    dirty tree -> DENY, listing the dirty paths and telling the model to ask
-#    the user. Deny, not ask, because an ask is a silent no-op under
-#    --permission-mode auto -- how the 2026-09-06 uncommitted-edit loss
-#    (issue #182) got past this hook -- while a deny reaches the model in
-#    every mode. `clean` counts untracked files (plus ignored ones under -x/
-#    -X), the others count tracked changes only (-uno), since that's what
-#    each actually removes. Which repo: the payload's .cwd, moved by any
-#    literal `cd <dir>` segment before the git one, then by `git -C <dir>`.
-#    A dir that can't be resolved statically (`cd "$W"`, `cd -`), or a
-#    status that fails, falls back to tier 2's ask -- unknown is not clean.
-#    The status runs with GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE cleared,
-#    -c core.fsmonitor=false (every git call the hook makes does: the check
-#    runs no program the repo's config names) and
-#    --no-optional-locks: an inherited GIT_DIR silently retargets git
-#    (agent-lessons-learned §44), and a read-only check must not take the index
-#    lock. The command itself still inherits them, so when any is set in the
-#    hook's environment a clean verdict is unverified -> ask.
+# 2. AN ASK -- a forced push, deleting a remote branch, push --mirror, branch -D,
+#    filter-branch and filter-repo, stash drop and clear, restore onto the worktree,
+#    read-tree -u, worktree remove --force, and `checkout -B`, `switch -C`,
+#    `branch -f` or a forced `branch -M|-C` onto a branch that exists. Each has a
+#    routine use and no status that settles it. The systemMessage reaches the person
+#    in every permission mode.
 #
-# 2. ASK + systemMessage -- force push, push --delete/:ref, push --mirror,
-#    branch -D (or -d with -f), filter-branch/filter-repo, stash drop/clear,
-#    restore onto the worktree (or from --pathspec-from-file), read-tree -u,
-#    worktree remove --force, and `checkout -B`/`switch -C`/`branch -f`/a
-#    forced `branch -M|-C` when the target branch already exists (or its
-#    repo can't be read). Each has a routine legitimate use
-#    (ship's post-merge `push --delete`, use-a-worktree's `worktree remove
-#    --force`) and no status that settles it, so they stay "ask". The
-#    systemMessage is what reaches the human transcript regardless of
-#    permission mode, so under auto the warning is at least never silent.
+#    A harness can take an ask for a yes. There, each of these is a deny, except two
+#    steps that skills run as cleanup: deleting a remote branch that is not one of the
+#    `trunks`, and removing a worktree. GUARD_ASK_ENFORCED says which kind of harness
+#    it is: 0 when it does not enforce an ask, 1 when it does. Without it the hook
+#    recognizes ZCode by its payload.
 #
-# A deny outranks an ask when one command line trips both.
+# A deny wins over an ask when a command has both. `stash push` is not here, because it
+# moves work and does not drop it. Neither is `checkout <word>` when the word is a
+# commit: git carries local changes over, or refuses.
 #
-# Not gated: `stash` push/save (-u/-a included) -- it moves work into a stash
-# rather than dropping it, and the drop/clear that would lose it asks.
-# `checkout <one word>` when the word resolves as a commit in the target
-# repo -- a branch switch carries local changes or refuses.
-#
-# Known limits: pattern-matching on the command string, not a git parser.
-# The tier-1 (state-checked) ops fail safe -- anything outside a plain
-# cd/git grammar asks rather than trusting the cwd (see the whitelist
-# comment below). A variable is followed only when the command assigns it
-# a plain path at its start (shell_vars.py). The tier-2 asks are plain
-# patterns: other shell variables and aliases aren't followed and an
-# unanticipated option cluster can slip
-# through. Extend the patterns rather than assuming every shape is covered. Fixture tests: flake/scripts/tests/test_guards.py.
+# It needs jq. Without python3, or on an error in one of the two scripts beside it, the
+# command is read as it was written.
 set -euo pipefail
 
-. "${BASH_SOURCE[0]%/*}/hook-lib.bash"
-require_jq git-guard "this Bash command was NOT checked for destructive git actions."
+# Without jq the hook cannot read its input. Say so on each call (this JSON is written
+# by hand), because a silent allow looks the same as a clean check.
+if ! command -v jq >/dev/null 2>&1; then
+    cat >/dev/null
+    printf '%s\n' '{"systemMessage":"git-guard: jq not on PATH, so this Bash command was NOT checked for destructive git actions. Install jq to re-arm the guard."}'
+    exit 0
+fi
 
 input=$(cat)
 command=$(jq -r '.tool_input.command // empty' <<<"$input")
-# A heredoc that only a commit-message reader reads (`just agent commit`,
-# `git commit -F -`) under a quoted delimiter is a message, not code:
-# heredoc_data.py drops its body,
-# so a message quoting a discarding git command doesn't read as one. Every
-# other heredoc stays, since `bash <<EOF` or `python3 - <<EOF` runs it.
-# Without python3, or on any error, the command stays unchanged.
+# A heredoc that only becomes a commit message is not code. heredoc_data.py drops its
+# body, so a message that quotes a git command does not read as one. Every other
+# heredoc stays, since `bash <<EOF` runs it.
 if [[ $command == *'<<'* ]]; then
     if stripped=$(python3 "${BASH_SOURCE[0]%/*}/heredoc_data.py" <<<"$command" 2>/dev/null); then
         command=$stripped
@@ -89,11 +69,18 @@ fi
 cwd=$(jq -r '.cwd // empty' <<<"$input")
 [ -n "$cwd" ] || cwd="${CLAUDE_PROJECT_DIR:-$PWD}"
 
+# ZCode adds fields of its own, in camelCase, to the input. An environment variable
+# would not do: Claude Code started from a ZCode terminal inherits it.
+case "${GUARD_ASK_ENFORCED:-}" in
+    0) ask_unenforced=1 ;;
+    1) ask_unenforced= ;;
+    *) ask_unenforced=$(jq -r 'if has("hookEventName") or has("transcriptPath") then "1" else empty end' <<<"$input") ;;
+esac
+
 # A path held in a variable the command assigns at its start
 # (`t=/abs/path` then `git -C "$t" ...`) is substituted in, so the checks
 # below see the repo the shell will use. shell_vars.py's header says which
-# assignments count; anything else is left as written and asks as before.
-# Without python3, or on any error, the command stays unchanged.
+# assignments count; anything else is left as written, and the hook asks.
 if [[ $command == *'$'* && $command =~ (^|[[:space:]\;\&])[a-z_][a-z0-9_]*= ]]; then
     if resolved=$(python3 "${BASH_SOURCE[0]%/*}/shell_vars.py" <<<"$command" 2>/dev/null); then
         command=$resolved
@@ -143,7 +130,7 @@ sub_args() {
     done < <(grep -oE "(^|[^[:alnum:]_-])git(([[:space:]]+-[Cc][[:space:]]+[^[:space:]]+)|([[:space:]]+-[^[:space:]]+))*[[:space:]]+$2([[:space:]][^;&|()<>]*)?" <<<"$1" || true)
 }
 
-co_first=""; co_paths=(); co_whole=0; co_single=0; rm_paths=()
+co_first=""; co_paths=(); co_whole=0; co_single=0; co_side=0; rm_paths=()
 
 # parse_checkout <args>: succeed when `git checkout <args>` may write paths
 # into the worktree (`checkout [<tree-ish>] [--] <paths>`), setting
@@ -155,12 +142,13 @@ co_first=""; co_paths=(); co_whole=0; co_single=0; rm_paths=()
 #   co_single -- 1 for a lone word with no `--`: a branch switch when it
 #                resolves as a commit, a path discard otherwise (the caller
 #                decides, in the target repo)
+#   co_side   -- 1 for --ours or --theirs, which take one side of a conflict
 # -b/-B/--orphan take a start point, never paths.
 parse_checkout() {
     local t dd=0 pathopt=0 skip=0
     local -a w pos=() after=()
     read -ra w <<<"$1"
-    co_first=""; co_paths=(); co_whole=0; co_single=0
+    co_first=""; co_paths=(); co_whole=0; co_single=0; co_side=0
     for t in "${w[@]}"; do
         if [ "$skip" = 1 ]; then skip=0; continue; fi
         if [ "$dd" = 1 ]; then after+=("$t"); continue; fi
@@ -169,7 +157,8 @@ parse_checkout() {
             -b|-B|--orphan|--orphan=*|-[a-zA-Z]*[bB]) return 1 ;;
             --pathspec-from-file) co_whole=1; skip=1 ;;
             --pathspec-from-file=*) co_whole=1 ;;
-            --ours|--theirs|--conflict=*|-p|--patch) pathopt=1 ;;
+            --ours|--theirs) pathopt=1; co_side=1 ;;
+            --conflict=*|-p|--patch) pathopt=1 ;;
             -*) ;;
             *) pos+=("$t") ;;
         esac
@@ -345,18 +334,15 @@ dir=$cwd
 
 # A clean-tree verdict is only as good as the guard's idea of which repo the
 # command acts on. The segment walk below models exactly two ways to move it:
-# a bare `cd <path>` and a `git -C <path>` right after `git`. Listing the
-# shapes it can't follow never converged (#435), so it's a whitelist: when a tier-1 verb appears anywhere, a silent allow
-# needs EVERY segment (split on && ; newline only) to be one of
+# a bare `cd <path>` and a `git -C <path>` right after `git`. This is
+# a list of what it can follow, and not of what it cannot: when a tier-1 verb appears
+# anywhere, a silent allow needs EVERY segment (split on && ; newline only) to be one of
 #     cd <word>
 #     git [-C <word>] <subcommand> <word>...
 #     set <-flags|+flags|-[flags]o name>...    (shell options only: they move
-#                                               no repo, and AGENTS.md asks for
-#                                               `set -e` first in a multi-step
-#                                               command)
+#                                               no repo)
 # with <word> free of quotes, $, backticks, globs, redirects and | & ( ) { }.
-# Anything else makes the op unverified -> ask, as before the dirty-tree
-# check existed. A dirty repo the walk CAN resolve still denies.
+# Anything else makes the op unverified -> ask. A dirty repo the walk CAN resolve still denies.
 plain_word='[A-Za-z0-9_./:@=+,~^%-]+'
 plain_cd="^cd[[:space:]]+${plain_word}\$"
 plain_git="^git([[:space:]]+-C[[:space:]]+${plain_word})?[[:space:]]+[a-z][a-z-]*([[:space:]]+${plain_word})*\$"
@@ -498,6 +484,18 @@ while IFS= read -r seg; do
         unverified="'git status' failed in $gdir, so the tree's state is unknown"
         continue
     fi
+    # Taking one side of a conflict, in paths that the command names, during a
+    # rebase, merge, cherry-pick or revert: the commits have both sides, and
+    # `checkout -m` makes the conflict again. Every other change still counts.
+    if [ "$op" = paths ] && [ "$co_side" = 1 ] && [ -z "$treeish" ] \
+        && [ "${#pathspec[@]}" -gt 0 ]; then
+        for ref in REBASE_HEAD MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
+            if "${g[@]}" rev-parse -q --verify "$ref" >/dev/null 2>&1; then
+                status=$(grep -vE '^(DD|AU|UD|UA|DU|AA|UU) ' <<<"$status" || true)
+                break
+            fi
+        done
+    fi
     # clean leaves tracked changes alone: count only what it deletes.
     if [ "$op" = untracked ] || [ "$op" = ignored ]; then
         status=$(grep -E '^(\?\?|!!) ' <<<"$status" || true)
@@ -530,7 +528,7 @@ if [ "$count" -gt 0 ]; then
     if [ "$count" -gt 20 ]; then listing+=$'\n'"  ... ($count dirty paths in all)"; fi
     reason="This git command would discard uncommitted work -- the working tree is dirty ($count path(s), from git status --porcelain):
 $listing
-Denied rather than asked: an ask is a silent no-op under auto permission mode (issue #182). Do not retry around this. Ask the user whether these changes can be lost -- they may be another session's work in a shared checkout -- or commit/stash them first."
+Denied rather than asked: an ask is a silent no-op under auto permission mode. Do not retry around this. Ask the user whether these changes can be lost -- they may be another session's work in a shared checkout -- or commit/stash them first."
     jq -n --arg reason "$reason" --arg count "$count" '{
         systemMessage: ("⛔ DESTRUCTIVE GIT COMMAND DENIED: dirty tree (" + $count + " path(s)); the agent was told to ask you first."),
         hookSpecificOutput: {
@@ -546,6 +544,11 @@ fi
 # --- Tier 2: ask -------------------------------------------------------
 
 reason=""
+# A routine step is one git command, and never deletes a trunk branch.
+routine=""
+trunks="main experimental"
+single_segment=""
+[[ $command == *[\;\&\|]* || $command == *$'\n'* ]] || single_segment=1
 if [ -n "$unverified" ]; then
     reason="This git command discards uncommitted work if the tree is dirty, and the guard $unverified. Run 'git status --short' in that repo first; if anything is listed that isn't yours to drop, stop and ask the user."
 fi
@@ -579,6 +582,10 @@ fi
 if [ -z "$reason" ] && grep -qE '\bpush\b' <<<"$command" \
     && grep -qE -- '--delete\b|(^|[[:space:]])-d([[:space:]]|$)|[[:space:]]:[A-Za-z]' <<<"$command"; then
     reason="This looks like it deletes a remote branch or tag. Confirm the ref is actually meant to go -- this is the routine post-merge cleanup step in the ship skill, but is otherwise hard to undo once someone else has fetched it."
+    if [ -n "$single_segment" ] \
+        && ! grep -qE "(^|[[:space:]:/'\"])(${trunks// /|})(['\"[:space:]]|\$)" <<<"$command"; then
+        routine=1
+    fi
 fi
 
 # git branch -D (force delete, unlike the plain -d the ship skill uses for
@@ -612,14 +619,10 @@ if [ -z "$reason" ] && grep -qE '\bstash\b' <<<"$command" && grep -qE '\b(drop|c
 fi
 
 # git restore onto the working tree -- the modern spelling of `checkout -- .`,
-# which tier 1 state-checks; restore stays an ask (--staged . only unstages). A bare-dot target asks regardless of the other
-# flags on it, including --staged: telling `--staged .` (which only unstages)
-# apart from the destructive shapes needs segment-scoped parsing this hook
-# deliberately doesn't do -- a whole-command `--staged` carve-out leaked
-# across `&&` and suppressed the ask for `git restore .` after a
-# `--staged` earlier in the same line (found in review, 2026-09-29), and
-# over-asking is the safe direction for an ask. --worktree/-w asks even on
-# a single file, for symmetry with the checkout force gate.
+# which tier 1 state-checks. A bare dot asks whatever the other flags are, --staged
+# too, which only unstages: these patterns read the whole command and not each part of
+# it, and one ask too many is the safe direction. --worktree/-w asks even on a single
+# file.
 # `restore` is anchored to a following space/EOL, not `\brestore\b`, so a
 # path like .../restore-root/ doesn't read as the verb.
 # --pathspec-from-file makes the target every path the file lists, so it is
@@ -639,6 +642,7 @@ if [ -z "$reason" ] && grep -qE '\bworktree([[:space:]]|$)' <<<"$command" \
     && grep -qE '\bremove([[:space:]]|$)' <<<"$command" \
     && grep -qE -- "$force_flag_re" <<<"$command"; then
     reason="'git worktree remove --force' deletes a worktree even when it holds uncommitted or unpushed changes -- plain 'remove' refuses those. Confirm the worktree has nothing unsaved (this is also the use-a-worktree skill's documented cleanup step, so it's expected then)."
+    [ -z "$single_segment" ] || routine=1
 fi
 
 # git push --mirror: makes the remote exactly match local, deleting every
@@ -650,11 +654,18 @@ if [ -z "$reason" ] && grep -qE '\bpush\b' <<<"$command" \
 fi
 
 if [ -n "$reason" ]; then
-    jq -n --arg reason "$reason" '{
+    decision=ask
+    if [ -n "$ask_unenforced" ] && [ -z "$routine" ]; then
+        decision=deny
+        reason="$reason
+
+Denied rather than asked: this harness does not enforce an ask, so a deny is the only pause that holds. Do not retry around this. Stop and report; if the command is really intended, the user can run it by hand."
+    fi
+    jq -n --arg reason "$reason" --arg decision "$decision" '{
         systemMessage: ("⚠️  DESTRUCTIVE GIT COMMAND: " + $reason),
         hookSpecificOutput: {
             hookEventName: "PreToolUse",
-            permissionDecision: "ask",
+            permissionDecision: $decision,
             permissionDecisionReason: $reason,
             additionalContext: $reason
         }

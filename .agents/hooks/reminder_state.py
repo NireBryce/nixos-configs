@@ -1,6 +1,6 @@
 """Shown-topic record for the lesson-reminder hooks, beside the hooks that
 import it (`lesson-reminder-pretooluse.py` and `lesson-reminder-posttooluse.py`
-and session-start.sh through `--forget`). Not a hook itself.
+and session-start-extra through `--forget`). Not a hook itself.
 
 Two files per session, both under $LESSON_REMINDER_STATE_DIR, else
 $XDG_RUNTIME_DIR, else the temp dir, named from a hash of the session id:

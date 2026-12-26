@@ -1,17 +1,16 @@
+<!-- Written by `helen.py templates sync` from helen, by [templates] in helen's
+config.toml. Change it there: `helen.py check` fails on an edit here. -->
 <!--
-Codifies the shape the `ship` skill's own PR-body guidance already asks
-for by hand: what changed, why, what was verified, what was deliberately
-left alone. Delete a section if it genuinely doesn't apply -- don't leave
-placeholder text. Wording: "PR bodies" in
-wiki/llm-aided-dev/writing-style-guide.md. "Why" states the problem the
-change answers, and every count and claim must match the final diff.
+Say what changed, why, what was verified and how far, and what was left alone.
+"Why" is the problem that the change answers. Check each count and claim against the
+final diff. Delete a section that does not apply, and leave no placeholder.
 
-If an agent authored or materially assisted this PR, a disclosure line
-goes here at the top, before "What changed". Use the model-agnostic
-"🤖 Co-written by an LLM agent" -- an agent can't verify which
-model/harness executed it, the same reasoning as the `Co-Authored-By:`
-commit trailer. A harness-injected footer at the bottom is fine, but an
-agent's email address (some signatures end with one) stays out of the body.
+Wording: "PR bodies" in wiki/llm-aided-dev/writing-style-guide.md. An agent's
+email address (some signatures end with one) stays out of the body.
+
+When an agent wrote this pull request or a real part of it, its first line is
+"🤖 Co-written by an LLM agent", above "What changed". It names no model, because an
+agent cannot verify which one runs it.
 -->
 
 ## What changed
@@ -27,7 +26,7 @@ running service, etc. -->
 
 ## Deliberately left alone
 
-<!-- Anything that looked related but wasn't touched on purpose, and why. -->
+<!-- What looked related and was not touched, and why. -->
 
 <!-- If this PR adds a skill, hook, checker or script, add a line here:
 `Extraction: recorded in _loose-ends/extraction-candidates/<folder>/<name>.md`
@@ -36,8 +35,7 @@ refuses the body without it. -->
 
 ## Risk and impact
 
-<!-- Scale and examples: wiki/llm-aided-dev/risk-and-impact.md. One line of
-reason each. Goes last. -->
+<!-- The scale is in wiki/llm-aided-dev/risk-and-impact.md. One line of reason each. -->
 
 - **Risk: N/10** --
 - **Impact: N/10** --

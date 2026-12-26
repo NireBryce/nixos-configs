@@ -1,14 +1,17 @@
 # `flake.lock` updates
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-12-26_
 
 A weekly automated bump opens a PR updating every input in `flake.lock`
 (nixpkgs included), and only a reviewed merge lands it. The lock diff is the review, because an input bump can
 change what hosts build and boot, including the hosts that wipe `/root` at
 every boot. The bump is the
 [DeterminateSystems/update-flake-lock](https://github.com/DeterminateSystems/update-flake-lock)
-GitHub Action, SHA-pinned like every third-party action here, running
-Mondays 09:00 UTC plus on-demand `workflow_dispatch`.
+GitHub Action, SHA-pinned like every action here, running
+Mondays 09:00 UTC plus on-demand `workflow_dispatch`. The workflow file is
+written by [helen](https://github.com/NireBryce/helen) from
+`[actions.update-flake-lock]` in `.helen/config.toml`; `just helen check`
+fails on an edit to it.
 
 ## Contents
 
@@ -50,7 +53,7 @@ after merging a lock PR, `just boot` and a reboot avoid it entirely.
 
 The repo secret **`FLAKE_LOCK_TOKEN`** — a fine-grained PAT scoped to this
 repo (`Contents: read/write`, `Pull requests: read/write`). A PAT, not
-`GITHUB_TOKEN`, for three reasons recorded in the workflow's own header: a
+`GITHUB_TOKEN`, for three reasons: a
 `GITHUB_TOKEN`-opened PR does not trigger this repo's `pull_request`
 workflows and the `experimental` ruleset requires them; the repo-wide
 "Allow GitHub Actions to create and approve pull requests" switch stays
@@ -87,6 +90,15 @@ Three commits to make the workflow work: `0e533ac9` opened no PR at all
 on that setting and was reverted for it, `6fe9fb5c` took the PAT route and
 made expiry fail loudly. First success 2026-09-13/14 (#308); issue #219
 tracked the mint-store-verify loop.
+
+The actions floated on `@main` until 2026-09-08. The first scheduled run
+(2026-09-07) pushed the branch and then failed with "GitHub Actions is not
+permitted to create or approve pull requests".
+
+This repo had its own copy of the workflow until 2026-12-26. Its job had write
+access to contents, pull requests and issues. helen's has one job for each, and
+only the last can write, to issues. The old header is in git: `git show
+27b4b9e3:.github/workflows/update-flake-lock.yml`.
 
 ## See also
 

@@ -114,7 +114,7 @@ jobs:
       # their merge base with the target. The repo is small (~11 MiB
       # packed, 2026-09-29), and a full clone is also what every local
       # preflight runs against.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -136,7 +136,7 @@ jobs:
       # `@main` means running whatever upstream's default branch says on
       # Monday morning, and one broken push there goes every PR red.
       # Bump the pin deliberately, like the other workflow's.
-      - uses: DeterminateSystems/nix-installer-action@b074b4ad5f255f9c8a6a2414a2f07e7f4f2925a3 # 2026-09-08
+      - uses: DeterminateSystems/nix-installer-action@2559b44fed7d4fc978e8dd0e379661afb8b73590 # 2026-11-16
 
       # All four hosts .sops.yaml enrolls, including the darwinConfigurations
       # entry -- nire-lysithea's config touches secrets.yaml too

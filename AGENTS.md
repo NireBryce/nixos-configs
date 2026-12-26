@@ -10,7 +10,9 @@
 > that directory, so both paths are the same files. A skill there that is a
 > link into `.helen/skills/remote/` is shared with other repos: `just helen
 > check` fails on an edit to it, and what is true only here goes in
-> `.helen/skills/extensions/<name>.md` (skill `new-skill`).
+> `.helen/skills/extensions/<name>.md` (skill `new-skill`). helen also writes
+> the files that `.helen/*-lock.json` list (the lock-update workflow, templates,
+> two hooks, `.agents/rules/helen/`): change them through `.helen/config.toml`.
 >
 > **Where a harness has a skill-loading tool, load a named skill with it**
 > (Claude Code: the `Skill` tool, by name), not by reading the file. The tool
@@ -198,9 +200,10 @@ command that touches it, from `.agents/lessons-map.toml`.
 - Adding a homelab service — skill `new-homelab-service`,
   `.agents/rules/homelab.md`.
 - Any `.nix` edit: `${...}` in a `''` string interpolates, even in a comment;
-  freeform `settings` swallow wrong keys — `.agents/rules/nix.md`.
+  freeform `settings` swallow wrong keys — `.agents/rules/nix.md`,
+  `.agents/rules/helen/nix.md`.
 - Scripts and recipes: no Python buried in bash; no one-character variable
-  names — `.agents/rules/scripts.md`.
+  names — `.agents/rules/scripts.md`, `.agents/rules/helen/scripts.md`.
 - Agent settings, guard hooks, `permissions.allow` —
   `.agents/rules/agent-config.md`.
 - Tailnet access, tags, the policy file, a port that times out —
