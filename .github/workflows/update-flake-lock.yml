@@ -5,6 +5,9 @@
 # The token is not GITHUB_TOKEN, because a pull request that GITHUB_TOKEN opens
 # starts no workflow, so its required checks never report. The jobs' own
 # GITHUB_TOKEN only reads, and the last job can write issues.
+#
+# Each pull request merges by itself once its required checks pass. Nobody reads
+# the update first, so it is as safe as those checks.
 name: update-flake-lock
 
 on:
@@ -94,7 +97,20 @@ jobs:
             {{ env.GIT_COMMIT_MESSAGE }}
             ```
 
-            The lock diff is the review: this repo pins nixpkgs deliberately, and an input bump can change what hosts build and boot, including the hosts that wipe `/root` at every boot. Check the diff, confirm `nix flake check + module tree` went green, and merge through the normal ship flow when the change is wanted. The token's expiry and rotation: `wiki/upkeep-and-admin/maintenance-schedule.md`, item 10.
+            `nix flake check + module tree` evaluates every host and builds none, so this can land and still not build or boot. No host changes until its next switch: on the host, run `just baseline` and `just build` first, and use `just boot` when glibc moved. To hold an update back, turn off auto-merge on this PR before the check passes. The token's expiry and rotation: `wiki/upkeep-and-admin/maintenance-schedule.md`, item 10.
+
+            It merges by itself once its required checks pass.
+      - name: Merge it once its checks pass
+        if: ${{ steps.update.outputs.pull-request-number && steps.update.outputs.pull-request-operation != 'closed' }}
+        env:
+          GH_TOKEN: ${{ secrets.FLAKE_LOCK_TOKEN }}
+          PR: ${{ steps.update.outputs.pull-request-number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Only this pull request, at the commit that it has now.
+          head="$(gh pr view "${PR}" --repo "${REPO}" --json headRefOid --jq .headRefOid)"
+          gh pr merge "${PR}" --repo "${REPO}" --auto --rebase --match-head-commit "${head}"
 
   # A failed scheduled run only sends an email, so say it in an issue too. It uses
   # one issue again and again, with GITHUB_TOKEN.
