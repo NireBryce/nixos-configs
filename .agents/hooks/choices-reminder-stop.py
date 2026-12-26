@@ -1,58 +1,55 @@
 #!/usr/bin/env python3
-"""Stop hook. AGENTS.md ("Before calling it done") asks every report on a
-task that changed something to end with a "Choices I made that you didn't ask
-for" list, and to omit it when there were no choices. The omission is the
-failure this hook catches: a report that left the section out because the
-agent forgot it looks the same as one that left it out because there was
-nothing to list.
+# Written by `helen.py hooks sync` from helen, by [hooks] in helen's
+# config.toml. Change it there: `helen.py check` fails on an edit here.
+"""Stop hook. A report on a change should end with the choices that the agent made and the
+user did not ask for, because the user cannot object to a choice that they never saw. A
+report without the list looks the same whether there were no choices or the agent forgot.
 
-When the turn that is ending edited a file or ran a command that changes
-state (git commit or push, a switch, a PR or issue filing), and no assistant
-text in that turn contains "Choices I made", the hook blocks the stop once
-with a one-line reminder. The agent either adds the list or ends the turn
-again unchanged: the second Stop arrives with `stop_hook_active` set, and
-the hook lets it through. It never blocks twice in a row, so it cannot loop.
+When a turn edited a file or ran a command that changes something, and no text in it
+contains "Choices I made", the hook stops the agent once and asks for the list. The agent
+adds it, or ends the turn again as it is. The second time `stop_hook_active` is set, and
+the hook does nothing, so it cannot loop.
 
-The turn is the transcript since the last user message that is not a tool
-result. A transcript it cannot read, or one in a shape it does not know,
-passes: this hook is a reminder, not a gate.
+A turn is everything after the last message of the user. `git commit`, `push`, `merge`,
+`rebase` and `cherry-pick`, the `gh` commands that write to an issue or a pull request,
+`sed -i` and `tee` count as a change, and so do the `changing-commands` of the repository.
 
-Fixture tests: flake/scripts/tests/test_guards.py.
+It is a reminder and not a gate: when it cannot read the transcript, it does nothing.
 """
 import json
 import re
 import sys
 
+CHANGING_COMMANDS = ["just switch", "just boot"]
 PHRASE = "choices i made"
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
-CHANGING_COMMAND = re.compile(
-    r"(^|[^\w-])(git\s+(-C\s+\S+\s+)?(commit|push|merge|rebase|cherry-pick)"
-    r"|gh\s+(pr|issue)\s+(create|merge|close|comment|edit)"
-    r"|just\s+(\w+=\S+\s+)*(switch|boot)|sed\s+-[a-zA-Z]*i\b|tee\s)")
+# `name=value` can come between the words, as in `just host=laptop switch`.
+CHANGES = re.compile("|".join([
+    r"(?:^|[^\w-])(?:git\s+(?:-C\s+\S+\s+)?(?:commit|push|merge|rebase|cherry-pick)\b"
+    r"|gh\s+(?:pr|issue)\s+(?:create|merge|close|comment|edit)\b"
+    r"|sed\s+-[a-zA-Z]*i\b|tee\s)",
+    *(r"(?:^|[^\w-])" + r"\s+(?:\w+=\S+\s+)*".join(map(re.escape, command.split()))
+      + r"(?![\w-])" for command in CHANGING_COMMANDS if command.split())]))
 REMINDER = (
-    "This turn changed files or repo state, and the report has no 'Choices I "
-    "made that you didn't ask for' section (AGENTS.md, \"Before calling it "
-    "done\"). If you chose a default, added or dropped scope, or did "
-    "something differently from the obvious way, end the report with that "
-    "list, one line each with how to reverse it. If there were no such "
-    "choices, finish again unchanged and omit the section.")
+    "This turn changed something, and the report has no section 'Choices I made that you "
+    "didn't ask for'. If you chose a default, added or dropped scope, or did something "
+    "differently from the obvious way, end the report with that list, one line each with "
+    "how to reverse it. If there were no such choices, finish again unchanged and leave "
+    "the section out.")
 
 
 def load_entries(path):
     entries = []
-    with open(path, encoding="utf-8") as handle:
-        for line in handle:
-            line = line.strip()
-            if not line:
-                continue
+    with open(path, encoding="utf-8") as transcript:
+        for line in transcript:
             try:
                 entries.append(json.loads(line))
             except ValueError:
                 continue
-    return entries
+    return [entry for entry in entries if isinstance(entry, dict)]
 
 
-def content_blocks(entry):
+def blocks_of(entry):
     message = entry.get("message")
     content = message.get("content") if isinstance(message, dict) else None
     if isinstance(content, str):
@@ -60,61 +57,38 @@ def content_blocks(entry):
     return [block for block in content or [] if isinstance(block, dict)]
 
 
-def is_user_prompt(entry):
-    """A user entry that is not just tool results coming back."""
-    if entry.get("type") != "user":
-        return False
-    blocks = content_blocks(entry)
-    return bool(blocks) and any(block.get("type") == "text" for block in blocks)
-
-
-def current_turn(entries):
+def last_turn(entries):
+    """What came after the last message of the user. The results of tools are entries of
+    the user too, and have no text."""
     start = 0
     for index, entry in enumerate(entries):
-        if is_user_prompt(entry):
+        if entry.get("type") == "user" \
+                and any(block.get("type") == "text" for block in blocks_of(entry)):
             start = index + 1
-    return entries[start:]
+    return [block for entry in entries[start:] if entry.get("type") == "assistant"
+            for block in blocks_of(entry)]
 
 
-def turn_changed_something(turn):
-    for entry in turn:
-        if entry.get("type") != "assistant":
-            continue
-        for block in content_blocks(entry):
-            if block.get("type") != "tool_use":
-                continue
-            if block.get("name") in EDIT_TOOLS:
-                return True
-            command = (block.get("input") or {}).get("command")
-            if block.get("name") == "Bash" and isinstance(command, str) \
-                    and CHANGING_COMMAND.search(command):
-                return True
-    return False
-
-
-def turn_has_the_section(turn):
-    for entry in turn:
-        if entry.get("type") != "assistant":
-            continue
-        for block in content_blocks(entry):
-            if block.get("type") == "text" \
-                    and PHRASE in str(block.get("text", "")).lower():
-                return True
-    return False
+def changes_something(block):
+    if block.get("type") != "tool_use":
+        return False
+    command = (block.get("input") or {}).get("command")
+    return block.get("name") in EDIT_TOOLS or (
+        block.get("name") == "Bash" and isinstance(command, str)
+        and bool(CHANGES.search(command)))
 
 
 def main():
     try:
         payload = json.load(sys.stdin)
-        if payload.get("stop_hook_active"):
+        if payload.get("stop_hook_active") or not payload.get("transcript_path"):
             return 0
-        path = payload.get("transcript_path")
-        if not path:
+        turn = last_turn(load_entries(payload["transcript_path"]))
+        listed = any(block.get("type") == "text"
+                     and PHRASE in str(block.get("text", "")).lower() for block in turn)
+        if listed or not any(map(changes_something, turn)):
             return 0
-        turn = current_turn(load_entries(path))
-        if not turn_changed_something(turn) or turn_has_the_section(turn):
-            return 0
-    except Exception:  # noqa: BLE001 -- a reminder must never break the stop
+    except Exception:  # A reminder must never keep the agent from stopping.
         return 0
     print(json.dumps({"decision": "block", "reason": REMINDER}))
     return 0

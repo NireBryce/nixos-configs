@@ -81,7 +81,11 @@ paths:
   parse (it fails open). Its payload and transcript shape are not verified
   live; its limits are in the book chapter. The
   wiring test accepts `*-pretooluse.py`, `*-posttooluse.py` and `*-stop.py`.
-- The shell hooks source `hook-lib.bash` (`require_jq <name> <what was not
+- helen writes `choices-reminder-stop.py`, `git-guard-pretooluse.sh`,
+  `nix-untracked-guard-pretooluse.sh`, `session-start.sh` and
+  `untrusted-output-posttooluse.sh`. Their settings are in the `[hooks]` tables
+  of `.helen/config.toml`; an edit to a script fails `just helen check`.
+- The other shell hooks source `hook-lib.bash` (`require_jq <name> <what was not
   checked>`) for the no-`jq` warning. It is not a hook and is not in
   `settings.json`. Every hook entry in `settings.json` carries a `timeout`.
 - `lesson-reminder-pretooluse.py` (matchers `Bash` and

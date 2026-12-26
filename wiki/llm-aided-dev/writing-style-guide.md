@@ -167,7 +167,7 @@ won't-fix if upstream declines").
 - Use a numbered list for steps that happen in order and a bullet list for
   separate items. Use prose for a reason.
 - Write "the user", not a name. Backtick `@name` and `owner/repo#123` so
-  GitHub does not link or notify (skill `suggest-features` step 5).
+  GitHub does not link or notify (skill `propose-issue` step 4).
 
 ## PR bodies
 

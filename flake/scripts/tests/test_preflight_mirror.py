@@ -82,8 +82,8 @@ def unsubstituted(step_runs, justfile):
 # Checks check.yml may run that preflight does not, each with its reason.
 CI_ONLY = {
     # Needs the PR's commit range, which only the pull_request event has;
-    # its fixture test (test_check_trailers.py) is in preflight.
-    "flake/scripts/check_trailers.py",
+    # helen has its tests, and `.helen/helen.py check` compares the copy.
+    ".agents/checks/check_trailers.py",
 }
 
 
@@ -207,7 +207,7 @@ def main():
         "flake/scripts/lint.py",                      # just lint
         "flake/scripts/tests/test_guards.py",         # just guards-test
         "flake/scripts/flake-check.sh",               # just check
-        "flake/scripts/tests/test_check_trailers.py", # just trailers-test
+        ".helen/helen.py",                            # helen's copies are whole
     }
     missing = sorted(anchors - preflight_keys)
     if missing:

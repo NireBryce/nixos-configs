@@ -59,10 +59,10 @@ a security boundary.
 | pre-push | `git push` | Preflight's offline steps where nix cannot run | Blocks the push | `.githooks/pre-push` |
 | `just wiki-lint` | [Preflight](glossary.md#preflight), CI, by hand | Docs agree with the repo | Fails | the factcheck flake input (`flake/scripts/factcheck.sh`), with this repo's checkers in `tools/docchecks/` |
 | `just modules` | Preflight, CI, by hand | No untracked `.nix`; no `mkOption` outside a `*-options.nix` file; static and evaluated module graphs agree | Fails | `flake/scripts/modules.py` |
-| `just no-faces` | Preflight, CI, by hand | No kaomoji or text faces in a tracked file (emoji are not checked) | Fails | `flake/scripts/no_faces.py` |
+| `just no-faces` | Preflight, CI, by hand | No kaomoji or text faces in a tracked file (emoji are not checked) | Fails | `.agents/checks/no_faces.py` |
 | `just lint` | Preflight, CI, pre-commit | statix, deadnix and oversized-file counts never rise | Fails | `flake/scripts/lint.py` |
 | `just check` | Preflight, CI | Every host's toplevel and home evaluate (including `module-orphans` and `module-class-contents`, set to `"eval"` so they fail under `--no-build`) | Fails | `flake/modules/checks.nix` |
-| Trailer check | CI, on a PR's commits | No non-canonical Claude trailer | Fails the PR | `flake/scripts/check_trailers.py` |
+| Trailer check | CI, on a PR's commits | No non-canonical Claude trailer | Fails the PR | `.agents/checks/check_trailers.py` |
 
 ## The session-start hook
 
@@ -308,21 +308,22 @@ work is [polymorph issue 1](https://github.com/NireBryce/polymorph/issues/1).
 
 The hook scripts run only inside Claude Code, and only on their
 `Bash` tool. For any other harness, shell or tool,
-`just agent guard-check -- '<command>'` (`.agents/scripts/guard_check.py`)
+`just agent guard-check -- '<command>'` (`guard_check.py` in helen's skill
+`guards-without-hooks`)
 builds the same `PreToolUse` payload and pipes it through every hook that
 `.agents/settings.json` attaches to the `Bash` matcher, so a hook added there
 is covered with no edit to the script. It executes nothing itself, and it
 never hands a `settings.json` entry to a shell: an entry must be a bare
-script under `.agents/hooks/`, or it is refused and counts as a hook that
-could not run, because the script may be run in a checkout nobody has vetted.
+script under `.agents/hooks/` or `.claude/hooks/`, or it is refused and counts
+as a hook that could not run, because the script may be run in a checkout nobody has vetted.
 Hook output is printed with control characters replaced. Its exit
 status is 0 for no objection, 2 for a deny, 3 for an ask and 4 when a hook
 could not run (a missing `jq` counts, because the command was then not fully
 checked). It is an honor system, and it covers only the pre-call `Bash` hooks:
 the output scan for secrets and the edit and read guards have no manual form.
 The skill `guards-without-hooks` tells an agent when to call it.
-`.agents/scripts/test_guard_check.py` pins the exit-code mapping with fake
-hooks and runs the real hooks against a temporary repo.
+helen has the tests of the script. `test_guards.py` checks that it can ask every
+`Bash` hook of this repo.
 
 ## Static checks
 
@@ -449,7 +450,8 @@ forms itself, and a hook's deny outranks an allow rule.
 - `.agents/skills/secrets-hygiene/SKILL.md`
 - `flake/scripts/tests/test_guards.py`, `flake/scripts/offline_checks.py`,
   `flake/scripts/with-nix-tools.sh`, `flake/scripts/modules.py`,
-  `flake/scripts/lint.py`, `flake/scripts/check_trailers.py`
+  `flake/scripts/lint.py`
+- `.agents/checks/`, which helen writes (`[checks]` in `.helen/config.toml`)
 - `tools/docchecks/` (this repo's factcheck plugins),
   `wiki/meta/scripts/wiki_gen.py`, the factcheck flake input
 - `flake/modules/checks.nix`, `.justfile`, `.github/workflows/check.yml`

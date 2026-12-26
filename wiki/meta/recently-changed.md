@@ -19,7 +19,10 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
+| [54. Name variables for what they hold](../agent-lessons-learned/54-name-variables-for-what-they-hold.md) | `wiki/agent-lessons-learned/54-name-variables-for-what-they-hold.md` | 2026-12-26 |
+| [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-26 |
 | [Claude language examples](../llm-aided-dev/claude-language-examples.md) | `wiki/llm-aided-dev/claude-language-examples.md` | 2026-12-26 |
+| [Claude Code cloud sessions: plan and runbook](../llm-aided-dev/cloud-sessions.md) | `wiki/llm-aided-dev/cloud-sessions.md` | 2026-12-26 |
 | [Where skills live, and how an agent loads one](../llm-aided-dev/skill-locations.md) | `wiki/llm-aided-dev/skill-locations.md` | 2026-12-26 |
 | [Writing style guide](../llm-aided-dev/writing-style-guide.md) | `wiki/llm-aided-dev/writing-style-guide.md` | 2026-12-26 |
 | [Traps & skills](traps-and-skills.md) | `wiki/meta/traps-and-skills.md` | 2026-12-26 |
@@ -27,13 +30,10 @@ recently: [recently-created.md](recently-created.md).
 | [Fleet maintenance](../upkeep-and-admin/maintenance.md) | `wiki/upkeep-and-admin/maintenance.md` | 2026-12-26 |
 | [52. A step that deletes by name takes the name from verified facts](../agent-lessons-learned/52-derive-deletes-from-verified-facts.md) | `wiki/agent-lessons-learned/52-derive-deletes-from-verified-facts.md` | 2026-12-25 |
 | [Concepts glossary](../concepts/glossary.md) | `wiki/concepts/glossary.md` | 2026-12-25 |
-| [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-25 |
 | [`desktop-env` — `general-config/desktop-env/`](../config-structure/categories/desktop-env.md) | `wiki/config-structure/categories/desktop-env.md` | 2026-12-25 |
 | [Conventions & workflow](../config-structure/conventions.md) | `wiki/config-structure/conventions.md` | 2026-12-25 |
 | [plasma-manager](../config-structure/plasma-manager.md) | `wiki/config-structure/plasma-manager.md` | 2026-12-25 |
-| [Claude Code cloud sessions: plan and runbook](../llm-aided-dev/cloud-sessions.md) | `wiki/llm-aided-dev/cloud-sessions.md` | 2026-12-25 |
 | [Third-party text in an agent's context](../llm-aided-dev/untrusted-text.md) | `wiki/llm-aided-dev/untrusted-text.md` | 2026-12-25 |
-| [Open threads](open-threads.md) | `wiki/meta/open-threads.md` | 2026-12-25 |
 
 <!-- /generated -->
 

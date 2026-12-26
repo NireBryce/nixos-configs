@@ -55,7 +55,7 @@ import sys
 from pathlib import Path
 
 # Kaomoji and text faces stay out of PR bodies (AGENTS.md, Conventions).
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "flake/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".agents/checks"))
 import no_faces  # noqa: E402
 
 BASE = "experimental"

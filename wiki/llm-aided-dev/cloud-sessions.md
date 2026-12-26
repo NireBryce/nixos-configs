@@ -1,6 +1,6 @@
 # Claude Code cloud sessions: plan and runbook
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-26_
 
 What to set up so a repo works well when the agent runs in a Claude Code
 cloud session (claude.ai/code, or the app driving a remote container)
@@ -103,7 +103,7 @@ names. In polymorph's case, one PR there:
   state, and sets `core.hooksPath` when unset.
 - `.githooks/commit-msg`: rewrites a Claude trailer that carries a model
   name or an email to `Co-Authored-By: Claude`.
-- `scripts/check_trailers.py` (with its test) and a CI job running it over
+- `.agents/checks/check_trailers.py` (from helen) and a CI job running it over
   `HEAD^1..HEAD^2` on pull requests.
 
 The CI job is the one layer that holds when a cloud session doesn't load

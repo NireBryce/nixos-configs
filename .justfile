@@ -103,12 +103,7 @@ comment-wrap-test:
 # prints each site; `update` lowers the baseline after a cleanup. In preflight
 # and CI. Rule: .agents/rules/scripts.md
 short-names *args:
-    python3 {{scripts}}/short_names.py {{args}}
-
-# Fixture test for short_names.py: each kind of site it must catch. Pure
-# stdlib; runs in preflight and CI
-short-names-test:
-    python3 {{scripts}}/tests/test_short_names.py
+    python3 .agents/checks/short_names.py {{args}}
 
 # Fails on the Python lint rules F401 F541 F841 E702 E731 (via ruff) and on
 # trailing whitespace in tracked .nix and .py files. ruff comes from the dev
@@ -138,12 +133,7 @@ package-summaries-test:
 # a commit message or PR body instead. Faces go in the chat transcript only
 # (AGENTS.md, Conventions). In preflight and CI, and in .githooks/commit-msg
 no-faces *args:
-    python3 {{scripts}}/no_faces.py {{args}}
-
-# Fixture test for no_faces.py: the faces it must catch and the code it must
-# leave alone. Pure stdlib; runs in preflight and CI
-no-faces-test:
-    python3 {{scripts}}/tests/test_no_faces.py
+    python3 .agents/checks/no_faces.py {{args}}
 
 # Draw the module tree: just module-graph tree|hosts|dot|html [--category X] [--depth N]
 # [--categories-only] [--wrap N]. tree/hosts print Mermaid, dot prints Graphviz
@@ -332,12 +322,6 @@ install-hooks:
 # Fixture tests for the guard hooks; jq required, skips without it; in preflight and CI
 guards-test:
     python3 {{scripts}}/tests/test_guards.py
-
-# check_trailers.py is the CI gate on Claude Co-Authored-By trailers (a
-# PR's own commits only; check.yml); this is its fixture test.
-# Fixture tests for the CI trailer check; pure stdlib + git; in preflight
-trailers-test:
-    python3 {{scripts}}/tests/test_check_trailers.py
 
 # Named for what it replaced: until 2026-09-29 check.yml listed
 # preflight's steps a second time, and this diffed the two lists. CI now

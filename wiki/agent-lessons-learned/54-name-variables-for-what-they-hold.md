@@ -1,6 +1,6 @@
 # 54. Name variables for what they hold
 
-_Last modified: 2026-11-15_
+_Last modified: 2026-12-26_
 
 ## Index entry
 
@@ -54,7 +54,7 @@ function's use separately.
 ## Related
 
 §1 (a new checker is tested against a case it should catch), §20 (read the
-output, not the status). Enforced by `flake/scripts/short_names.py` (preflight
-step `just short-names`, fixture test `tests/test_short_names.py`). Files not
+output, not the status). Enforced by `.agents/checks/short_names.py` (preflight
+step `just short-names`), which helen writes and tests. Files not
 yet cleaned are listed in `flake/scripts/short-names-baseline.json`, whose
 counts may only fall.
