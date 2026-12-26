@@ -203,6 +203,8 @@ as a host's role). To change a generated fact, change its source and run
   of docs, or the book, and report each claim as wrong, stale, unsupported,
   misleading or uncheckable. The orchestrator verifies the consequential
   findings and applies the corrections.
+- `plain-prose`: an agent reads through the text that it wrote before it commits
+  it, and rewrites each sentence that a new reader would not understand.
 - `trim-docs`: tightens prose without breaking what lint pins in place
   (Contents blocks, date lines, siblings, anchors, lesson numbers).
 - `fact-hygiene`: state only what was observed this session, qualify the rest
@@ -274,7 +276,7 @@ repo happens only when the repo owner asks.
 | Rules files | Loaded by path under Claude Code; `rules` lint | Opening them under other harnesses |
 | Skills | Discovery, listing, `skill-files` lint | Loading the skill when it applies |
 | Lessons | Lesson-reminder hook; `lessons` lint | Writing the article, entry, Home rule and map topic |
-| Docs | `wiki-lint` (including its `generated` check) in preflight; edit-check hook | `docs-sync`, `docs-audit-all`, `wiki-fact-check`, `book-fact-check`, `trim-docs`, `fact-hygiene` |
+| Docs | `wiki-lint` (including its `generated` check) in preflight; edit-check hook | `docs-sync`, `docs-audit-all`, `wiki-fact-check`, `book-fact-check`, `plain-prose`, `trim-docs`, `fact-hygiene` |
 | Scripts | Helper names at session start | `agent-scripts`; checking `just agent` first |
 | Proposals | None | `boyscouting`, `propose-issue` |
 | Extraction | None | The `extract-*` skills |
@@ -293,7 +295,7 @@ repo happens only when the repo owner asks.
   `.agents/hooks/edit-check-posttooluse.sh`
 - `.agents/scripts/lessons.py`, `.agents/scripts/book_lint.py`
 - `.agents/skills/`: `new-skill`, `ship`, `docs-sync`, `docs-audit-all`,
-  `wiki-fact-check`, `book-fact-check`, `trim-docs`, `fact-hygiene`,
+  `wiki-fact-check`, `book-fact-check`, `plain-prose`, `trim-docs`, `fact-hygiene`,
   `agent-scripts`, `boyscouting`, `propose-issue`, `extract-agent-tooling`,
   `extract-nix-tooling`, `extract-agent-tooling-all`
 - the factcheck flake input (its CLI runs as `just wiki-lint`),
