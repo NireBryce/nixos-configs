@@ -3,7 +3,8 @@
 _Last modified: 2026-12-26_
 
 A weekly automated bump opens a PR updating every input in `flake.lock`
-(nixpkgs included), and only a reviewed merge lands it. The lock diff is the review, because an input bump can
+(nixpkgs included), and the PR merges by itself once CI passes. No host
+changes until its next switch, so the review happens there: an input bump can
 change what hosts build and boot, including the hosts that wipe `/root` at
 every boot. The bump is the
 [DeterminateSystems/update-flake-lock](https://github.com/DeterminateSystems/update-flake-lock)
@@ -32,12 +33,18 @@ work; a token within 30 days of expiry warns and keeps going. Either case
 lands in a reusable issue titled `update-flake-lock: weekly lock PR needs
 attention`, because a red scheduled run only emails the repo owner.
 
-The PR is a decision, not an auto-merge. CI (`nix flake check + module
-tree`) *evaluates* every host toplevel on the PR, but nothing builds it —
-`just preflight` plus a real `just build`/`switch` on the affected hosts is
-the stronger check before merging. See §§36–37 of
-[../agent-lessons-learned.md](../agent-lessons-learned.md) for why that distinction keeps
-earning its keep.
+The PR merges by itself (since 2026-12-26, #843): the workflow asks GitHub to
+merge it once the check that the `experimental` ruleset requires has passed. CI
+(`nix flake check + module tree`) *evaluates* every host toplevel on the PR, but
+nothing builds it, so a bump that does not build or boot can land on
+`experimental`. Run `just baseline` and a real `just build` on a host before you
+switch it. See §§36–37 of
+[../agent-lessons-learned.md](../agent-lessons-learned.md) for why that
+distinction matters. `main` still moves only by promotion.
+
+A PR whose check fails stays open, and no issue says so: a lock PR that is open
+the day after a run needs a look. To hold an update back, turn off auto-merge on
+its PR before the check passes.
 
 By hand: `just update` (`nix flake update`, then `just check`), or
 `just update-boot` (`nix flake update`, then `just boot`) to stage it for the
@@ -47,7 +54,7 @@ everything started before the switch** — the lock screen loops on every
 resume and SDDM's greeter crash-loops (nire-durandal, 2026-10-05/06, 2.42 →
 2.44). `just switch` warns when that would happen
 ([`glibc-guard.sh`](../../flake/scripts/glibc-guard.sh) has the mechanism);
-after merging a lock PR, `just boot` and a reboot avoid it entirely.
+after a lock PR lands, `just boot` and a reboot avoid it entirely.
 
 ## Where the GitHub credential lives
 

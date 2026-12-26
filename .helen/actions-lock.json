@@ -13,7 +13,8 @@
       "cron": "0 9 * * 1",
       "branch": "update_flake_lock_action",
       "issue-title": "update-flake-lock: weekly lock PR needs attention",
-      "review": "The lock diff is the review: this repo pins nixpkgs deliberately, and an input bump can change what hosts build and boot, including the hosts that wipe `/root` at every boot. Check the diff, confirm `nix flake check + module tree` went green, and merge through the normal ship flow when the change is wanted. The token's expiry and rotation: `wiki/upkeep-and-admin/maintenance-schedule.md`, item 10."
+      "auto-merge": true,
+      "review": "`nix flake check + module tree` evaluates every host and builds none, so this can land and still not build or boot. No host changes until its next switch: on the host, run `just baseline` and `just build` first, and use `just boot` when glibc moved. To hold an update back, turn off auto-merge on this PR before the check passes. The token's expiry and rotation: `wiki/upkeep-and-admin/maintenance-schedule.md`, item 10."
     }
   },
   "pins": {
@@ -51,6 +52,6 @@
     ]
   },
   "files": {
-    ".github/workflows/update-flake-lock.yml": "0505ee6d06de19238a554bf13b4a6f81c9f8dfaf826427ca77c3824566aaca6f"
+    ".github/workflows/update-flake-lock.yml": "96ea4702869c9c557a23e6048eed4e11d960e98ec14783bf1908a849b1098280"
   }
 }

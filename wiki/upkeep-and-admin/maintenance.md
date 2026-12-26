@@ -1,6 +1,6 @@
 # Fleet maintenance
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-12-26_
 
 The fleet's recurring upkeep is the weekly flake.lock PR, deploying to a host
 and verifying it, and store hygiene (issue #295). This page says which parts
@@ -24,8 +24,8 @@ Folded in from the retired `maintenance-for-agents.md` sibling,
 
 | task | command / where |
 |---|---|
-| weekly lock PR | `.github/workflows/update-flake-lock.yml`, cron `0 9 * * 1` + `workflow_dispatch` → branch `update_flake_lock_action` → PR `chore: update flake.lock` into `experimental`; review the lock diff, merge via skill `ship` |
-| lock PR broken | watch issue `update-flake-lock: weekly lock PR needs attention`; branch ahead with no PR = token (`FLAKE_LOCK_TOKEN`) failure |
+| weekly lock PR | `.github/workflows/update-flake-lock.yml`, cron `0 9 * * 1` + `workflow_dispatch` → branch `update_flake_lock_action` → PR `chore: update flake.lock` into `experimental`, which merges by itself once CI passes; `just build` on a host before switching it |
+| lock PR broken | watch issue `update-flake-lock: weekly lock PR needs attention`; branch ahead with no PR = token (`FLAKE_LOCK_TOKEN`) failure; PR still open the next day = its check failed |
 | lock by hand | `just update` (then check), or `just update-boot` (then stage for reboot) |
 | deploy | `just build` / `boot` / `switch` **on the host itself**; `just boot` for initrd/bootloader/impermanence, and for any glibc version change (`just switch` warns) |
 | around every deploy | `just baseline` (before, sudo) → `just fingerprint` / `just diff <ref>` → `just diff-deployed` → `just hm-collisions` (first switch) → `just root-drift` (durandal, tenacity) → `just home-drift` |
@@ -56,15 +56,13 @@ The weekly PR: `.github/workflows/update-flake-lock.yml` runs Mondays
 `update_flake_lock_action` branch, and opens a PR titled
 `chore: update flake.lock` against `experimental`.
 
-The PR is a decision, not an auto-merge. This repo pins nixpkgs
-deliberately — a lock bump can change what hosts build and boot,
-including the hosts that wipe `/root` at every boot — so the lock diff
-is the review: read it, confirm `nix flake check + module tree` went
-green, and merge through the normal ship flow when the change is
-wanted. CI runs `just preflight`, whose `just check` forces every host's
-toplevel (evaluation only, nothing is built), so a green PR proves the
-lock evaluates, not that it builds: `just build` on the host is the
-stronger check.
+The PR merges by itself once `nix flake check + module tree` passes. CI runs
+`just preflight`, whose `just check` forces every host's
+toplevel (evaluation only, nothing is built), so a merged PR proves the
+lock evaluates, not that it builds. The lock can change what hosts build and
+boot, including the hosts that wipe `/root` at every boot: `just build` on the
+host, before a switch, is the check that counts. A lock PR that is still open
+the next day failed its check.
 
 The workflow needs the `FLAKE_LOCK_TOKEN` repo secret — a fine-grained
 PAT whose expiry and rotation belong to
