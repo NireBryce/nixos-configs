@@ -13,3 +13,18 @@ require_jq() {
     printf '%s\n' "{\"systemMessage\":\"$1: jq not on PATH, so $2 Install jq (packages-config/shell-apps/json-yaml-tools/jq.nix) to re-arm the hook.\"}"
     exit 0
 }
+
+# run_python_guard <module.py> <hook-name> <what was not checked>
+#   A guard in Python decides; the hook is a shell file because Claude Code runs a call
+#   when its hook fails. When Python is missing or stops with an error, this says that
+#   nothing was checked.
+run_python_guard() {
+    local answer
+    if answer=$(python3 -E -s -B "${BASH_SOURCE[0]%/*}/$1" 2>/dev/null); then
+        [ -z "$answer" ] || printf '%s\n' "$answer"
+    else
+        cat >/dev/null
+        printf '%s\n' "{\"systemMessage\":\"$2: python3 is missing or $1 failed, so $3 Install Python 3.9 or newer, or run $1 by hand to see its error.\"}"
+    fi
+    exit 0
+}

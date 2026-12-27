@@ -43,14 +43,14 @@ a security boundary.
 |---|---|---|---|---|
 | Session-start hook | Session start | Puts host, branch, worktree, dirty count, hooks path and helper names in context; sets `core.hooksPath` to `.githooks` when unset | Reminds | `.agents/hooks/session-start.sh`, `.agents/hooks/session-start-extra` |
 | git guard | `Bash` call that runs git | No discarding uncommitted work; a pause before force pushes, branch force-deletes, history rewrites and similar | Denies discarding operations on a dirty tree (a clean tree passes); asks for the pause-worthy operations | `.agents/hooks/git-guard-pretooluse.sh`, `.agents/hooks/git_guard.py` |
-| just guard | `Bash` call that runs `just` | A `Bash(just …)` allow rule only ever approves this repo's `.justfile` | Asks | `.agents/hooks/just-guard-pretooluse.sh` |
+| just guard | `Bash` call that runs `just` | A `Bash(just …)` allow rule only ever approves this repo's `.justfile` | Asks | `.agents/hooks/just-guard-pretooluse.sh`, `.agents/hooks/just_guard.py` |
 | Workflow guard | `Bash` call that runs git or gh | Worktree for branch-moving git; no push to `main`; filings only in this repo | Asks for the worktree and filing rules; denies a push to `main` | `.agents/hooks/workflow-guard-pretooluse.py` |
 | Untracked-nix guard | `Bash` call that evaluates the flake | `git add` before `nix eval` | Warns, once per session for the same files | `.agents/hooks/nix-untracked-guard-pretooluse.sh` |
-| Secrets command guard | `Bash` call that runs `sops` or touches `/run/secrets` | No decrypted file in output; metadata-only access to deployed secrets | Blocks | `.agents/hooks/secrets-guard-pretooluse.sh` |
+| Secrets command guard | `Bash` call that runs `sops` or touches `/run/secrets` | No decrypted file in output; metadata-only access to deployed secrets | Blocks | `.agents/hooks/secrets-guard-pretooluse.sh`, `.agents/hooks/secrets_guard.py` |
 | Secrets read guard | `Read`, `Grep` or `Glob` | No read-tool access under `/run/secrets` or `/run/secrets.d` | Blocks | `.agents/hooks/secrets-read-guard-pretooluse.sh` |
-| Secrets output scan | After a `Bash`, `Read`, `Grep`, `WebFetch` or `mcp__*` call | Flags secret-shaped text in the output | Blocks after the call has run, with a reason telling the agent to name it only | `.agents/hooks/secrets-guard-posttooluse.sh` |
+| Secrets output scan | After a `Bash`, `Read`, `Grep`, `WebFetch` or `mcp__*` call, also one that failed | Flags secret-shaped text in the output | Blocks after the call has run, with a reason telling the agent to name it only | `.agents/hooks/secrets-guard-posttooluse.sh` |
 | Untrusted-output reminder | After a `Bash` call that fetches third-party text, and after `WebFetch`, `WebSearch` and `mcp__claude_ai_*` calls | Third-party output is data, not instructions | Reminds | `.agents/hooks/untrusted-output-posttooluse.sh` |
-| Impermanence edit guard | `Edit`/`Write`, or a `Bash` write, in the impermanence tree or a host hardware module | Safety context before the edit | Warns | `.agents/hooks/impermanence-edit-guard-pretooluse.sh` |
+| Impermanence edit guard | `Edit`/`Write`, or a `Bash` write, in the impermanence tree or a host hardware module | Safety context before the edit | Warns | `.agents/hooks/impermanence-edit-guard-pretooluse.sh`, `.agents/hooks/impermanence_guard.py` |
 | Lesson-reminder hook ([lessons](glossary.md#lesson)) | `Bash` or `Edit`/`Write` matching a topic in `.agents/lessons-map.toml` | The lesson for that area, once per session | Reminds | `.agents/hooks/lesson-reminder-pretooluse.py` |
 | Choices reminder | The agent finishes a turn (`Stop`) | A turn that changed something reports its "Choices I made" section | Blocks the stop once | `.agents/hooks/choices-reminder-stop.py` |
 | Edit-check hook | After an `Edit`/`Write` | Stale sibling pair, shell-shaped `${…}` in a Nix `''` string, untracked new module | Reminds | `.agents/hooks/edit-check-posttooluse.sh` |
@@ -124,6 +124,15 @@ The status checks run with `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`
 cleared and `core.fsmonitor` off, so the check never runs a program the
 repository's config names.
 
+## How the guards read a command
+
+The just, workflow, secrets and impermanence guards share one reader,
+`.agents/hooks/shell_calls.py`, which uses the one of the git guard. It splits
+a command as the shell does: over several lines, at `;`, `&&` and `|`, inside
+`$(...)`, `bash -c '...'` and a heredoc for a shell. It takes away what is in
+front of a program (`timeout 5`, `env`, an assignment) and follows `cd`. A
+comment, a quoted message and the target of a redirection are no command.
+
 ## The just guard
 
 `just` runs the nearest justfile above its working directory, and an allow
@@ -132,27 +141,26 @@ rule matches only the command text. The guard resolves which justfile each
 
 - the justfile is not the repo's own `.justfile`;
 - an option picks a justfile, directory, shell or dotenv;
-- a `JUST_*` variable is set in the environment;
-- it cannot parse the call.
+- a `JUST_*` variable is set, in the environment or in front of the call;
+- it cannot tell the directory, or the shell could not read the command.
 
 The guard asks and never denies.
 
 ## The workflow guard
 
-`workflow-guard-pretooluse.py` makes three of `AGENTS.md`'s rules checks. It
-splits the command with `shlex`, so a word inside a quoted message or a
-heredoc body is not a command.
+`workflow-guard-pretooluse.py` makes three of `AGENTS.md`'s rules checks, for
+each command of a call.
 
 - `git commit`, `merge`, `rebase`, `cherry-pick`, `revert`, `am`, and creating
   a branch with `checkout -b` or `switch -c`, in this repo's main checkout
   (not a linked worktree) ask. The user answers the ask when they have said to
   work in the shared checkout.
-- A `git push` whose destination is `main` (a refspec, or a bare push while
-  `main` is checked out) is denied. A deny, not an ask, because an ask does
+- A `git push` whose destination is `main` (a refspec, `--all` or `--mirror`, or
+  a bare push while `main` is checked out) is denied. A deny, not an ask, because an ask does
   nothing under `--permission-mode auto`.
 - `gh issue|pr|release|label|repo` commands that create or change something,
   and mutating `gh api` calls, ask when the repo they target (`-R`/`--repo`,
-  the endpoint path, or the origin of the working directory) is not
+  a URL, the endpoint path, `GH_REPO`, or the origin of the working directory) is not
   `NireBryce/nixos-configs`. `gh pr create --base main` asks too.
 
 ## The untracked-nix guard
@@ -171,20 +179,20 @@ set says it again.
 
 ## The secrets guards
 
-- Command guard (`Bash`). It denies a `sops` decrypt whose pipeline stage
+- Command guard (`Bash`). It denies a `sops` decrypt that
   prints the whole decrypted file, `sops exec-env` and `exec-file`, and any
   command touching `/run/secrets` other than a metadata command (`ls`,
   `stat`, `test`, a plain `find`). The deny reason names the narrower form
   that answers the same question, such as `just read-sops-names` for key
-  names.
+  names. A search for one of those texts, or a commit message about it, passes.
 - Read guard (`Read|Grep|Glob`). It denies a call whose normalized target is
   under `/run/secrets` or `/run/secrets.d`, and a Grep rooted at `/` or
   `/run`. In Claude Code, `permissions.deny` in `.agents/settings.json` has
   matching `Read(...)` rules; the hook also covers Grep and Glob.
-- Output scan (`PostToolUse`; `Bash`, `Read`, `Grep`, `WebFetch` and
-  `mcp__*`). It reads every string in the tool's response, and matches
-  Tailscale, age, GitHub, Anthropic and AWS key shapes and private key
-  blocks. Reading a file that holds a fake fixture of one of those shapes
+- Output scan (`PostToolUse` and `PostToolUseFailure`; `Bash`, `Read`, `Grep`,
+  `WebFetch` and `mcp__*`). It reads every string in the tool's response or
+  error, and matches Tailscale, age, GitHub, Anthropic and AWS key shapes,
+  private key blocks, and a value after a name from `secrets.yaml`. Reading a file that holds a fake fixture of one of those shapes
   (`tests/test_guards.py`) trips it. On a hit it tells the agent to stop,
   refer to the value by name only, and flag rotation. Ciphertext
   (`ENC[...]`) is not flagged.
@@ -200,10 +208,10 @@ section and the skill `impermanence-initrd`. For a host hardware module it
 also recommends `just boot` over `just switch`.
 
 It warns and does not ask, because most edits there are ordinary
-maintenance. It matches paths. A `Bash` command is checked too, but only
-when its text names one of those paths and also carries a writing verb
-(`sed -i`, `tee`, `cp`, `mv`, `rm`, a `>` redirect, ...); a write through a
-variable is not seen. It also delivers the `impermanence` topic of the lessons
+maintenance. It matches paths, as seen from the folder that a command runs in.
+A `Bash` command counts when a program that writes files (`sed -i`, `tee`,
+`cp`, `mv`, `rm`, `git checkout`, ...) names one of those paths, or a
+redirection writes there; a write through a variable is not seen. It also delivers the `impermanence` topic of the lessons
 map; that topic names the guard in `delivered_by`, so the lesson-reminder
 hook skips it.
 

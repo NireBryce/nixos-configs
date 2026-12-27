@@ -84,6 +84,17 @@ paths:
   parse (it fails open). Its payload and transcript shape are not verified
   live; its limits are in the book chapter. The
   wiring test accepts `*-pretooluse.py`, `*-posttooluse.py` and `*-stop.py`.
+- **A guard that reads a shell command gets its calls from `shell_calls.py`**, a module
+  beside the hooks. It reads the command as the shell does, with the reader of helen's
+  `git_guard.py`, and gives each call with its program, words, redirections and folder.
+  Do not split the text by lines or separators, with `shlex`, or with a regex: a command
+  can go over several lines, and a line can hold text that is no command. A fixture for a
+  new guard has the command on the second line of a call, and one that only names it. When
+  a sync from helen changes the reader, the fixtures of these guards show it.
+- `secrets_guard.py`, `just_guard.py` and `impermanence_guard.py` decide for the `.sh` hook
+  of the same name, which starts them through `run_python_guard` in `hook-lib.bash`. That
+  function says so when Python is missing or the guard fails. They need Python 3.9 and no
+  `jq`.
 - The other shell hooks source `hook-lib.bash` (`require_jq <name> <what was not
   checked>`) for the no-`jq` warning. It is not a hook and is not in
   `settings.json`. Every hook entry in `settings.json` carries a `timeout`.
@@ -94,7 +105,8 @@ paths:
   the edited file's own tree (a worktree's map, not the main checkout's)
   and puts each matching topic's reminder in `additionalContext` only --
   context for the agent, not a banner for the human -- once per topic per
-  session (state keyed by the payload's session id). A topic counts as shown
+  session (state keyed by the payload's session id and, in a subagent, its
+  `agent_id`, because a subagent has a context of its own). A topic counts as shown
   once its call has run: the pre hook records it as pending under the call's
   `tool_use_id`, and `lesson-reminder-posttooluse.py` (PostToolUse, plus
   PostToolUseFailure) confirms it. A denied call

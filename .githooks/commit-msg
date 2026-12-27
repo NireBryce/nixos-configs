@@ -45,11 +45,13 @@ canonical="Co-Authored-By: Claude"
 # down to the bare canonical form.
 pattern='^[Cc]o-[Aa]uthored-[Bb]y:[[:space:]]+Claude([[:space:]]+[^<]*)?([[:space:]]*<[^>]*>)?[[:space:]]*$'
 
-if grep -qE "$pattern" "$msg_file" && ! grep -qxF "$canonical" "$msg_file"; then
+# Each trailer that names Claude is checked, so a wrong one beside a right one counts too.
+if grep -qvxF "$canonical" < <(grep -E "$pattern" "$msg_file"); then
     # Temp file + mv instead of sed -i: BSD sed's "-i -E" eats "-E" as the
     # backup suffix, and this hook runs on both darwin and NixOS.
     tmp=$(mktemp "${msg_file}.XXXXXX")
-    sed -E "s/${pattern}/${canonical}/" "$msg_file" > "$tmp"
+    sed -E "s/${pattern}/${canonical}/" "$msg_file" \
+        | awk -v canonical="$canonical" '$0 != canonical || !seen++' > "$tmp"
     mv "$tmp" "$msg_file"
     echo "commit-msg: corrected the Co-Authored-By trailer to the canonical form (agent name only -- no model name, no email)" >&2
 fi

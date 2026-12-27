@@ -2,8 +2,10 @@
 import it (`lesson-reminder-pretooluse.py` and `lesson-reminder-posttooluse.py`
 and session-start-extra through `--forget`). Not a hook itself.
 
-Two files per session, both under $LESSON_REMINDER_STATE_DIR, else
-$XDG_RUNTIME_DIR, else the temp dir, named from a hash of the session id:
+Two files per session and agent, both under $LESSON_REMINDER_STATE_DIR, else
+$XDG_RUNTIME_DIR, else the temp dir, named from a hash of the session id and, in a subagent, its `agent_id`. A
+subagent has the session id of the session that started it and a context of its
+own, so a reminder shown to one is not shown to the other:
 
   lesson-reminders-<hash>          shown topic ids, one per line
   lesson-reminders-<hash>.pending  `<tool_use_id> <topic id>` lines: emitted
@@ -30,17 +32,22 @@ def session_id(payload):
     return payload.get('session_id')
 
 
+def context_id(payload):
+    """What stands for one context: the session, or a subagent in it."""
+    agent = payload.get('agent_id')
+    return f'{session_id(payload)}\n{agent}' if agent else str(session_id(payload))
+
+
 def tool_use_id(payload):
     return payload.get('tool_use_id') or payload.get('toolUseId')
 
 
 def shown_file(payload):
-    sid = session_id(payload)
-    if not sid:
+    if not session_id(payload):
         return None
     base = (os.environ.get('LESSON_REMINDER_STATE_DIR')
             or os.environ.get('XDG_RUNTIME_DIR') or tempfile.gettempdir())
-    digest = hashlib.sha256(str(sid).encode()).hexdigest()[:16]
+    digest = hashlib.sha256(context_id(payload).encode()).hexdigest()[:16]
     return pathlib.Path(base) / f'lesson-reminders-{digest}'
 
 
