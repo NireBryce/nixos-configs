@@ -39,8 +39,8 @@ paths:
   repo's `ship` and no `ship-local`.
 - Guard fixtures live in `flake/scripts/tests/test_guards.py` (`just guards-test`);
   a guard's path patterns and its fixtures change together.
-- helen writes `git-guard-pretooluse.sh`, its modules `shell_vars.py` and
-  `heredoc_data.py`, `session-start.sh`, `choices-reminder-stop.py`,
+- helen writes `git-guard-pretooluse.sh`, `git_guard.py`, which that file starts and
+  which decides, its modules `shell_vars.py` and `heredoc_data.py`, `session-start.sh`, `choices-reminder-stop.py`,
   `nix-untracked-guard-pretooluse.sh` and `untrusted-output-posttooluse.sh`.
   `just helen check` fails on an edit to one: change it in `NireBryce/helen`,
   with its test there, then run `just helen hooks sync --update`. The settings
@@ -51,21 +51,22 @@ paths:
 - `session-start-extra` is this repo's own part of the session-start hook, which
   runs it and adds what it prints. It has no `.sh`, because the wiring tests
   expect each `.sh` file in `.agents/hooks/` in `settings.json`.
-- `git-guard-pretooluse.sh` runs a command through `shell_vars.py` (a module
+- `git_guard.py` runs a command through `shell_vars.py` (a module
   beside the hooks, not a hook) before reading it: a lowercase variable the
   command assigns a plain path at its start is substituted in, so `t=/abs`
   then `git -C "$t" ...` is checked against `/abs`. Any shape it is unsure
   of comes back unchanged and asks as before; its header lists them, and
   `ShellVars` in `test_guards.py` holds one fixture per shape. Widen it
   only with a fixture for the new shape.
-- `git-guard-pretooluse.sh` first runs a command with a heredoc through
+- `git_guard.py` first runs a command with a heredoc through
   `heredoc_data.py` (a module beside the hooks, not a hook). It drops the
   body of a heredoc whose opening line is only `just agent commit ...` or
   `git commit ... -F -`, optionally ending in `|| exit N`, and whose
   delimiter is quoted (`<<'EOF'`; a bare `<<EOF` still expands `$(...)` in
   the body), so a commit message quoting
-  a discarding git command is not read as one. Every other heredoc is read
-  as before, since `bash <<EOF` or `python3 - <<EOF` runs its body;
+  a discarding git command is not read as one. `git_guard.py` reads any other
+  heredoc as commands when something on the line could run it, such as
+  `bash <<EOF` or `python3 - <<EOF`;
   `HeredocData` in `test_guards.py` holds the shapes. A command of this repo
   that reads a message goes in `message-commands` in `.helen/config.toml`,
   and only if it never runs its input.
