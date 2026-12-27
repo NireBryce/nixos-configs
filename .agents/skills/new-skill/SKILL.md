@@ -73,7 +73,10 @@ with a verb ("Adds a package to...", "Checks whether..."). Do not open with
 The user asked for the verb at the start on 2026-10-27, and rejected "Known
 traps in..." on 2026-08-22.
 
-Between 2026-12-15 and 2026-12-27 this section asked for a `; use it when ...` clause at the end of a description. An agent had suggested it, and only one other skill followed it. factcheck copied other changes of 2026-12-15 from here on 2026-12-17, and kept its rule of no trigger conditions.
+Between 2026-12-15 and 2026-12-27 this section asked for a `; use it when ...`
+clause at the end of a description. An agent had suggested it, and only one
+other skill followed it. factcheck copied other changes of 2026-12-15 from here
+on 2026-12-17, and kept its rule of no trigger conditions.
 
 ## The `**Needs:**` tag
 
