@@ -75,6 +75,12 @@ same command as `just install-hooks`; a different existing value is reported
 and left alone, and a path that does not exist is reported, because then no git
 hook runs. The hook exits 0 on every path.
 
+It also runs the script of skill `repo-status`, which adds one line when
+something is due: files from helen that are out of date, or a date such as
+"Last checked" that is older than its limit in `.helen/config.toml`. `just
+repo-status` prints the whole list, with open pull requests and with docs whose
+cited files changed.
+
 `session-start.sh` comes from [helen](https://github.com/NireBryce/helen). It
 runs `session-start-extra`, which has what only this repo says: the `just agent`
 helper names and the note about the Bash guards.
@@ -259,6 +265,8 @@ when it is unset. The setting lives in the shared `.git/config`, so it covers
 every worktree. The commit-time flow is in
 [git and agent workflows](git-and-agent-workflows.md).
 
+- `post-merge` prints the `repo-status` line after a `git pull` that brought
+  something new. It never fails.
 - `pre-commit` runs the [lint ratchet](glossary.md#lint-ratchet)
   (`lint.py check`) through `flake/scripts/with-nix-tools.sh`, which enters
   the dev shell when statix and deadnix are not on `PATH`. When the ratchet

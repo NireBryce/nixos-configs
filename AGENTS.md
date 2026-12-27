@@ -130,7 +130,9 @@ First-boot history: "Confirmed-on-hardware facts" in `wiki/meta/history.md`.
 - **Check `hostname` before assuming which machine you're on.** Under Claude
   Code, `.agents/hooks/session-start.sh` injects hostname, branch, worktree,
   dirty count, `core.hooksPath` and the `just agent` helper names. Elsewhere,
-  run `just agent where`.
+  run `just agent where` and `just repo-status --brief`.
+- **Tell the user what a `repo-status:` line says is due**, and ask before you
+  start on it: skill `repo-status`.
 - **A session-start line that says a hook, guard or sync is off is a finding**
   (§60). Say it in your first reply. When `core.hooksPath` names a directory
   that does not exist, no git hook runs: run `just install-hooks`. When it

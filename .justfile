@@ -46,6 +46,10 @@ mod agent '.agents/scripts/agent.just'
 helen *args:
     @python3 .helen/helen.py {{args}}
 
+# What is due here: newer files in helen, old dates, open pull requests (skill repo-status; network, or `--offline`)
+repo-status *args:
+    @python3 .helen/skills/remote/repo-status/scripts/repo_status.py {{args}}
+
 # `nix flake check --all-systems --no-build`; the script retries once on
 # CI's known secrets.yaml store race and on nothing else (its header).
 # Evaluate every output without building anything -- the real check
