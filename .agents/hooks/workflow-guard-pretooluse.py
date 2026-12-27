@@ -21,25 +21,28 @@ session-start summary stood behind them:
    what answering the ask covers.
    `gh pr create --base main` asks for the same reason as rule 2.
 
-The command string is split with shlex, so a word inside a quoted commit
-message or a heredoc body is not a command. Like the other guards it is a
-string matcher and not a boundary: a command assembled through a variable or
-a script is not seen. It never fails the call: an input it cannot parse
-passes.
+shell_calls.py, beside this file, reads the command as the shell does, so each
+command of a call over several lines is checked, and a word inside a quoted
+commit message or a heredoc body is not a command. Like the other guards it is
+no boundary: a command assembled through a variable or a script is not seen.
+When the shell could not read the command either, each line that can be read
+alone is checked. An error in the guard is reported, and does not stop the call.
 
 Fixture tests: flake/scripts/tests/test_guards.py.
 """
+import functools
 import json
 import os
 import pathlib
 import re
-import shlex
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True      # no __pycache__ beside the hooks
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import shell_calls
+
 OUR_REPO = 'nirebryce/nixos-configs'
-SEPARATORS = {'&&', '||', ';', '|', '&', '(', ')', '\n'}
-WRAPPERS = {'env', 'sudo', 'time', 'nohup', 'command', 'exec', 'nice', 'builtin'}
 BRANCH_MOVING = {'commit', 'merge', 'rebase', 'cherry-pick', 'revert', 'am'}
 GH_MUTATING_VERBS = {
     'create', 'comment', 'edit', 'close', 'reopen', 'delete', 'merge',
@@ -53,53 +56,6 @@ GH_API_WITH_VALUE = {
     '--input', '-q', '--jq', '-t', '--template', '--cache', '--hostname',
     '-p', '--preview',
 }
-
-
-def strip_heredoc_bodies(command):
-    """Drop the body lines of every heredoc: text, not commands."""
-    kept = []
-    delimiter = None
-    for line in command.split('\n'):
-        if delimiter is not None:
-            if line.strip() == delimiter:
-                delimiter = None
-            continue
-        kept.append(line)
-        match = re.search(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1", line)
-        if match:
-            delimiter = match.group(2)
-    return '\n'.join(kept)
-
-
-def segments(command):
-    """Split into commands: lists of words, in order."""
-    lexer = shlex.shlex(strip_heredoc_bodies(command), posix=True,
-                        punctuation_chars=True)
-    lexer.whitespace_split = True
-    words = []
-    current = []
-    for word in lexer:
-        if word in SEPARATORS or set(word) <= set('&|;()'):
-            if current:
-                words.append(current)
-            current = []
-        else:
-            current.append(word)
-    if current:
-        words.append(current)
-    return words
-
-
-def strip_prefix(words):
-    """Leading VAR=value words and exec wrappers."""
-    index = 0
-    while index < len(words):
-        word = words[index]
-        if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*=.*', word) or word in WRAPPERS:
-            index += 1
-        else:
-            break
-    return words[index:]
 
 
 def resolve(directory, word):
@@ -128,12 +84,14 @@ def git_output(directory, *args):
     return result.stdout.strip() if result.returncode == 0 else None
 
 
+@functools.lru_cache(maxsize=None)
 def common_dir(directory):
     raw = git_output(directory, 'rev-parse', '--path-format=absolute',
                      '--git-common-dir')
     return os.path.realpath(raw) if raw else None
 
 
+@functools.lru_cache(maxsize=None)
 def is_main_checkout(directory):
     git_dir = git_output(directory, 'rev-parse', '--path-format=absolute',
                          '--absolute-git-dir')
@@ -183,7 +141,10 @@ def creates_branch(subcommand, args):
 
 def push_destinations(args):
     """Destination ref names of a `git push`, and whether any refspec was
-    given. Options are skipped; the first positional word is the remote."""
+    given. Options are skipped; the first positional word is the remote.
+    `--all`, `--branches` and `--mirror` push every branch, `main` too."""
+    if any(arg in ('--all', '--branches', '--mirror') for arg in args):
+        return ['main'], True
     positional = []
     skip = False
     for arg in args:
@@ -205,10 +166,27 @@ def push_destinations(args):
     return destinations, bool(refspecs)
 
 
+@functools.lru_cache(maxsize=None)
 def current_branch(directory):
     return git_output(directory, 'branch', '--show-current')
 
 
+def branch_after(directory, subcommand, args):
+    """The branch that a `git switch` or `git checkout` goes to, else None. A
+    word that names no branch can be a path, which leaves the branch as it is."""
+    if subcommand not in ('switch', 'checkout') or '--' in args:
+        return None
+    words = [arg for arg in args if not arg.startswith('-')]
+    if creates_branch(subcommand, args):
+        return words[0] if words else None
+    if len(words) == 1 and (words[0] == 'main' or git_output(
+            directory, 'rev-parse', '--verify', '--quiet',
+            f'refs/heads/{words[0]}')):
+        return words[0]
+    return None
+
+
+@functools.lru_cache(maxsize=None)
 def origin_repo(directory):
     url = git_output(directory, 'remote', 'get-url', 'origin')
     if not url:
@@ -217,15 +195,31 @@ def origin_repo(directory):
     return f'{match.group(1)}/{match.group(2)}'.lower() if match else None
 
 
-def gh_target(directory, args):
-    """The repo a gh command targets: -R/--repo, else the origin."""
+def repo_name(text):
+    """`owner/repo` of a `[host/]owner/repo` or a URL below it, else None."""
+    match = re.match(r'(?:https?://)?(?:[\w-]+(?:\.[\w-]+)+/)?([\w.-]+)/([\w.-]+)', text)
+    if not match:
+        return None
+    return f"{match.group(1)}/{match.group(2).removesuffix('.git')}".lower()
+
+
+def gh_target(directory, args, assignments):
+    """The repo a gh command targets: -R/--repo, the URL of an issue or a pull
+    request, the name after `gh repo <verb>`, GH_REPO, else the origin."""
     for index, arg in enumerate(args):
         if arg in ('-R', '--repo') and index + 1 < len(args):
-            return args[index + 1].lower()
+            return repo_name(args[index + 1])
         if arg.startswith('--repo='):
-            return arg.split('=', 1)[1].lower()
+            return repo_name(arg.split('=', 1)[1])
         if arg.startswith('-R') and len(arg) > 2 and not arg.startswith('--'):
-            return arg[2:].lower()
+            return repo_name(arg[2:].removeprefix('='))
+    positional = gh_positional(args)
+    named = positional[2] if len(positional) > 2 else ''
+    if named.startswith('https://') or (positional[:1] == ['repo'] and '/' in named):
+        return repo_name(named)
+    environment = assignments.get('GH_REPO') or os.environ.get('GH_REPO')
+    if environment:
+        return repo_name(environment)
     return origin_repo(directory)
 
 
@@ -257,6 +251,10 @@ def gh_api_target(args):
             continue
         if arg.startswith('--method='):
             method = arg.split('=', 1)[1].upper()
+        elif re.match(r'-X.', arg):         # -XDELETE, -X=DELETE
+            method = arg[2:].lstrip('=').upper()
+        elif re.match(r'-[fF].', arg):      # -ftitle=x
+            has_body = True
         elif arg in ('-f', '--raw-field', '-F', '--field', '--input'):
             has_body = True
             index += 2
@@ -273,8 +271,9 @@ def gh_api_target(args):
                 or (method is None and has_body))
     repo = None
     if endpoint:
-        match = re.match(r'/?repos/([^/]+)/([^/]+)', endpoint)
-        if match:
+        match = re.match(r'(?:https?://[^/]+/(?:api/v3/)?)?/?repos/([^/]+)/([^/?]+)', endpoint)
+        # gh fills in `{owner}/{repo}` and `:owner/:repo` itself, from the origin.
+        if match and match.group(1) not in ('{owner}', ':owner'):
             repo = f'{match.group(1)}/{match.group(2)}'.lower()
     return mutating, repo
 
@@ -287,10 +286,9 @@ def deny(reason):
     return 'deny', reason
 
 
-def check_segment(words, directory, project_common, verdicts):
-    """Append (decision, reason) for each rule this one command trips."""
-    if not words:
-        return
+def check_call(words, directory, project_common, assignments, switched, verdicts):
+    """Append (decision, reason) for each rule this one command trips.
+    `switched` holds the branch that an earlier command went to, by folder."""
     if words[0] == 'git':
         directories, subcommand, args = parse_git(words)
         for value in directories:
@@ -309,7 +307,7 @@ def check_segment(words, directory, project_common, verdicts):
                 "this."))
         if subcommand == 'push':
             destinations, has_refspec = push_destinations(args)
-            on_main = current_branch(directory) == 'main'
+            on_main = switched.get(directory, current_branch(directory)) == 'main'
             targets_main = 'main' in destinations or (
                 (not has_refspec or 'HEAD' in destinations) and on_main)
             if targets_main:
@@ -319,10 +317,13 @@ def check_segment(words, directory, project_common, verdicts):
                     "request from 'experimental' after hardware "
                     "verification. Push to 'experimental' (skill ship) or "
                     "ask the user to run this one by hand."))
+        branch = branch_after(directory, subcommand, args)
+        if branch:
+            switched[directory] = branch
         return
     if words[0] == 'gh' and len(words) > 1:
         args = words[1:]
-        repo = gh_target(directory, args)
+        repo = gh_target(directory, args, assignments)
         positional = gh_positional(args)
         noun = positional[0] if positional else ''
         verb = positional[1] if len(positional) > 1 else ''
@@ -362,24 +363,24 @@ def decide(payload):
     if not command.strip():
         return None
     directory = payload.get('cwd') or os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
-    try:
-        parsed = segments(command)
-    except ValueError:
-        return None
     project_common = None
     verdicts = []
-    for words in parsed:
-        words = strip_prefix(words)
-        if not words:
+    switched = {}
+    for call in shell_calls.calls_or_lines(command, directory)[0]:
+        words = call.words
+        if call.wrappers and call.program not in ('git', 'gh'):
+            # An option of the program in front can hide where the command begins.
+            start = next((index for index, word in enumerate(words)
+                          if word in ('git', 'gh')), len(words))
+            words = words[start:]
+        if not words or os.path.basename(words[0]) not in ('git', 'gh'):
             continue
-        if words[0] == 'cd' and len(words) > 1:
-            moved = resolve(directory, words[1])
-            if moved:
-                directory = moved
-            continue
-        if project_common is None and words[0] in ('git', 'gh'):
+        words = [os.path.basename(words[0]), *words[1:]]
+        # After a `cd` that cannot be followed, the last folder that was known.
+        folder = call.folder or call.last_folder or directory
+        if project_common is None:
             project_common = project_common_dir(directory)
-        check_segment(words, directory, project_common, verdicts)
+        check_call(words, folder, project_common, call.assignments, switched, verdicts)
     if not verdicts:
         return None
     denies = [reason for decision, reason in verdicts if decision == 'deny']
@@ -391,8 +392,14 @@ def decide(payload):
 def main():
     try:
         payload = json.load(sys.stdin)
+    except ValueError:
+        return 0
+    try:
         result = decide(payload)
-    except Exception:  # noqa: BLE001 -- a guard that errors must not block
+    except Exception as error:  # noqa: BLE001 -- a guard that errors must not block
+        print(json.dumps({'systemMessage': (
+            f'workflow-guard stopped with an error ({type(error).__name__}: {error}), so '
+            'this command was NOT checked against the worktree, push and filing rules.')}))
         return 0
     if result is None:
         return 0

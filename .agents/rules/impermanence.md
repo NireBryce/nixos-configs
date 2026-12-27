@@ -30,4 +30,4 @@ before changing anything here.
   `/root`-deleting unit from "does not run" into "runs and fails" (§11 in
   `wiki/agent-lessons-learned.md`).
 - `.agents/hooks/impermanence-edit-guard-pretooluse.sh` warns (never
-  blocks) when an Edit/Write lands in these trees.
+  blocks) when an Edit/Write lands in these trees, or a shell command writes there.

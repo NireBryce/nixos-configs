@@ -23,7 +23,7 @@ is for, and says where new knowledge goes. `AGENTS.md` has the short version.
 | Always | Every session | `AGENTS.md` (`CLAUDE.md` is a symlink to it); the skill listing (each skill's `description` and `when_to_use`) | Rules that apply to every task; one trigger line per skill |
 | Session start | When the session opens | `.agents/hooks/session-start.sh` | Hostname, branch, worktree, dirty count, `core.hooksPath`, the `just agent` helper names |
 | Path rules | When a file matching a rule's `paths:` is read (Claude Code) | `.agents/rules/*.md` | Detail for one area: flake modules, Home Manager, impermanence, scripts, agent config |
-| Reminders | The first edit or command that touches an area, once per topic per session and again after a compaction | `.agents/lessons-map.toml`, delivered by `lesson-reminder-pretooluse.py` | One line per area, with the skill, rule file and lesson numbers behind it |
+| Reminders | The first edit or command that touches an area, once per topic per session or subagent, and again after a compaction | `.agents/lessons-map.toml`, delivered by `lesson-reminder-pretooluse.py` | One line per area, with the skill, rule file and lesson numbers behind it |
 | Skills | When the task matches the skill's trigger | `.agents/skills/<name>/SKILL.md` | A procedure or a trap, in full |
 | Wiki | When looked up | `wiki/`, entered through `wiki/00-INDEX-for-agents.md` | How each part of the config works now |
 | Lessons | When looked up | `wiki/agent-lessons-learned.md` and one article per lesson | Past mistakes, one line each, grouped by the moment they apply |
