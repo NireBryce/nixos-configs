@@ -45,6 +45,45 @@ class Sentences(unittest.TestCase):
                               (timedelta(hours=-2), "just now")):
             self.assertEqual(lock_note.ago(now - elapsed, now), said)
 
+    def test_a_source_that_changed_is_named(self):
+        def github(owner, rev, days, **more):
+            return {"type": "github", "owner": owner, "repo": "nixpkgs",
+                    "rev": rev, "lastModified": START + days * DAY, **more}
+        self.assertEqual(
+            lock_note.move(github("NixOS", "a", 0), github("other", "b", 3)),
+            "2026-11-29 -> 2026-12-02  SOURCE CHANGED: "
+            "github:NixOS/nixpkgs -> github:other/nixpkgs")
+        self.assertIn("SOURCE CHANGED", lock_note.move(
+            github("NixOS", "a", 0), github("NixOS", "a", 0, host="example.com")))
+        self.assertNotIn("SOURCE", lock_note.move(
+            github("NixOS", "a", 0), github("NixOS", "b", 3)))
+        tarballs = [{"type": "tarball", "url": f"https://{where}/v1.tar.gz",
+                     "narHash": f"sha256-{where}"}
+                    for where in ("a.example/1", "a.example/2", "b.example/2")]
+        self.assertNotIn("SOURCE", lock_note.move(*tarballs[:2]))
+        self.assertIn("SOURCE CHANGED: https://a.example -> https://b.example",
+                      lock_note.move(*tarballs[1:]))
+
+    def test_the_same_revision_with_another_hash(self):
+        old = {"rev": "a" * 40, "narHash": "sha256-one"}
+        self.assertEqual(lock_note.move(old, {**old, "narHash": "sha256-two"}),
+                         "sha256-one -> sha256-two")
+
+    def test_inputs_of_inputs_and_cycles(self):
+        def nested(rev):
+            return json.dumps({"root": "root", "nodes": {
+                "root": {"inputs": {"tool": "tool"}},
+                "tool": {"inputs": {"dep": "dep"}, "locked": {"rev": "t"}},
+                "dep": {"inputs": {"tool": "tool"}, "locked": {"rev": rev}}}})
+        self.assertEqual(
+            lock_note.moved_inputs(lock_note.inputs_of(nested("old")),
+                                   lock_note.inputs_of(nested("new"))),
+            [("tool/dep", "old -> new")])
+
+    def test_control_characters_are_not_printed(self):
+        self.assertEqual(lock_note.printable("a\x1b[2Kb\rc\u202ed é"),
+                         "a?[2Kb?c?d é")
+
     def test_moves(self):
         old = lock_note.inputs_of(lock(nixpkgs=("a" * 40, 0), same=("s", 0),
                                        gone=("g", 0), sameday=("b" * 40, 0),
@@ -53,11 +92,11 @@ class Sentences(unittest.TestCase):
                                        added=("n", 0), sameday=("d" * 40, 0),
                                        back=("j", 2)))
         self.assertEqual(lock_note.moved_inputs(old, new), [
-            ("added", "new"),
+            ("added", "new, from unknown"),
             ("back", "2026-12-04 -> 2026-12-01  (older)"),
             ("gone", "removed"),
             ("nixpkgs", "2026-11-29 -> 2026-12-02"),
-            ("sameday", "bbbbbbbbbbbb -> dddddddddddd")])
+            ("sameday", f"{'b' * 19} -> {'d' * 19}")])
 
 
 class Fixture(unittest.TestCase):
@@ -132,6 +171,26 @@ class Note(Fixture):
         (self.flake / "flake.lock").write_text(lock(nixpkgs=("a", 0)))
         self.assertIn("no record of when", self.note(
             "show", GIT_DIR=str(self.flake / "nowhere")))
+
+    def test_control_characters_in_a_lock(self):
+        self.commit_lock(lock(nixpkgs=("a", 0)))
+        self.note("show")
+        self.note("record")
+        self.commit_lock(lock(nixpkgs=("\x1b[1Ab", 0)))
+        said = self.note("show")
+        self.assertIn("a -> ?[1Ab", said)
+        self.assertNotIn("\x1b", said)
+
+    def test_root_does_nothing_for_another_users_checkout(self):
+        self.commit_lock(lock(nixpkgs=("a", 0)))
+        owner = self.flake.stat().st_uid
+        self.assertFalse(lock_note.root_for_another_user(self.flake, owner))
+        if os.geteuid() == 0:
+            os.chown(self.flake, 65534, 65534)
+            for action in lock_note.ACTIONS:
+                self.assertEqual(self.note(action), "")
+            self.assertFalse(self.state.exists())
+        self.assertTrue(lock_note.root_for_another_user(self.flake, 0))
 
     def test_no_lock_prints_and_writes_nothing(self):
         for action in lock_note.ACTIONS:

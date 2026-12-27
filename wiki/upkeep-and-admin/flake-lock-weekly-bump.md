@@ -71,8 +71,10 @@ flake.lock last changed 2026-12-26 02:00 (17 hours ago) in fa6c78ad.
 
 It compares with a copy of the lock that the last successful `just switch` or
 `just boot` saved, so the first run gives only the date. A rollback is not saved;
-`just diff-deployed` compares with what is running. The header of
-[`lock_note.py`](../../flake/scripts/lock_note.py) has the details.
+`just diff-deployed` compares with what is running. An input that comes from
+another place than before is marked `SOURCE CHANGED`. The note is a reminder, not
+a security check: the header of
+[`lock_note.py`](../../flake/scripts/lock_note.py) says why.
 
 ## Where the GitHub credential lives
 
