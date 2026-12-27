@@ -2,11 +2,11 @@
 
 This skill was `wiki-sync` here until 2026-12-25. The step numbers are the skill's.
 
-- **Scope:** `wiki/`. The rule is in `wiki/00-INDEX.md` and
-  `wiki/meta/style-guide-wiki.md`: the session whose change makes a page stale corrects it
-  in the same change, and not in a follow-up. Skip the skill when the change touches
-  nothing that the wiki describes, which holds for most small edits inside one module.
-  Grep first instead of opening every page.
+- **Scope:** `wiki/`, `AGENTS.md`, `.agents/rules/`, the skills and their extensions, and
+  `book/src/`. The rule is in `wiki/00-INDEX.md` and `wiki/meta/style-guide-wiki.md`: the
+  session whose change makes a page stale corrects it in the same change, and not in a
+  follow-up. Skip the skill when no doc describes what the change touches, which holds for
+  most small edits inside one module. Grep first instead of opening every page.
 
 ## Triggers
 
@@ -58,8 +58,9 @@ Three narrower cases have their own instructions. Read them first:
 
 ## Steps 2 and 3: find and read the pages
 
-- In place of the skill's search of every tracked file, run
-  `grep -rln "<old-name-or-path-or-fact>" wiki/`. Usual hits for a structural change are
+- Search every tracked file, as the skill says. Claims about the config are also in
+  `AGENTS.md`, `.agents/rules/`, the skills and their extensions, `book/src/`, `README.md`
+  and comments in `flake/`. In `wiki/`, usual hits for a structural change are
   `wiki/config-structure/categories/00-INDEX.md`, `wiki/fleet/hosts.md`,
   `wiki/config-structure/architecture.md`, and `wiki/meta/open-threads.md` for anything
   tracked as pending.
@@ -87,11 +88,12 @@ Edit by `wiki/meta/style-guide-wiki.md`:
   turn a repeated fact into a pointer is not for a sibling: an agent reads only that half.
 - **A page with no sibling that opens with `## Quick facts`** is the folded shape: update
   that section in place if your edit changes a fact that it states. If a sibling restates
-  its page near-verbatim, or the two churn in lockstep, the pair is a fold candidate (the
-  style guide has the tests). Do that in a separate change.
+  its page near-verbatim, or every change has to be made to both, consider making one page
+  of them (the style guide says when). Do that in a separate change.
 - **`factcheck siblings`** (in `just wiki-lint`) fails when a sibling's `_Last modified:_`
-  is earlier than its source's. **Do not satisfy it by bumping the sibling's date**, which
-  turns a caught omission into a silent one. Edit the sibling, then bump.
+  is earlier than its source's. **Do not satisfy it by bumping the sibling's date**,
+  because the check then passes although the sibling is still out of date. Edit the
+  sibling, then set its date.
 - **If the source edit has nothing to sync** (a reorder, a typo, rewording of a fact that
   the sibling states its own way), say so on the sibling, under its `_Last modified:_`
   line:
@@ -100,12 +102,13 @@ Edit by `wiki/meta/style-guide-wiki.md`:
   _Sibling reviewed: 2026-09-11 -- header reorder, no facts moved_
   ```
 
-  A reviewed date at or after the source's clears the finding. The reason is mandatory, and
-  a future date is itself a finding, because the claim must be auditable in the diff.
-- **Narrative is one-sided.** Verification accounts go on the human page only, and the
-  sibling carries the conclusion. The date bump still trips the check, so add `_Sibling
-  reviewed:_` once you have confirmed that the sibling needs no edit. (Before 2026-09-11
-  this said to bump the sibling's date, contradicting the rule above.)
+  A reviewed date at or after the source's clears the finding. The reason is required, so
+  that a reviewer can check it in the diff. A date in the future is a finding.
+- **The story goes on one page only.** The human page says how something was verified, and
+  the sibling gives the conclusion. The check still reports the newer date of the human
+  page, so add `_Sibling reviewed:_` once you have confirmed that the sibling needs no
+  edit. (Before 2026-09-11 this said to bump the sibling's date, contradicting the rule
+  above.)
 - **`## Imported by` may live on either page or on both.** `check_imports` checks whichever
   exist. Grep, and update every copy.
 

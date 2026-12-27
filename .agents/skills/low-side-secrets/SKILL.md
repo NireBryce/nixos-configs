@@ -17,7 +17,7 @@ Do not use it for the main `secrets.yaml`, which stays host-key-only (see the co
 
 ## Why this exists
 
-Built 2026-09-17 for a Forgejo API token that an agent session fetches without a human typing it. The tailnet already bounds access, so the token is a convenience credential. Steps 2 and 3 are the two mechanical traps found while building it; both recur silently.
+Built 2026-09-17 for a Forgejo API token that an agent session fetches without a human typing it. The tailnet already bounds access, so the token is a convenience credential. Steps 2 and 3 prevent two mistakes that were made while building it. The first one gives no error.
 
 ## Before you start
 
@@ -46,4 +46,4 @@ Built 2026-09-17 for a Forgejo API token that an agent session fetches without a
 - Skill `secrets-hygiene`.
 - `wiki/config-structure/impermanence-and-secrets.md` Secrets section: human overview.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-27_

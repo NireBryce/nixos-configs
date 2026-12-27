@@ -132,10 +132,10 @@ branches merged elsewhere belong to `just branches prune`.
    not the caller's directory, so a script that takes paths starts with
    `cd "{{invocation_directory()}}" &&` (`show` does). `{{repo}}` is the
    root.
-3. Run it on a real case, and on one where it should find something, and
-   check that it does. A script that reports success has not been tested
-   (§1). Then commit it **on its own** in the current branch/PR as
-   `feat(agent-scripts): <name>`. Do not open a separate PR.
+3. Run it on a real case, and on one where it should find something, and check
+   that it does. A success message does not show that a script works (§1). Then
+   commit it **on its own** in the current branch/PR as `feat(agent-scripts):
+   <name>`. Do not open a separate PR.
 4. Skill `docs-sync` covers naming it on its topic's wiki page. If a skill
    spells out the steps the script replaces (ship's preview, the cleanup),
    point that skill at the script.
@@ -169,4 +169,4 @@ vocabulary. Commands whose quoting shlex cannot follow (escaped or nested
 quotes) are dropped whole, about 4% at 2026-09-29; before that, prose in
 `gh ... --body "..."` leaked as commands.
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-27_

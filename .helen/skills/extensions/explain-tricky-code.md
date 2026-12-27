@@ -1,7 +1,7 @@
 # explain-tricky-code in nixos-configs
 
 - **Use it for** a `.nix` module or a `_lib/` function whose mechanism is the hard part.
-  This is the opposite trade from the house style, which is maximum density.
+  These comments are long. The usual style here is one dense line.
 - **Use something else for these:**
 
   | Ask | What to do |
@@ -26,8 +26,8 @@
 
 ## Worked example
 
-The category collector was rewritten on 2026-09-28, after three denser rounds that read as
-clear only to someone who already knew the answer. The file was retired on 2026-10-16
+The category collector was rewritten on 2026-09-28, after three shorter versions that only a
+reader who already knew the mechanism could understand. The file was retired on 2026-10-16
 (`wiki/config-structure/module-files.md`). Read it with `git show
 5808bfe2:flake/modules/_lib/category-collector.nix`.
 

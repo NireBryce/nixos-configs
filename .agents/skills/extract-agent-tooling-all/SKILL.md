@@ -50,9 +50,9 @@ asked.
 
 ## Why this exists
 
-A dead candidate file is a false claim about the repo, and a shortlist that
-grows by topic stops being a shortlist. The steps reconcile the existing files
-first, then survey, then rank by evidence.
+A candidate file whose source is gone misleads the reader, and a list that holds
+every topic does not help the user to choose. The steps reconcile the existing
+files first, then survey, then rank by evidence.
 
 ## Before you start
 
@@ -89,7 +89,7 @@ first, then survey, then rank by evidence.
 
 ## Calibrate
 
-The folder is a shortlist, not an inventory. If most of the repo seems to
+The folder lists only the strongest candidates. If most of the repo seems to
 qualify, the test is being applied to topics ("wiki maintenance") instead of
 mechanisms ("lint fails when a sibling page's date predates its source's").
 Re-apply it at the mechanism level and keep only those.
@@ -101,4 +101,4 @@ Re-apply it at the mechanism level and keep only those.
 - `boyscouting-all` — the same "deliberate version of an as-you-go skill"
   split.
 
-_Last modified: 2026-12-20_
+_Last modified: 2026-12-27_

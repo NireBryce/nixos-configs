@@ -10,11 +10,11 @@ are the skill's.
   backup-runbook's background into `categories/backup-history.md`, not
   `backup-runbook-history.md`. Confirm that the companion exists, or that its absence is
   intended.
-- **A page that spans several categories has no single destination**, and the script says `no
-  page of its own`. The worked example was the old `homelab/pending-setup.md` checklist
+- **A page that spans several categories has no single destination**, and the script says
+  `no page of its own`. The worked example was the old `homelab/pending-setup.md` checklist
   (items for git-forge, backup, monitoring, shortlinks), settled on 2026-10-01 by moving open
-  items to issues. For any new case, ask instead of settling it yourself, because the choice
-  sets precedent. Issue 288 records the question.
+  items to issues. For any new case, ask instead of settling it yourself, because later pages
+  will follow the same choice. Issue 288 records the question.
 - **Step 5:** `68b99813` is the shape to follow for the summary and the link.
 - **Step 6:** give both pages today's `_Last modified:_` date. Update the `-for-agents`
   sibling in the same change, or `siblings` fails (`docs-sync` step 4). A sweep usually
@@ -43,14 +43,14 @@ The script still scores these three, confirmed 2026-09-11. Do not move them:
   confirmed-live facts, and it states the fix if either changes (`alt-status-codes: [302]`).
 - `categories/shell-config/blesh.md` `read: not a valid identifier`: the diagnosis is
   history-shaped, but the upstream bug is still open.
-- `categories/system.md` "Containers vs. virtualization — no longer filed here": the trap is
-  live, and it is where someone remembering the old location looks.
+- `categories/system.md` "Containers vs. virtualization — no longer filed here": somebody who
+  remembers the old location still looks there.
 
 **A reason to stay that ended:** `reverse-proxy.md`'s `handle`-vs-`handle_path` section was
 kept on 2026-09-02 because it explained a live setting. Path-prefix routes were retired on
-2026-09-07 (each app got its own vhost), so no shared prefix remains and the same words are
-no longer load-bearing. The script scores words, so it cannot see this. Only reading the
-current config does.
+2026-09-07 (each app got its own vhost), so no shared prefix remains, and the section explains
+nothing that is in use. The script only scores words. Read the current config to find such a
+case.
 
 ## If something fails
 

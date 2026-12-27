@@ -22,9 +22,9 @@ others. "#6" means item 6 under "Preventing it".
   inside the blocks that `wiki_gen` generates are fine. `factcheck docrefs` flags the
   bare count-of-files shape, and the rest takes judgment.
 - Item 4: no access can mean the NAS admin interface, a decrypt key or other hardware.
-- Item 6 applies most when you condense a page into its `-for-agents.md` sibling.
-  "Two audiences per page" in `wiki/meta/style-guide-wiki.md` cuts who confirmed a
-  claim and when. Whether it was verified at all stays.
+- Item 6 applies most when you condense a page into its `-for-agents.md` sibling. By
+  "Two audiences per page" in `wiki/meta/style-guide-wiki.md`, leave out who confirmed
+  a claim and when, but keep whether it was verified.
 - Item 7: search `flake/modules` for the exact name too, and not only `wiki/`. Good
   wording is in `podman.nix`, `hosts.nix` and `invariants.nix` ("since removed").
 - When a claim is wrong, search both `wiki/` and `flake/`, and correct the wiki pages

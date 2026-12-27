@@ -23,7 +23,7 @@
   or edit one half of a wiki pair only.
 - **Step 3, why not to commit:** the pre-commit hook regenerates the recent-pages tables when
   a wiki page is staged, which overwrites a defect in them. It also runs the lint ratchet,
-  and the commit opens a signing prompt for nothing.
+  and the commit asks the user to approve a signature that nobody needs.
 - **Reading the result:** the exit status is §20, "no findings" is §22, checking the defect
   first is §3, and reporting the checker instead of widening the escape list is §23.
 - **Step 8:** put the list and the result in the PR body.

@@ -20,8 +20,8 @@ decision or an index entry. The step numbers are the skill's.
   - Each page of a pair links to the other, and the sibling has its own `_Last modified:`.
   - A `-for-agents.md` sibling never carries Contents. A `-history.md` companion always does,
     and never gets a sibling.
-  - A category page usually earns its sibling by its second real incident, and not at
-    creation (`new-homelab-service` step 9 "docs").
+  - A new category page needs no sibling yet. Add one when the page has the accounts of about
+    two incidents (`new-homelab-service` step 9 "docs").
 - **A category page also needs** `just wiki-gen`, which adds its row to the generated Index
   table in `wiki/config-structure/categories/00-INDEX.md`. Write that row's Imported by cell.
   Add `## Imported by`, naming every importing host. `check_imports` reads whichever copy
