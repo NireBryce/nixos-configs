@@ -9,6 +9,7 @@ protected = ["experimental"]
 [ship]
 repo = "NireBryce/nixos-configs"
 base = "experimental"
+promote-to = "main"
 
 [handoff]
 repo = "NireBryce/nixos-configs"
