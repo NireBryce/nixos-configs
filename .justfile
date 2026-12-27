@@ -140,6 +140,10 @@ package-summaries-test:
 no-faces *args:
     python3 .agents/checks/no_faces.py {{args}}
 
+# Fails when a Markdown file names a step of a skill that the skill does not have. From helen; in preflight and CI
+step-refs:
+    python3 .agents/checks/step_refs.py
+
 # Draw the module tree: just module-graph tree|hosts|dot|html [--category X] [--depth N]
 # [--categories-only] [--wrap N]. tree/hosts print Mermaid, dot prints Graphviz
 # (`just module-graph dot --view hosts | nix shell nixpkgs#graphviz -c dot -Tsvg`).
@@ -270,10 +274,6 @@ skill-lessons-test:
 # Fixture tests for the line numbers in the findings of tools/docchecks/; needs $FACTCHECK_SRC (the dev shell), skips without it; in preflight and CI
 docchecks-lines-test:
     python3 flake/scripts/tests/test_docchecks_lines.py
-
-# Fixture tests for the skill-refs wiki-lint check (a "`skill` step N" citation must resolve to a numbered step); pure stdlib; in preflight and CI
-skill-refs-test:
-    python3 flake/scripts/tests/test_skill_refs.py
 
 # Fixture tests for the skill-raw-gh wiki-lint check (a skill must not run a raw read of other accounts' text); pure stdlib; in preflight and CI
 skill-raw-gh-test:
