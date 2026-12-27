@@ -119,18 +119,21 @@ and give the commit that landed.
 On a "promote to main" ask:
 
 ```sh
-gh pr create --base main --head experimental \
-  --title "promote: <one line on what's verified>" \
-  --body "what landed since the last promotion, and where it was booted/switched"
-gh pr merge <n> --merge
+python3 .helen/skills/remote/ship/scripts/ship.py open --promote \
+  --title "promote: <one line on what's verified>" <body-file>
+just agent ship-ready <n> --promote
 ```
+
+The body says what landed since the last promotion, and where it was booted or switched. Ask
+the user, and on a yes run the `land` command that `ship-ready` printed. "Promoting one branch
+to another" in the shared skill says what is different from another PR.
 
 - Promote only after the config has booted or switched on the hosts it touches. Write
   what was verified on hardware, and not only the commit range.
-- Merge, and never rebase: a rebase gives every commit a new SHA on `main`, so
-  `main..experimental` counts them as unpromoted for good.
+- `land --promote` always makes a merge commit: a rebase gives every commit a new SHA on
+  `main`, so `main..experimental` counts them as unpromoted for good.
 - The rating covers the promotion as a whole: the riskiest change sets the risk.
-- `ship-ready` refuses this PR, because its head is a protected branch.
+- Without `--promote`, `ship-ready` refuses this PR.
 
 Both branches have a ruleset that forbids deletion and force-push, and requires a PR and
 the CI check. No approval is required, so the question is the only review.
