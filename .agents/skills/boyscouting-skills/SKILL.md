@@ -49,8 +49,8 @@ through that backlog.
 
 - Run `just wiki-lint` and keep the findings whose path is under
   `.agents/skills/`. They are the starting list.
-- Run `just agent stale-cites --scope skills`. The skills at the top cite code
-  or configuration that changed after their last-modified date. Re-check each
+- Run `just agent stale-cites --top 40`, and take the skills from the list. The
+  ones at the top cite files that changed after their last-modified date. Re-check each
   against the repo, fix what moved, then bump its date.
 - Read each skill in scope for what the lint cannot see:
   - a description that opens with "How to" or "Known traps in", or reads as a
@@ -95,7 +95,7 @@ anything. The PR body reuses it.
   conversion that drops a fact is a regression.
 - Keep the step numbers. Other skills cite them (`new-wiki-page`'s extension cites
   `new-homelab-service` step 9), so renumber nothing; add a step at the end or
-  fold it into an existing one. `skill-refs` fails a citation of a step that no
+  fold it into an existing one. `just step-refs` fails a citation of a step that no
   longer exists, and `skill-lessons` fails a skill that is a lesson's Home and
   has dropped that lesson's `§N`.
 - Count words before and after (`wc -w` on the file) and put both numbers in the

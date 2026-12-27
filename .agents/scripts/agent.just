@@ -55,9 +55,9 @@ book-lint *args:
 book-render *args:
     @"{{scripts}}/book_render.py" "$@"
 
-# Skills and wiki pages that cite code or config changed after their date, ranked: stale-cites [--top N] [--scope skills|wiki|all]
+# Docs that cite files changed after their date, ranked (helen's doc_drift.py): stale-cites [--top N] [--json]
 stale-cites *args:
-    @cd "{{invocation_directory()}}" && "{{scripts}}/stale_cites.py" "$@"
+    @cd "{{invocation_directory()}}" && python3 "{{repo}}/.helen/skills/remote/docs-audit-all/scripts/doc_drift.py" "$@"
 
 # A PR's or issue's text with other accounts' words fenced as untrusted: gh-text pr|issue <n> [--max N]
 gh-text *args:

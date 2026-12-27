@@ -28,8 +28,6 @@ last-line = "🤖 Co-written by an LLM agent"
 command = "just repo-status"
 # "Recorded" is the date of an extraction candidate in _loose-ends/.
 dates = ["Last checked: 90", "Recorded: 90"]
-# helen's copies have example dates.
-exclude = [".helen/skills/remote/"]
 
 [new-flake-input]
 flake = "flake"
@@ -162,7 +160,7 @@ filters = ["just agent untrusted", "untrusted.py"]
 topics = ["nix", "scripts"]
 
 [checks]
-names = ["no-faces", "short-names", "trailers"]
+names = ["no-faces", "short-names", "step-refs", "trailers"]
 
 [checks.short-names]
 baseline = "flake/scripts/short-names-baseline.json"

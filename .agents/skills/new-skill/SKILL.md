@@ -202,13 +202,14 @@ skills not yet converted do not fail the run.
 
 ## Citing another skill's step
 
-Cite a step as `` `skill` step N `` or `step N of `skill``. The `skill-refs`
-check (`just wiki-lint`; `just skill-refs-test` runs its tests) resolves the
-number against that skill's numbered headings (its numbered list when it has
-none) and fails when the step does not exist. To also catch a renumbering that
-left a different step at the same number, name the step in double quotes:
+Cite a step as `` `skill` step N `` or `step N of `skill``. The check
+`just step-refs` (from helen, in preflight) resolves the number against that
+skill's numbered headings (its numbered list when it has none) and fails when
+the step does not exist. It reads every Markdown file, and in an extension also
+a step without a skill's name. To also catch a renumbering that left a
+different step at the same number, name the step in double quotes:
 `` `new-homelab-service` step 5 "tailnet name" ``. Every quoted word has to
-appear in that step's heading. Parentheses are not read, so they stay free for
+appear in the text of that step. Parentheses are not read, so they stay free for
 commentary. Renumbering a skill's steps means updating the citations to it
 (`just agent move-refs` rewrites moved paths, not step numbers; the check lists any citation left behind).
 

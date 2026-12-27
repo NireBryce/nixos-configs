@@ -59,6 +59,7 @@ a security boundary.
 | pre-push | `git push` | Preflight's offline steps where nix cannot run | Blocks the push | `.githooks/pre-push` |
 | `just wiki-lint` | [Preflight](glossary.md#preflight), CI, by hand | Docs agree with the repo | Fails | the factcheck flake input (`flake/scripts/factcheck.sh`), with this repo's checkers in `tools/docchecks/` |
 | `just modules` | Preflight, CI, by hand | No untracked `.nix`; no `mkOption` outside a `*-options.nix` file; static and evaluated module graphs agree | Fails | `flake/scripts/modules.py` |
+| `just step-refs` | Preflight, CI | A "`skill` step N" citation in a Markdown file against that skill's numbered steps, and a quoted step name against the step's text | Fails | `.agents/checks/step_refs.py` |
 | `just no-faces` | Preflight, CI, by hand | No kaomoji or text faces in a tracked file (emoji are not checked) | Fails | `.agents/checks/no_faces.py` |
 | `just lint` | Preflight, CI, pre-commit | statix, deadnix and oversized-file counts never rise | Fails | `flake/scripts/lint.py` |
 | `just check` | Preflight, CI | Every host's toplevel and home evaluate (including `module-orphans` and `module-class-contents`, set to `"eval"` so they fail under `--no-build`) | Fails | `flake/modules/checks.nix` |
@@ -368,22 +369,21 @@ upstream, and this PR is the revert for the adoption.
 | `generated` | Each `wiki_gen.py` region against a fresh render |
 | `skill-files` | Skill frontmatter shape, and the same name and link lookups inside skills |
 | `skill-form` | Each skill's `**Form:**` line: a valid value under the title, one per skill; a missing line is a REVIEW finding |
-| `skill-refs` | A "`skill` step N" citation, in skills and `AGENTS.md`, against that skill's numbered steps, and a quoted step name against its heading |
 | `skill-lessons` | A skill named as a lesson's Home in the lessons index against the `§N` citations in that skill |
 | `skill-raw-gh` | A skill line that runs a raw `gh` read of other accounts' text (PR comments, issue view, comments or reviews through the API, a CI log) without `just agent gh-text`, `just agent untrusted` or `just threads` |
 | `rules` | Rules-file frontmatter and globs |
 | `lessons` | The lessons index against `.agents/lessons-map.toml` |
 
-The `skill-form`, `skill-refs`, `skill-lessons` and `skill-raw-gh` rows are
+The `skill-form`, `skill-lessons` and `skill-raw-gh` rows are
 this repo's plugins under `tools/docchecks/`, not part of factcheck itself.
 
 The other static checks:
 
-- `just agent stale-cites` is a report, not a check. It ranks the skills and
-  wiki pages that cite code or configuration changed after the page's
-  `_Last modified:` date, weighting a file that many pages cite less. It would
-  flag most pages as a lint check, so it is read on demand
-  (`boyscouting-skills` runs it).
+- `just agent stale-cites` is a report, not a check. It runs helen's
+  `doc_drift.py`, which ranks the docs that cite files changed after the doc's
+  `_Last modified:` date, and weights a file that many docs cite less. `just
+  repo-status` names the first ones. It would flag many pages as a lint check,
+  so it is read on demand (`boyscouting-skills` runs it).
 - `modules.py` (`just modules`) reports untracked `.nix` files, option declarations outside a
   `*-options.nix` file, and drift
   between the module graph wiki-lint reads from the files and the evaluated
@@ -437,7 +437,7 @@ read-only commands. Only commands with a closed argument surface may join it:
   (`Bash(just agent gh-text *)`), and its script has to refuse an argument
   that could reach beyond what the recipe reads: `gh-text` accepts only a
   numeric PR or issue number, for that reason. A script with an open
-  argument such as `--root DIR` gets an exact rule instead
+  argument such as `--repo DIR` gets an exact rule instead
   (`Bash(just agent stale-cites)`).
 - A rule for `nix` itself never qualifies, because its flags and `--expr`
   reach far beyond evaluating this flake. `just fingerprint` is the
