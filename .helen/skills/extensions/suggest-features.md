@@ -6,7 +6,8 @@
   repository that passes step 4. So file it at the end of the task, and do not ask in step 5.
   This is not for a bug in another repository, or for a repository that does not pass. Those
   need the user to ask for that filing by name.
-- Do step 4 when you file, and never from memory. Compare the owner as `gh api` returns it.
+- Run step 4 each time you file, because the answer can have changed. Compare the owner as
+  `gh api` returns it.
 - `workflow-guard-pretooluse.py` asks before a `gh` command that changes another
   repository. That is expected for a filing on a repository with the same owner.
 - **In step 5**, search other repositories with skill `propose-issue`'s script, and pipe the

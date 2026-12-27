@@ -77,9 +77,9 @@ The clarity pass (step 5) enforces these rules:
      describes behavior that has changed.
 4. **Verify, route, apply** (`wiki-fact-check`, steps 4 to 6). Some findings
    belong to the repo, not the book: fix a wrong comment or docstring at its
-   source in a boyscouting change, and file a defect as an issue that the
-   chapter links and describes the current behavior of. Apply the book's
-   corrections to chapters no agent is still reading.
+   source in a boyscouting change, and file a defect as an issue. Link the
+   issue from the chapter, and describe there what the code does now. Apply
+   the book's corrections to chapters no agent is still reading.
 5. **Clarity pass**, using the `prose` report: split paragraphs over about a
    hundred words, break sentences over about forty, replace a vague `This` or
    `It` with its noun, cut repeated multi-sentence explanations to one place
@@ -113,13 +113,13 @@ The clarity pass (step 5) enforces these rules:
 
 ## Calibrate
 
-A fact-check is not a rewrite: a correction changes the claim the evidence
-contradicts and nothing around it. The book links open issues on purpose;
-when one closes, update the chapter that cites it in the same change.
+Correct only the claim that the evidence contradicts, and do not reword the
+text around it. The book links open issues on purpose; when one closes, update
+the chapter that cites it in the same change.
 
 ## See also
 
 `wiki-fact-check`, `docs-audit-all`, `trim-docs`, `fact-hygiene`,
 `propose-issue`, `ship`.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-27_

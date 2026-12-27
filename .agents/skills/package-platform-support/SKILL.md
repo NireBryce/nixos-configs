@@ -17,7 +17,8 @@ Packages in `elly-home-manager` (`packages-config/`, `users-config/`) are shared
 `general-config/system/home-manager/drop-unsupported-packages.nix` re-declares `home.packages` with an `apply` that filters by `lib.meta.availableOn`, **on darwin only**, and warns with what it dropped.
 
 - **Do not add `lib.mkIf (!pkgs.stdenv.isDarwin)` to a single-package module for platform reasons.** `meta.platforms` already says it, and a hand copy can drift (several modules had one; all were correct and none was needed).
-- On Linux the filter does nothing, so an unsupported package on durandal stays a loud error.
+- On Linux the filter does nothing, so an unsupported package on durandal is still
+  an error.
 - The filter asks about platforms only. `availableOn` is true for a package
   that is marked broken, or whose license is not allowed, so such a package
   stays in the list and fails when it is evaluated.
@@ -25,7 +26,7 @@ Packages in `elly-home-manager` (`packages-config/`, `users-config/`) are shared
 
 ## Does Homebrew already install it? Never automatic.
 
-`meta.platforms` knows nothing about Homebrew. `homebrew.nix` (`flake/modules/general-config/macos/homebrew/`) installs casks, and some are also nixpkgs packages in `elly-home-manager`, so lysithea gets two copies.
+`meta.platforms` does not say whether Homebrew installs the package. `homebrew.nix` (`flake/modules/general-config/macos/homebrew/`) installs casks, and some are also nixpkgs packages in `elly-home-manager`, so lysithea gets two copies.
 
 ```sh
 just available --duplicates   # only the ones homebrew ALSO installs, and what to do
@@ -49,4 +50,4 @@ This is the one legitimate restatement of `meta.platforms`: for darwin-only pack
 
 This skill was `nirepackages-platform-support` until 2026-09-29 (the `nirePackages/` area is now `packages-config/`).
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-27_

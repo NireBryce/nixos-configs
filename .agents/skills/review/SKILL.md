@@ -20,7 +20,8 @@ review-side summary.
 
 ## Run first — the mechanical checks
 
-Reading the diff is not enough, because bugs serialize. Run these in order:
+Reading the diff is not enough, because one bug can hide the next. Run these in
+order:
 
 1. `just modules` checks for untracked files, for `mkOption` outside a `*-options.nix` file, and for drift between wiki-lint's
    file-only reading and the evaluated graph. A module no host reaches
@@ -88,8 +89,8 @@ A lock move is the change most likely to pass CI and still be wrong. Check:
   breakage from the one option that visibly broke. Re-check every option the
   repo sets on that input.
 - **Every prose claim about upstream behaviour** (a field exists, a mode fails
-  under `--no-build`) names where it was read (changelog, source) or says it
-  is unverified. "Looked it up" is not a source.
+  under `--no-build`) names where it was read (changelog, source) or says it is
+  unverified.
 - **A link dropped from the docs** (an upstream issue) is dropped only because
   the issue is closed. Check with `just agent gh-text issue <n>`, not memory.
 
@@ -102,9 +103,9 @@ A lock move is the change most likely to pass CI and still be wrong. Check:
 - **Trailer** on agent commits: `Co-Authored-By: <agent>`, name only, no
   model or email. The Conventional-Commits prefix goes on the first line only.
 - **A bug recorded in a comment stays in the file.** Deleting a "why" comment
-  needs a reason; a stranded one moves to a `history` heading. Exception: a
-  security weakness. Its shapes and impact go to `elly/infra-notes`, and the
-  file says only what is enforced.
+  needs a reason. When the code that it is about is gone, the comment moves to a
+  `history` heading. Exception: a security weakness. Its shapes and impact go to
+  `elly/infra-notes`, and the file says only what is enforced.
 - **Public text about a security change** (commit message, PR body, code
   comment, test name or comment, wiki): flag any line saying which inputs got
   past the old version, what they could reach, or which host is exposed
@@ -147,4 +148,4 @@ works" from an eval alone overclaims.
 - `ship`: the pre-PR gate; its step 1 is "Run first" from the author's side.
 - `wiki/agent-lessons-learned.md`: every § records a past mistake.
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-27_

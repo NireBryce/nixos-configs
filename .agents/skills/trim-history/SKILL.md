@@ -21,7 +21,7 @@ shrink it. Do not use it on wiki pages (`trim-docs`; the wiki has its own
 
 The history stops an agent from re-introducing a fixed bug ("a bug recorded in
 a comment stays in the file", AGENTS.md), and it matters when the file is
-open. Make it shorter but never absent. The result must stand alone without
+open. Shorten it, but do not remove it. The result must stand alone without
 `git log`.
 
 ## Before you start
@@ -69,4 +69,4 @@ open. Make it shorter but never absent. The result must stand alone without
 cheap partial read when browsing); `WARN-impermanence.nix` (PR #261: 7.2KB to
 3.2KB, body byte-identical).
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-27_

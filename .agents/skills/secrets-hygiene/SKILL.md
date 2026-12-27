@@ -54,16 +54,17 @@ Hooks wired in `.agents/settings.json` (project-scoped, committed):
     without an action.
 
   The verdict was `ask` until 2026-09-29, which does nothing under auto
-  permission mode. `secrets_guard.py` checks each command by itself, as the shell
-  reads it, so another command's `-d` (`cut -d=`, `grep -d`) does not count. No task needs a
-  deployed secret's contents, only that it exists with the right owner and
-  mode. Retry with the named alternative; a whole-file need is for the user to
-  run by hand.
+  permission mode. `secrets_guard.py` checks each command by itself, as the
+  shell reads it, so another command's `-d` (`cut -d=`, `grep -d`) does not
+  count. No task needs a deployed secret's contents, only that it exists with
+  the right owner and mode. Retry with the named alternative; a whole-file need
+  is for the user to run by hand.
 
   Text that no program runs or opens passes: what `grep`, `rg` or `git grep`
   searches for, what `echo` prints, a commit message, the body of an issue. A
   program that the guard does not know, such as `python3 -c`, is denied when its
-  text names the secrets path or a decrypt. Write such text to a file and pass that.
+  text names the secrets path or a decrypt. Write such text to a file and pass
+  that.
 - **`permissions.deny`**: `Read(//run/secrets/**)` and
   `Read(//run/secrets.d/**)`. The Read tool (and, best-effort, Grep/Glob) never
   passes through a Bash hook, and some secrets are owned by the login user
@@ -73,13 +74,13 @@ Hooks wired in `.agents/settings.json` (project-scoped, committed):
   returns `decision: "block"` when the output contains a Tailscale auth key
   (`tskey-...`), an age secret key (`AGE-SECRET-KEY-...`), a private key block
   (`-----BEGIN ... PRIVATE KEY-----`), a GitHub, Anthropic or AWS key, or a bare
-  (non-`ENC[...]`) value after a name from `secrets.yaml`, without the `ssh-*` ones. It also fires on prose that quotes a
-  marker (e.g. reading this file, 2026-09-29). That is a false positive; check
-  that no real value printed.
+  (non-`ENC[...]`) value after a name from `secrets.yaml`, without the `ssh-*`
+  ones. It also fires on prose that quotes a marker (e.g. reading this file,
+  2026-09-29). That is a false positive; check that no real value printed.
 
-Limits: the hooks see only `Bash` (the deny rules above cover the Read tool;
-nothing else is covered), and they match text, so they are guard rails, not a
-boundary. Check output yourself instead of assuming a guard caught something.
+Limits: the guard above sees only `Bash` commands, and the deny rules cover the
+Read tool. No hook sees a command in a variable, an alias or a script, and the
+output scan knows only the values listed above. Check the output yourself.
 
 ## Preventing it
 
@@ -139,4 +140,4 @@ boundary. Check output yourself instead of assuming a guard caught something.
 - `flake/modules/general-config/system/secrets/sops.nix` — how secrets are
   declared and wired to services.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-27_

@@ -17,13 +17,13 @@ when_to_use: Adding a service that listens on a port and is reached from another
 
 ## Why this exists
 
-Three of the five services broke on first switch for reasons that eval, build, and reading the artifact could not show: secret file owner (Grafana), missing `AF_NETLINK` (golink), unwanted proxy prefix (Forgejo). See §§36, 37, 40, 41. Each step records a decision that cost a switch when it was skipped.
+Three of the five services broke on first switch for reasons that eval, build, and reading the artifact could not show: secret file owner (Grafana), missing `AF_NETLINK` (golink), unwanted proxy prefix (Forgejo). See §§36, 37, 40, 41. Each step below prevents a mistake that was found only after a switch.
 
 ## Before you start
 
 - Do all work in a worktree (`use-a-worktree`).
 - Know the tool's name, whether it speaks HTTP, and whether it holds state.
-- Be able to ssh to `nire-cube.local`: the build in step 8 runs there.
+- Check that you can ssh to `ts-cube`, because the build in step 8 runs there.
 
 The commit will contain:
 
@@ -48,16 +48,17 @@ ls $NP/nixos/modules/services/*/ | grep -i <tool>
 
 ### 2. Name the category after the function, never the tool
 
-A category and a module with the same name share one name. A repeated name now stops evaluation (dirs-as-categories refuses it), but it once merged silently, which is how `containers`/`podman.nix` happened.
+A category and a module cannot have the same name: evaluation stops and names both files. An older version merged the two without an error, as happened with `containers` (§35).
 
 | category | module | why not the obvious name |
 |---|---|---|
-| `git-forge` | `forgejo` | `forgejo`/`forgejo` merges |
+| `git-forge` | `forgejo` | the module has the name `forgejo` |
 | `shortlinks` | `golink` | not `golinks`; one letter off reads as a typo |
-| `reverse-proxy` | `caddy` | `caddy`/`caddy` merges |
+| `reverse-proxy` | `caddy` | the module has the name `caddy` |
 | `monitoring` | the modules under `monitoring/` | none |
 
-Run `just modules` right after creating the directory; only it catches this.
+Run `just modules` right after you create the directory. It evaluates the tree, so it fails on a
+repeated name.
 
 ### 3. Pick a port from the actual registry
 
@@ -115,7 +116,7 @@ Every web service on cube has its own hostname, `https://<name>.moose-micro.ts.n
 
 ### 8. Verify, in the order that finds things
 
-Skipping a rung is fine; claiming one you did not run is not.
+You can skip a check, but do not report one that you did not run.
 
 1. `git add` first. Flakes ignore untracked modules.
 2. Run `just modules` (orphans, meaning a module nothing reaches; untracked files; drift) and `just check`. A repeated name fails evaluation itself.
@@ -124,11 +125,11 @@ Skipping a rung is fine; claiming one you did not run is not.
 5. Build on the target host. Darwin cannot build `x86_64-linux` and there is no remote builder:
 
    ```sh
-   rsync -a --exclude .git ./ nire-cube.local:~/nixos-test/
-   ssh -n nire-cube.local 'cd ~/nixos-test && just build'
+   rsync -a --exclude .git ./ ts-cube:~/nixos-test/
+   ssh -n ts-cube 'cd ~/nixos-test && just build'
    ```
 
-   Use `nire-cube.local`, not `ts-cube` (not in `known_hosts`), and `-n` so nothing eats ssh's stdin. Eval, build and reading the artifact all miss state a daemon holds: a secret file's owner set outside Nix, libvirt's defined-vs-started network. Only the switch shows it, through `systemctl status` and `journalctl -u` right after (§37).
+   Use `ts-cube` (`wiki/fleet/hosts.md`). When the tailnet is down, `nire-cube.local` works on the LAN. With `-n`, ssh does not read the input of your shell. Eval, build and reading the artifact all miss state a daemon holds: a secret file's owner set outside Nix, libvirt's defined-vs-started network. Only the switch shows it, through `systemctl status` and `journalctl -u` right after (§37).
 6. Read the built artifact. Check drop-ins at `$toplevel/etc/systemd/system/<unit>.service.d/overrides.conf`. nixpkgs ships some units via `systemd.packages`, so grepping the `.service` file alone finds nothing and looks as if the setting did not land.
 7. Hand the switch to the user: sudo on cube needs a password. After the build, give them `just switch`.
 8. Check from another tailnet host (needs the control-plane half from step 5):
@@ -136,7 +137,7 @@ Skipping a rung is fine; claiming one you did not run is not.
    - `systemctl show <unit> -p ActiveState,NRestarts` should show `NRestarts=0`; a crash-looping unit reports `active` between restarts.
    - `systemctl list-units --state=failed` should list nothing new.
    - `ss -ltn` for the binding. When two components can claim one port, `ss -ltnp` names the holder; "enabled" does not (§46).
-9. Check what the service renders, not the status code. glance served widgets from `/api/pages/<page>/content/`, so a 200 on `/` proved nothing. homepage is client-side, so check the rendered page and widgets in a browser. Forgejo can proxy correctly and still emit 404 links. See §40: a failed unit does not mean the managed thing is down, and the reverse.
+9. Check what the service renders, not the status code. glance served widgets from `/api/pages/<page>/content/`, so a status of 200 on `/` did not show that the widgets worked. homepage is client-side, so check the rendered page and widgets in a browser. Forgejo can proxy correctly and still emit 404 links. See §40: a failed unit does not mean the managed thing is down, and the reverse.
 
 The best end state, worth stating in the commit: the shipped tree evaluates to a byte-identical `outPath` to what is running.
 
@@ -170,4 +171,4 @@ Run the `ship` skill.
 - `wiki/config-structure/categories/reverse-proxy.md`: routing layer, prefix asymmetry in full.
 - `flake/modules/general-config/system/networking/tailscale.nix`: tailnet device names differ from `networking.hostName`, and an ACL can block everything with perfect config.
 
-_Last modified: 2026-12-20_
+_Last modified: 2026-12-27_

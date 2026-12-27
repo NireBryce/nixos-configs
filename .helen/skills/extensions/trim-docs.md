@@ -5,8 +5,8 @@
   comments in a module follow `wiki/config-structure/module-style-guide.md`.
 - **Steps 1 and 6:** the checks are `just wiki-lint`. Hard findings must be zero after the
   trim, and REVIEW findings must not have grown.
-- **After a big trim**, run `just wiki-restatement`. It shows where the same prose now lives
-  in two layers, which is the next session's stale-claim risk.
+- **After a big trim**, run `just wiki-restatement`. It lists prose that is now in two
+  places. When the fact changes, one of them is easily missed.
 - **After any change to a heading**, run `factcheck fix-contents <page>`.
 - **Tone:** `AGENTS.md`, "Write plainly", has the full list. If shorter text is not the goal,
   use skill `plain-prose`.
@@ -33,8 +33,9 @@
 - **The § numbers of `agent-lessons-learned`** are cited across the repo. Never renumber,
   merge or drop one.
 - **Concept entries** in `wiki/concepts/`. Keep each entry's date line and its `Where:` and
-  `Anchor:` lines, which the `CONCEPTS` check parses. Make room on `recent.md` with `just
-  wiki-concepts rotate` (skill `wiki-concepts`): trimming an entry loses its definition.
+  `Anchor:` lines, which the `CONCEPTS` check parses. Make room on `recent.md` with
+  `just wiki-concepts rotate` (skill `wiki-concepts`). A shortened entry no longer defines
+  its term.
 
 ## Keep, too
 

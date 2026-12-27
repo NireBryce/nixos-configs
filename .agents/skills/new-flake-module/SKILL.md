@@ -45,7 +45,7 @@ This writes the file in the module shape (header comment, `# summary:`, `wiki/co
 
 ## A module's name is its filename
 
-Renaming a file renames the module. Membership follows the folder, so it survives a rename. References by name (`includes`, `enables`, `hosts.nix`) break, and an unknown name stops evaluation. `default.nix` takes its folder's name. When a rename makes the old name ungreppable, record the old name in a comment (`boot-durandal.nix`).
+Renaming a file renames the module. Membership follows the folder, so it survives a rename. References by name (`includes`, `enables`, `hosts.nix`) break, and an unknown name stops evaluation. `default.nix` takes its folder's name. When no file contains the old name after a rename, record it in a comment (`boot-durandal.nix`).
 
 ## Names share one namespace
 
@@ -89,4 +89,4 @@ When you add, remove, rename or move a module file, or change which folders are 
 
 Further reading: `wiki/config-structure/module-files.md`, `wiki/config-structure/module-style-guide.md` (aligned `=` columns are deliberate; `nix fmt` is deliberately not wired up).
 
-_Last modified: 2026-12-16_
+_Last modified: 2026-12-27_

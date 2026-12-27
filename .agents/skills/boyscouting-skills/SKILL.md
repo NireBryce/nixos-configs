@@ -146,8 +146,8 @@ Run this only when the user asks for it, for a skill whose conversion changed
 the order of steps or that other work depends on. It spends agent sessions, so
 it is not one of the steps.
 
-- Write the rubric first: the end-state checks and how each is scored. A rubric
-  written after the results bends to fit them.
+- Write the rubric first: the end-state checks and how each is scored. If you
+  write it after the results, it tends to fit them.
 - Pick a fixture task that does not exist in the repo yet and can be judged
   with `just modules` and `just check`. The first batch used adding `hyperfine`
   for `new-package` and adding `radicale` for `new-homelab-service`.
@@ -168,4 +168,4 @@ it is not one of the steps.
 `new-skill`, `boyscouting`, `boyscouting-all`, `trim-docs`, `use-a-worktree`,
 `ship`, `propose-issue`.
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-27_

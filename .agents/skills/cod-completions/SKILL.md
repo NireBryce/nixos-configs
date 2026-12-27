@@ -68,11 +68,11 @@ seconds, and is not in preflight. Each missing prerequisite skips with its
 fix (the cod case needs `sops` learned in cod). Run it after editing
 `cod-desc.bash`, `cod-desc.tsv`, `carapace-desc.bash` or the read-fix.
 
-A check with ble.sh's functions stubbed tests your model of ble.sh, not
-ble.sh. The stubbed checks (including `test_cod_desc.py`'s) passed three bugs
-that this one catches, so for these files only a real Tab press counts as
-*runs* (agent-lessons-learned §50). How it differs from the real shell, and
-how to point it at older files: the header of
+A check that stubs ble.sh's functions does not show what the real ble.sh does.
+The stubbed checks (including `test_cod_desc.py`'s) passed three bugs that
+this one catches, so for these files only a real Tab press counts as *runs*
+(agent-lessons-learned §50). How it differs from the real shell, and how to
+point it at older files: the header of
 `flake/scripts/tests/test_completion_live.py`.
 
 ## Verification limits
@@ -90,8 +90,8 @@ how to point it at older files: the header of
 If descriptions do not show, check three things. `complete -p <cmd>` must name
 `__cod_complete_bash` (cod registers per learned command only).
 `NIRE_COD_DESC_TSV` must be set in the shell (a plain variable, set by
-`.blerc`). The command must have rows in `cod-desc.tsv`. Any other failure
-falls back silently by design.
+`.blerc`). The command must have rows in `cod-desc.tsv`. On any other failure,
+the menu appears without descriptions and there is no error. This is intended.
 
 ## See also
 
@@ -100,4 +100,4 @@ falls back silently by design.
 - Skill `home-manager-dotfiles`: why `.blerc` lines go through `blesh.nix` and
   nothing else.
 
-_Last modified: 2026-12-15_
+_Last modified: 2026-12-27_

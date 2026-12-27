@@ -14,8 +14,8 @@
 - A design question ("why is it shaped like this?") may be answered in an earlier
   session's transcript; `just agent` has scripts that read them (§17).
 - For "did it ever work?" on a host, start with `journalctl --list-boots` and a grep.
-- Reproduce for real, and not from source ("Bugs here serialize" in `AGENTS.md`). A
-  live interactive bug needs a live interactive session (§39).
+- Reproduce for real, and not from source ("Bugs here serialize" in `AGENTS.md`). If a
+  bug shows only in an interactive session, reproduce it in one (§39).
 - For most configuration bugs there is no test to write: repeat the reproduction
   after the fix. A script or a guard hook has a test suite, so add the failing case.
 - Without a real `just switch` and a live re-check, a fix is *in the tree*, and not
