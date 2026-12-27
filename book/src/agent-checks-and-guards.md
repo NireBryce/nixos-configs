@@ -42,7 +42,7 @@ a security boundary.
 | Layer | Triggered by | Enforces | On failure | Lives in |
 |---|---|---|---|---|
 | Session-start hook | Session start | Puts host, branch, worktree, dirty count, hooks path and helper names in context; sets `core.hooksPath` to `.githooks` when unset | Reminds | `.agents/hooks/session-start.sh`, `.agents/hooks/session-start-extra` |
-| git guard | `Bash` call that runs git | No discarding uncommitted work; a pause before force pushes, branch force-deletes, history rewrites and similar | Denies discarding operations on a dirty tree (a clean tree passes); asks for the pause-worthy operations | `.agents/hooks/git-guard-pretooluse.sh` |
+| git guard | `Bash` call that runs git | No discarding uncommitted work; a pause before force pushes, branch force-deletes, history rewrites and similar | Denies discarding operations on a dirty tree (a clean tree passes); asks for the pause-worthy operations | `.agents/hooks/git-guard-pretooluse.sh`, `.agents/hooks/git_guard.py` |
 | just guard | `Bash` call that runs `just` | A `Bash(just …)` allow rule only ever approves this repo's `.justfile` | Asks | `.agents/hooks/just-guard-pretooluse.sh` |
 | Workflow guard | `Bash` call that runs git or gh | Worktree for branch-moving git; no push to `main`; filings only in this repo | Asks for the worktree and filing rules; denies a push to `main` | `.agents/hooks/workflow-guard-pretooluse.py` |
 | Untracked-nix guard | `Bash` call that evaluates the flake | `git add` before `nix eval` | Warns, once per session for the same files | `.agents/hooks/nix-untracked-guard-pretooluse.sh` |
@@ -92,7 +92,8 @@ The guard comes from [helen](https://github.com/NireBryce/helen), with this
 repo's settings in `.helen/config.toml`. It works in two tiers.
 
 - State-checked tier: `reset --hard`, `checkout .`, `clean -f`, a forced
-  `checkout` or `switch`, `checkout` onto paths, and `rm -f`. The guard runs
+  `checkout` or `switch`, `checkout` onto paths, a `restore` that writes files,
+  `rm -f` and `mv -f`. The guard runs
   `git status --porcelain` in the repository the command targets. A clean tree
   passes with no message; a dirty tree is denied with the dirty paths listed and an instruction to ask
   the user.
@@ -103,18 +104,21 @@ repo's settings in `.helen/config.toml`. It works in two tiers.
   segments), it asks. A path held in a variable counts as known only when
   the command assigns the variable a plain path at its start, before
   anything else runs (`.agents/hooks/shell_vars.py` substitutes it in);
-  any other variable leaves the repository unknown. The guard reads heredoc
-  bodies as commands, because a heredoc fed to a shell or an interpreter
-  runs. The one exception is a heredoc that only a commit-message reader
-  reads (`just agent commit` or `git commit -F -` alone on the line that
-  opens it, apart from a trailing `|| exit N`, with a quoted delimiter
-  such as `<<'EOF'`): its body is a
-  message, and `.agents/hooks/heredoc_data.py`
-  drops it before the checks.
+  any other variable leaves the repository unknown. The guard splits a
+  command into words as the shell does (`.agents/hooks/git_guard.py`). Text
+  that is only printed or searched, such as in `grep`, `echo` or the message
+  of a commit, is no command. When something on the same line could run the
+  text, such as `| bash`, the guard reads it as commands. It reads a heredoc
+  that feeds a shell or an interpreter in the same way. The body of a heredoc
+  for `just agent commit` or `git commit -F -`, alone on the line that opens
+  it, apart from a trailing `|| exit N`, with a quoted delimiter such as
+  `<<'EOF'`, is a message, and `.agents/hooks/heredoc_data.py` drops it.
 - Ask tier: a force push without `--force-with-lease`, a remote branch
   deletion, `push --mirror`, `branch -D`, `filter-branch` or `filter-repo`,
   `stash drop` or `clear`, `restore` onto the worktree, `read-tree -u`,
-  `worktree remove --force`, and resetting an existing branch pointer.
+  `worktree remove --force`, `reflog expire` or `delete`, `gc --prune=<when>`,
+  `update-ref -d`, resetting an existing branch pointer, and a `reset --hard`
+  that would leave commits in no branch, tag or remote branch.
 
 The status checks run with `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`
 cleared and `core.fsmonitor` off, so the check never runs a program the
