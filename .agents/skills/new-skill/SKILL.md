@@ -1,6 +1,6 @@
 ---
 name: new-skill
-description: Writes a new SKILL.md, or fixes the frontmatter of an existing skill; use it when creating a skill or editing a skill's description.
+description: Writes a new SKILL.md, or fixes the frontmatter of an existing skill.
 when_to_use: Add a skill, write a SKILL.md, make a skill trigger more reliably, fix a skill that never loads, rename a skill, or edit a description or when_to_use line.
 ---
 
@@ -27,17 +27,16 @@ Each of three places has one job:
 
 | Where | Holds | Who sees it |
 |---|---|---|
-| `description` | **One sentence: what the skill does or is for, then `; use it when ...` with a concise summary of when it applies.** No file paths, no parenthetical scope lists. | Every harness's skill listing |
+| `description` | **One sentence: what the skill does, starting with a verb.** No file paths, no parenthetical scope lists, no trigger conditions. | Every harness's skill listing |
 | `when_to_use` (optional) | Concrete examples: the phrases and situations a user or task would actually say, on one line, comma-separated or as a short sentence. | Claude Code only: appended to `description` in its listing |
 | `## Applies to` (right after the H1) | The full trigger detail: triggers, non-triggers, exceptions, examples. | Anyone who loaded the skill |
 
 A session deciding whether to load a skill sees only the frontmatter in the
-live skill listing. Claude Code's own guidance is that the description decides
-activation, and that a skill which does not trigger usually lacks the words a
-user would say. So the description carries both halves, what the skill does and
-a concise summary of when to use it, and a harness that ignores `when_to_use`
-still gets the trigger. `when_to_use` adds the concrete examples. Nothing may
-live only in `when_to_use`; `## Applies to` is the complete trigger list.
+live skill listing. In Claude Code, that is the description followed by
+`when_to_use`, so do not repeat a trigger in the description: a long listing is
+cut, and two copies of a trigger can differ later. Other harnesses ignore
+`when_to_use`, so nothing may live only there; `## Applies to` is the complete
+trigger list.
 
 **Write both with the keywords people use.** Include the words a user would
 type or an agent would think when the task comes up ("push", "ship it",
@@ -46,12 +45,12 @@ task is asked for in `AGENTS.md`, the issue tracker and past sessions. Test it
 by asking whether a request phrased without the skill's name would still match. The body loads
 in full once the skill fires, so detail there costs nothing.
 
-Fill `when_to_use` with examples where a missed trigger has cost something (`ship`'s bare
-"push", `secrets-hygiene`'s `sops` commands) or where `## Applies to` names
-concrete phrases the description lacks. Skip it when the description's `use it when` clause already
-says everything. Derive the phrases from `## Applies to` and AGENTS.md; do not
-widen scope. Claude Code truncates description plus `when_to_use` at 1,536
-characters combined (code.claude.com/docs/en/skills, checked 2026-10-01).
+Fill `when_to_use` with examples where a missed trigger has cost something
+(`ship`'s bare "push", `secrets-hygiene`'s `sops` commands) or where
+`## Applies to` names concrete phrases the description lacks. Derive the
+phrases from `## Applies to` and AGENTS.md; do not widen scope. Claude Code
+truncates description plus `when_to_use` at 1,536 characters combined
+(code.claude.com/docs/en/skills, checked 2026-10-01).
 
 Both values must be plain YAML scalars. Never open with a quote:
 `"push", "ship it"` parses as a quoted string plus junk, so lead with a word,
@@ -60,8 +59,8 @@ for example `A bare "push", ...`. Do not use `: ` or ` #` inside.
 `just wiki-lint`'s `skill-files` check enforces the mechanical half of this
 rule, so frontmatter that drifts fails the run:
 
-- `description`: one sentence (a `; use it when ...` clause stays inside it),
-  no repo paths, no parentheticals (wordiness is a REVIEW finding only).
+- `description`: one sentence, no repo paths, no parentheticals (wordiness is a
+REVIEW finding only).
 - `when_to_use`: one line, no repo paths, under the combined cap (over 40
   words is REVIEW).
 - Both are plain YAML scalars.
@@ -71,10 +70,13 @@ rule, so frontmatter that drifts fails the run:
 Write the description as a plain statement of what the skill does, starting
 with a verb ("Adds a package to...", "Checks whether..."). Do not open with
 "How to..." (filler) or "Known traps in..." (reads as scope, not purpose).
-End it with a short `; use it when ...` clause, and put the longer list of
-examples in `when_to_use`, in direct words. The user asked for
-this on 2026-10-27, replacing the earlier "How to" preference; "Known traps
-in..." was rejected on 2026-08-22.
+The user asked for the verb at the start on 2026-10-27, and rejected "Known
+traps in..." on 2026-08-22.
+
+This is also the rule in factcheck, whose skills are the model when this repo
+and another one differ. Between 2026-12-15 and 2026-12-27 this section asked
+for a `; use it when ...` clause at the end of a description. An agent had
+suggested it, and only one other skill followed it.
 
 ## The `**Needs:**` tag
 
@@ -357,4 +359,4 @@ Good:
 - `docs-sync` skill: if the new skill's task touches something `wiki/`
   documents, that skill covers keeping the docs in sync as a separate step.
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-27_
