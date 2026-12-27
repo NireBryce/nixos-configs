@@ -41,7 +41,8 @@ _default:
 # Agent-written helpers for recurring lookups: `just agent` lists them
 mod agent '.agents/scripts/agent.just'
 
-# Shared skills from github.com/NireBryce/helen: check | sync [--update]
+# What helen writes (github.com/NireBryce/helen): check | sync [--all] [--update].
+# `sync --all --update` moves everything to helen's newest commit
 helen *args:
     @python3 .helen/helen.py {{args}}
 

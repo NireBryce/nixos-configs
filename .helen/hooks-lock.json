@@ -1,6 +1,6 @@
 {
   "source": "helen",
-  "commit": "9f31a174b0b89871abcaf894196260bc1e394b3b88f126d5defb9602e4cced93",
+  "commit": "c30ae3b0219dc011d26393e7a04401ef265917e1617e405025ae8d6ac193f321",
   "config": {
     "scripts": [
       "choices-reminder",
@@ -85,10 +85,10 @@
   },
   "files": {
     ".agents/hooks/choices-reminder-stop.py": "7918f58dace1f9e940059a4f10fd81986e5cc0ef89da408ca0df28a29fa470c1",
-    ".agents/hooks/git-guard-pretooluse.sh": "1b3be8a52dcb44fc3326182bc187e57114003d03c93d2299b9370904d0f01966",
-    ".agents/hooks/heredoc_data.py": "ae0d6cfab8684dcaaae48a25e161fbe0598b140aca0090dfe65cea40af84fed5",
-    ".agents/hooks/shell_vars.py": "645c9935c3d2c8850bf8bfb436087c65b8ff466a92be2b3d250f194c5c193048",
-    ".agents/hooks/nix-untracked-guard-pretooluse.sh": "ab31ba369799c6c95945169a2e18081d33d3755e3ce747c3224f0ee8d216c8a4",
+    ".agents/hooks/git-guard-pretooluse.sh": "bb3ea7e410a201f58e6f912064a3a8188bca93b8271a812e6e5afc4d121a24db",
+    ".agents/hooks/heredoc_data.py": "e56e403b60243a13c1609a48b50ad677d27da1f909ecf417a86fc043e237b524",
+    ".agents/hooks/shell_vars.py": "d421720809babd8985dd8b04040a980aee2a1c2719d6c58a1def2837d1e5a505",
+    ".agents/hooks/nix-untracked-guard-pretooluse.sh": "66e86feafa6f1616d74d50dd24a1a46a6cbdc98d6a3107e9f6fc95bae891731f",
     ".agents/hooks/session-start.sh": "b2af838912f7f63198775249b2c1c2f7831b4e0a53b24815dc4516b301967d59",
     ".agents/hooks/untrusted-output-posttooluse.sh": "40f829c313533edbf8077d642ea7982dbe76b461178ec2ad59283957f32f1735"
   }
