@@ -22,7 +22,19 @@
     nixos = { pkgs, ... }: {
         # package summary: devenv -- Nix-based declarative developer environments
         environment.systemPackages = with pkgs; [
-            devenv
+            # Temporary: devenv builds its own Nix 2.35 with nixpkgs' packaging
+            # for Nix git, which moved to libgit2 2.0; Nix 2.35 does not compile
+            # against that (2026-12-28). This is the change that nixpkgs made in
+            # https://github.com/NixOS/nixpkgs/commit/8ce2e1233. Go back to plain
+            # `devenv` when the nixpkgs in flake.lock contains that commit:
+            # `just build` and `just switch` say when (rebuild.sh), and
+            # https://github.com/NireBryce/nixos-configs/issues/874 lists the
+            # steps.
+            (devenv.override {
+                nixVersions = nixVersions // {
+                    nixComponents_git = nixVersions.nixComponents_2_35;
+                };
+            })
         ];
     };
 }

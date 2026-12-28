@@ -75,6 +75,7 @@ steps = [
     { run = "python3 flake/scripts/tests/test_init_ssh_handle.py" },
     { run = "python3 flake/scripts/tests/test_retire_old_ssh_sign.py" },
     { run = "python3 flake/scripts/tests/test_rebuild_ssh_sign_note.py" },
+    { run = "python3 flake/scripts/tests/test_rebuild_devenv_note.py" },
     { run = "python3 flake/scripts/tests/test_rebuild_diagram.py" },
     { run = "python3 flake/scripts/tests/test_lock_note.py" },
     { run = "python3 flake/scripts/tests/test_tailscale_acl_token.py" },
