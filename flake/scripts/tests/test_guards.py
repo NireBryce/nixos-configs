@@ -2521,7 +2521,10 @@ class ChoicesReminderStop(unittest.TestCase):
     def test_state_changing_commands_count(self):
         for command in ("git commit -m x", "git -C /r push origin feat/x",
                         "gh pr create --title x", "just switch",
-                        "just host=nire-cube boot", "sed -i s/a/b/ f"):
+                        "just host=nire-cube boot", "sed -i s/a/b/ f",
+                        "just agent commit -- wiki/x.md",
+                        "just agent pr /tmp/body.md",
+                        "just agent ship-land 7 --head abc"):
             entries = [self.user("do it"),
                        self.assistant(self.tool("Bash", command=command)),
                        self.tool_result(), self.assistant(self.text("done"))]
@@ -2536,11 +2539,14 @@ class ChoicesReminderStop(unittest.TestCase):
         self.assertIsNone(self.stop(entries))
 
     def test_read_only_turns_pass(self):
-        entries = [self.user("what is x"),
-                   self.assistant(self.tool("Read", file_path="/x"),
-                                  self.tool("Bash", command="git status")),
-                   self.tool_result(), self.assistant(self.text("it is y"))]
-        self.assertIsNone(self.stop(entries))
+        for command in ("git status", "just agent ship-ready 7",
+                        "just agent preflight-brief",
+                        "just agent show x | tee /dev/stderr | wc -l"):
+            entries = [self.user("what is x"),
+                       self.assistant(self.tool("Read", file_path="/x"),
+                                      self.tool("Bash", command=command)),
+                       self.tool_result(), self.assistant(self.text("it is y"))]
+            self.assertIsNone(self.stop(entries), command)
 
     def test_only_the_current_turn_counts(self):
         entries = [self.user("first"),

@@ -146,7 +146,7 @@ message-commands = ["just agent commit"]
 trunk = "experimental"
 
 [hooks.choices-reminder]
-changing-commands = ["just switch", "just boot"]
+changing-commands = ["just switch", "just boot", "just agent commit", "just agent pr", "just agent ship-land"]
 
 # `just modules` is not in the list: modules.py has its own check for untracked files.
 [hooks.nix-untracked]

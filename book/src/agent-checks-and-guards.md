@@ -220,8 +220,9 @@ hook skips it.
 
 `choices-reminder-stop.py` runs when the agent finishes a turn. If the turn
 edited a file, or ran `git commit|push|merge|rebase`, `gh pr|issue create|...`,
-`just switch|boot`, `sed -i` or `tee`, and no assistant text in the turn
-contains "Choices I made", it blocks the stop once with a reminder. The
+`just switch|boot`, `just agent commit|pr|ship-land`, `ship.py open|land`,
+`sed -i` or a `tee` into a file, and no assistant text in the turn contains
+"Choices I made", it blocks the stop once with a reminder. The
 second stop (`stop_hook_active`) passes, so it cannot loop; an agent with no
 choices to list finishes again unchanged.
 
