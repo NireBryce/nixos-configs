@@ -24,7 +24,9 @@ session-start summary stood behind them:
 shell_calls.py, beside this file, reads the command as the shell does, so each
 command of a call over several lines is checked, and a word inside a quoted
 commit message or a heredoc body is not a command. Like the other guards it is
-no boundary: a command assembled through a variable or a script is not seen.
+no boundary: a command assembled through a variable or a script is not seen. A
+lowercase variable that the command sets to a plain path at its start counts as
+that path (helen's shell_vars.py).
 When the shell could not read the command either, each line that can be read
 alone is checked. An error in the guard is reported, and does not stop the call.
 
@@ -41,6 +43,7 @@ import sys
 sys.dont_write_bytecode = True      # no __pycache__ beside the hooks
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import shell_calls
+import shell_vars
 
 OUR_REPO = 'nirebryce/nixos-configs'
 BRANCH_MOVING = {'commit', 'merge', 'rebase', 'cherry-pick', 'revert', 'am'}
@@ -362,6 +365,7 @@ def decide(payload):
     command = (payload.get('tool_input') or {}).get('command') or ''
     if not command.strip():
         return None
+    command = shell_vars.resolve(command)
     directory = payload.get('cwd') or os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
     project_common = None
     verdicts = []

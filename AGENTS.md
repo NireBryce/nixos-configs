@@ -291,9 +291,11 @@ command string verbatim and wrapped:
   failure should stop the rest: Claude Code's Bash tool ignores `set -e`
   (on 2026-12-21, after `set -e`, `$-` held `e` and the line after a failed
   `false` still ran).
-- `git -C <path>` and absolute paths, not a `cd <path> &&` prefix (a `cd
-  "$VAR"` also makes git-guard and just-guard ask). git-guard follows a
-  variable only when the command assigns it a plain path at its start.
+- Write each path in full, in `git -C <path>` and in a `cd <path>` on its own
+  line. A path in a variable makes git-guard, just-guard and workflow-guard
+  ask, because they cannot tell where the command runs. They follow only a
+  lowercase variable that the command sets to a plain path at its start, and
+  not in a command with a heredoc.
 - Unrelated steps as separate calls.
 - A recurring multi-step command is a `just agent` candidate (`show`,
   `where`, `commit` exist): skill `agent-scripts`.

@@ -11,12 +11,16 @@ of the command (shell_calls.py) this finds that file, and asks when it is not th
 - a JUST_* variable is set, in the environment of the hook or in front of the command;
 - another program starts it with options that hide where the call begins;
 - the shell could not read the command.
+
+A lowercase variable that the command sets to a plain path at its start counts as that path
+(helen's shell_vars.py). Any other variable in a `cd` leaves the folder not known.
 """
 import os
 import re
 import subprocess
 
 import shell_calls
+import shell_vars
 from git_guard import answer
 
 # These pick a justfile, a folder, a shell or a dotenv file. No recipe takes them, so they
@@ -112,6 +116,7 @@ def decide(payload):
     command = given.get("command") if isinstance(given, dict) else None
     if not isinstance(command, str) or "just" not in command:
         return None
+    command = shell_vars.resolve(command)
     folder = payload.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
     try:
         reason = next(filter(None, map(reason_to_ask, shell_calls.calls(command, folder))), "")
