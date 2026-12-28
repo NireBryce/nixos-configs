@@ -133,6 +133,9 @@ a command as the shell does: over several lines, at `;`, `&&` and `|`, inside
 `$(...)`, `bash -c '...'` and a heredoc for a shell. It takes away what is in
 front of a program (`timeout 5`, `env`, an assignment) and follows `cd`. A
 comment, a quoted message and the target of a redirection are no command.
+The just and workflow guards also follow a path in a variable, under the same
+conditions as the git guard: a lowercase name, set to a plain path at the start
+of the command.
 
 ## The just guard
 

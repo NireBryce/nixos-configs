@@ -1325,6 +1325,16 @@ class WorkflowGuard(GuardCase):
                         "git merge experimental"):
             self.assertDecision(None, command, self.linked)
 
+    def test_a_variable_with_a_plain_path_is_followed(self):
+        for shape in ("tree=%s\ngit -C $tree commit -m x",
+                      'tree=%s\ncd "$tree" || exit 1\ngit commit -m x'):
+            self.assertDecision(None, shape % self.linked, self.main)
+            self.assertDecision("ask", shape % self.main, self.linked)
+        self.assertDecision("deny", "branch=main\ngit push origin $branch", self.linked)
+        # Not certain, so the folder that was known before it counts.
+        self.assertDecision("ask", "TREE=%s\ncd $TREE\ngit commit -m x" % self.linked,
+                            self.main)
+
     def test_git_c_from_a_worktree_into_the_shared_checkout_asks(self):
         self.assertDecision("ask", "git -C %s commit -m x" % self.main,
                             self.linked)
@@ -1770,6 +1780,24 @@ class JustGuardPreToolUse(GuardCase):
         foreign_repo = self.foreign()
         self.assertAsk(self.script, "just --version\n" * 3000 + f"cd {foreign_repo}\njust x",
                        cwd=REPO)
+
+    def test_a_variable_with_a_plain_path_is_followed(self):
+        foreign_repo = self.foreign()
+        for shape in ("repo={}\ncd $repo\njust preflight",
+                      'repo={}\ncd "$repo" || exit 1\njust preflight 2>&1 | tail -1',
+                      "top={}\nrepo=$top/.\ncd ${{repo}} && just preflight"):
+            self.assertPass(self.script, shape.format(REPO), cwd=foreign_repo)
+            self.assertAsk(self.script, shape.format(foreign_repo), cwd=REPO)
+
+    def test_a_variable_that_is_not_certain_asks(self):
+        # Each names the repo, but the text does not show for certain where cd goes.
+        for cmd in (f"repo={REPO}\nrepo=/tmp\ncd $repo\njust preflight",
+                    f"true\nrepo={REPO}\ncd $repo\njust preflight",
+                    f"repo={REPO}\nread repo\ncd $repo\njust preflight",
+                    f"REPO={REPO}\ncd $REPO\njust preflight",
+                    "cd $repo\njust preflight",
+                    "repo=$(pwd)\ncd $repo\njust preflight"):
+            self.assertAsk(self.script, cmd, cwd=REPO)
 
     def test_an_unreadable_command_with_just_asks(self):
         self.assertAsk(self.script, "just preflight; echo 'open", cwd=REPO)
