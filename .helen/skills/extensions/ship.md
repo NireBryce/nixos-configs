@@ -70,6 +70,8 @@ to a fork or to a remote other than `origin` is an ordinary push, and not this s
   the command that `land` printed.
 - When the session entered the worktree with `EnterWorktree`, run `ExitWorktree` with
   `action: "keep"` after landing, then `git -C <shared checkout> worktree remove <path>`.
+  Remove only the worktree that you made for this PR. Another one, even one that looks
+  finished, needs its own question to the user, because a session can still be using it.
 - **Merged outside this flow** (web page, another session): `just branches` finds landed
   branches by patch-id, and `just branches prune --yes` deletes them. Then run `just
   close-fixed <n>`, which closes the issues that the PR claims to fix. Run it after
@@ -111,8 +113,8 @@ The answer skips the question and nothing else. Stop, report, and leave the PR o
 
 It also covers removing the worktree that you made for this PR, once `land` has printed
 `merged`: `git -C <shared checkout> worktree remove <path>`, and never with `--force`. If
-that refuses, report the files. In the report, say that the phrase was the authorization,
-and give the commit that landed.
+that refuses, report the files. It covers no other worktree. In the report, say that the
+phrase was the authorization, and give the commit that landed.
 
 ## Promoting to `main`
 
