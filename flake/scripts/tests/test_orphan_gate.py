@@ -17,8 +17,9 @@ orphan message, so an unrelated failure does not satisfy them.
 `checkOrphans = "eval"`, which is what ties `just check` to this test.
 
 Runs in preflight and CI. Skips without `nix`, except the setting check and
-the copy check, which only use files. Checks the host's own system only, not --all-systems: the
-orphan check is platform independent, and `just check` covers every host.
+the copy check, which only use files. Checks the host's own system only, not
+--all-systems: the orphan check is platform independent, and `just check`
+covers every host.
 """
 import re
 import shutil
