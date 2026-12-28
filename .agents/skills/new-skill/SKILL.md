@@ -60,7 +60,7 @@ for example `A bare "push", ...`. Do not use `: ` or ` #` inside.
 rule, so frontmatter that drifts fails the run:
 
 - `description`: one sentence, no repo paths, no parentheticals (wordiness is a
-REVIEW finding only).
+  REVIEW finding only).
 - `when_to_use`: one line, no repo paths, under the combined cap (over 40
   words is REVIEW).
 - Both are plain YAML scalars.
