@@ -215,17 +215,25 @@ appear in the text of that step. Parentheses are not read, so they stay free for
 commentary. Renumbering a skill's steps means updating the citations to it
 (`just agent move-refs` rewrites moved paths, not step numbers; the check lists any citation left behind).
 
-## The last-modified line
+## The version and the last-modified line
 
-The last line of every `SKILL.md` is `_Last modified: YYYY-MM-DD_`, after a
-blank line. It is the same line the wiki pages carry after their title, put at
-the bottom here so it stays out of the skill listing and the opening of the
-body.
+Every `SKILL.md` ends with these two lines, after a blank line. They are at the
+bottom so that they stay out of the skill listing and the opening of the body:
 
-- A new skill gets today's date.
-- Bump it to today whenever you change the skill's text (frontmatter or body).
-  Leave it alone when you only re-read the skill, or when a change touches a
-  neighbouring file and not `SKILL.md` itself.
+```md
+_Version: 3_
+_Last modified: 2026-12-27_
+```
+
+- Run `just skill-stamps update` before you commit a skill that you changed or
+  added. It adds one to the version, once for each branch, and sets the date to
+  today. A change to a file beside `SKILL.md` counts too. Leave the lines alone
+  when you only re-read the skill.
+- The version tells two copies of a skill apart. `helen.py add` compares the
+  dates, and refuses to replace a skill of this repo that is not older than
+  helen's.
+- `just skill-stamps` (from helen, in preflight) fails when a skill differs
+  from `experimental` and its version is not higher.
 - The date says when a person last checked the text against the repo. Bumping
   it without re-checking claims the check happened. A skill whose cited
   commands or files changed since its date is a candidate for review:
@@ -236,7 +244,7 @@ body.
   REVIEW when the date is older than the skill's last commit. The checks are
   factcheck's `dates` and `skill-files`, set up in `factcheck.toml`
   (`[dates] scopes` and `[skill-files] last-modified`).
-- Write it as the last line. Content after it is not part of the skill.
+- The date is the last line. Content after it is not part of the skill.
 
 ## Reading remote text
 
@@ -333,8 +341,7 @@ says changes how the summary is written.
    you write; correct the description so it neither undersells nor overclaims.
 6. **Compare it with sibling skills.** If it is noticeably longer or more
    parenthetical than its neighbors, it needs the same trimming.
-7. **Finish with the last-modified line** (above) as the final line of the
-   file, set to today.
+7. **Set the version and the date** with `just skill-stamps update` (above).
 8. **Regenerate the skills index** with `just wiki-gen` (the table in
    `wiki/meta/skills-index.md`). `just wiki-lint` reports `STALE GENERATED`
    until you do, after adding a skill or after editing any `description` or
@@ -359,4 +366,5 @@ Good:
 - `docs-sync` skill: if the new skill's task touches something `wiki/`
   documents, that skill covers keeping the docs in sync as a separate step.
 
-_Last modified: 2026-12-27_
+_Version: 1_
+_Last modified: 2026-12-28_

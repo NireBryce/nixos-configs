@@ -148,4 +148,5 @@ works" from an eval alone overclaims.
 - `ship`: the pre-PR gate; its step 1 is "Run first" from the author's side.
 - `wiki/agent-lessons-learned.md`: every § records a past mistake.
 
+_Version: 1_
 _Last modified: 2026-12-27_

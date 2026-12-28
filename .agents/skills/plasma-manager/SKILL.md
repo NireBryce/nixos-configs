@@ -94,4 +94,5 @@ So:
 - `wiki/config-structure/categories/desktop-env.md`
 - Skill `home-manager-dotfiles` for the other Home Manager traps
 
+_Version: 1_
 _Last modified: 2026-12-25_

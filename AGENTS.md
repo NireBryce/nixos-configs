@@ -378,6 +378,16 @@ change made stale.
 
 ## Conventions
 
+**Every skill ends with its version and its date.** Run `just skill-stamps
+update` before you commit a skill that you changed. `just skill-stamps`, in
+preflight, fails without it. When this repo and another one have different
+versions of a skill or a rule, compare the dates of the change in git before
+you correct one of them. The change that somebody made last on purpose is
+right. When the dates do not decide it, follow `NireBryce/factcheck`, then this
+repo as it was before 2026-12-24, and helen last. Never pass `--force` to
+`helen.py` to get past a message that something here is newer, before you have
+read both texts.
+
 **Read `wiki/config-structure/module-style-guide.md` before writing a new
 module.** Its formatting is intentional, not a cleanup target. The other
 module conventions (old names on renames, bugs recorded in comments stay,

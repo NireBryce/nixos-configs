@@ -103,4 +103,5 @@ Run `docs-sync`, including step 4: three pages below have `-for-agents.md` sibli
 - `wiki/config-structure/categories/reverse-proxy.md`: Caddy's half, cert mechanism, why `permitCertUid` is scoped where it is.
 - `flake/scripts/tailscale-acl.py`: header has endpoint-naming traps (`/acl` not `/policy`, `/vip-services/{name}` not `/by-name/{name}`).
 
+_Version: 1_
 _Last modified: 2026-12-15_

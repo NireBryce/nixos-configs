@@ -86,4 +86,5 @@ _Last modified: YYYY-MM-DD_
 - `boyscouting`: the same ride-along discipline for code fixes.
 - `fact-hygiene`: dated facts in the file follow its rules.
 
+_Version: 1_
 _Last modified: 2026-12-25_

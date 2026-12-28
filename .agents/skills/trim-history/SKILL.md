@@ -69,4 +69,5 @@ open. Shorten it, but do not remove it. The result must stand alone without
 cheap partial read when browsing); `WARN-impermanence.nix` (PR #261: 7.2KB to
 3.2KB, body byte-identical).
 
+_Version: 1_
 _Last modified: 2026-12-27_

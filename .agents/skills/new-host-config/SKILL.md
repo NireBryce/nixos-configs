@@ -99,4 +99,5 @@ This does not prove the host boots. Write "evaluates", not "verified": the first
 - Evaluation errors that name two paths for one name: a file lacks its host suffix. Go back to step 3.
 - The new module seems not to exist: it is untracked. Run the `git add` in step 7.
 
+_Version: 1_
 _Last modified: 2026-12-22_

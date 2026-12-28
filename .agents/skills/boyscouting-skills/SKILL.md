@@ -168,4 +168,5 @@ it is not one of the steps.
 `new-skill`, `boyscouting`, `boyscouting-all`, `trim-docs`, `use-a-worktree`,
 `ship`, `propose-issue`.
 
+_Version: 1_
 _Last modified: 2026-12-27_

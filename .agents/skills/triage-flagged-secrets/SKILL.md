@@ -29,4 +29,5 @@ Use when `secrets-guard-posttooluse.sh` (or `-pretooluse.sh`) fires on a plainte
 - `.agents/known-dead-secrets.md`: the registry.
 - `.agents/hooks/secrets-guard-posttooluse.sh`: its output never repeats enough of the value to compare, which is why matching is by provenance.
 
+_Version: 1_
 _Last modified: 2026-12-27_

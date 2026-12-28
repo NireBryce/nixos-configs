@@ -46,4 +46,5 @@ Built 2026-09-17 for a Forgejo API token that an agent session fetches without a
 - Skill `secrets-hygiene`.
 - `wiki/config-structure/impermanence-and-secrets.md` Secrets section: human overview.
 
+_Version: 1_
 _Last modified: 2026-12-27_

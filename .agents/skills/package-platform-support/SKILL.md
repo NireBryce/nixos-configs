@@ -50,4 +50,5 @@ This is the one legitimate restatement of `meta.platforms`: for darwin-only pack
 
 This skill was `nirepackages-platform-support` until 2026-09-29 (the `nirePackages/` area is now `packages-config/`).
 
+_Version: 1_
 _Last modified: 2026-12-27_

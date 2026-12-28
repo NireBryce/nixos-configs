@@ -42,6 +42,7 @@ steps = [
     { run = "just package-summaries --check" },
     { run = "just no-faces" },
     { run = "just step-refs" },
+    { run = "just skill-stamps" },
     { run = "just keybindings-test" },
     { run = "just cod-desc-test" },
     { run = "just modules-test" },
