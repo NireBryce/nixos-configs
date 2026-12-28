@@ -365,7 +365,8 @@ build:
     # cannot be built from the Mac. nire-lysithea IS the Mac, and builds here.
     # On NixOS it also prints the one-time `retire-old-ssh-sign` reminder.
     # build, boot and switch say when flake.lock last changed, and which inputs
-    # moved since the last switch or boot here (lock_note.py).
+    # moved since the last switch or boot here (lock_note.py). On NixOS they
+    # also say whether the temporary devenv override can go (issue 874).
     @echo "==> building {{host}}   (override: just host=<other> build)"
     @{{scripts}}/rebuild.sh build {{flake}} {{host}}
 
