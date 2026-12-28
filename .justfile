@@ -144,6 +144,11 @@ no-faces *args:
 step-refs:
     python3 .agents/checks/step_refs.py
 
+# Fails when a skill of this repo changed and its version did not; `just skill-stamps update`
+# sets the version and the date at its end. From helen; in preflight and CI
+skill-stamps *args:
+    python3 .agents/checks/skill_stamps.py --base origin/experimental {{args}}
+
 # Draw the module tree: just module-graph tree|hosts|dot|html [--category X] [--depth N]
 # [--categories-only] [--wrap N]. tree/hosts print Mermaid, dot prints Graphviz
 # (`just module-graph dot --view hosts | nix shell nixpkgs#graphviz -c dot -Tsvg`).

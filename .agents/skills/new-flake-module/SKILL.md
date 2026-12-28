@@ -89,4 +89,5 @@ When you add, remove, rename or move a module file, or change which folders are 
 
 Further reading: `wiki/config-structure/module-files.md`, `wiki/config-structure/module-style-guide.md` (aligned `=` columns are deliberate; `nix fmt` is deliberately not wired up).
 
+_Version: 1_
 _Last modified: 2026-12-27_

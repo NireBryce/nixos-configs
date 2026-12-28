@@ -60,6 +60,7 @@ a security boundary.
 | `just wiki-lint` | [Preflight](glossary.md#preflight), CI, by hand | Docs agree with the repo | Fails | the factcheck flake input (`flake/scripts/factcheck.sh`), with this repo's checkers in `tools/docchecks/` |
 | `just modules` | Preflight, CI, by hand | No untracked `.nix`; no `mkOption` outside a `*-options.nix` file; static and evaluated module graphs agree | Fails | `flake/scripts/modules.py` |
 | `just step-refs` | Preflight, CI | A "`skill` step N" citation in a Markdown file against that skill's numbered steps, and a quoted step name against the step's text | Fails | `.agents/checks/step_refs.py` |
+| `just skill-stamps` | Preflight, CI, by hand | Each skill of this repo ends with a version and a date, and the version is higher when the skill differs from `experimental` | Fails | `.agents/checks/skill_stamps.py` |
 | `just no-faces` | Preflight, CI, by hand | No kaomoji or text faces in a tracked file (emoji are not checked) | Fails | `.agents/checks/no_faces.py` |
 | `just lint` | Preflight, CI, pre-commit | statix, deadnix and oversized-file counts never rise | Fails | `flake/scripts/lint.py` |
 | `just check` | Preflight, CI | Every host's toplevel and home evaluate (including `module-orphans` and `module-class-contents`, set to `"eval"` so they fail under `--no-build`) | Fails | `flake/modules/checks.nix` |

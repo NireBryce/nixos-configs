@@ -140,4 +140,5 @@ output scan knows only the values listed above. Check the output yourself.
 - `flake/modules/general-config/system/secrets/sops.nix` — how secrets are
   declared and wired to services.
 
+_Version: 1_
 _Last modified: 2026-12-27_

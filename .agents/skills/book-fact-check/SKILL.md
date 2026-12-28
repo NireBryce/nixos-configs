@@ -122,4 +122,5 @@ the chapter that cites it in the same change.
 `wiki-fact-check`, `docs-audit-all`, `trim-docs`, `fact-hygiene`,
 `propose-issue`, `ship`.
 
+_Version: 1_
 _Last modified: 2026-12-27_

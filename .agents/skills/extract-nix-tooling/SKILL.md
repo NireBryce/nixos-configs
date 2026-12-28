@@ -50,4 +50,5 @@ Follow `extract-agent-tooling`, writing to `_loose-ends/extraction-candidates/ni
 - `extract-nix-tooling-all`: the sweep form.
 - `new-flake-module`, `home-manager-dotfiles`: where most of the repo's Nix traps are already written down.
 
+_Version: 1_
 _Last modified: 2026-12-24_

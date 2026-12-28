@@ -38,4 +38,5 @@ just dotfiles        # every generated dotfile's attribute name
 just dotfile ./.zshrc
 ```
 
+_Version: 1_
 _Last modified: 2026-12-25_

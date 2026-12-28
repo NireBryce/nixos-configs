@@ -169,4 +169,5 @@ vocabulary. Commands whose quoting shlex cannot follow (escaped or nested
 quotes) are dropped whole, about 4% at 2026-09-29; before that, prose in
 `gh ... --body "..."` leaked as commands.
 
+_Version: 1_
 _Last modified: 2026-12-27_

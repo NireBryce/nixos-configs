@@ -80,7 +80,8 @@ the repo are not memory for the repo either.
   pages older than the files they cite.
 - The `skill-files` check enforces each skill's frontmatter shape, and the
   skill-lessons and step-refs checks keep skill names, lesson numbers and
-  paths pointing at things that exist.
+  paths pointing at things that exist. `just skill-stamps` fails when a skill
+  changed and its version did not.
 - `factcheck lessons` validates `.agents/lessons-map.toml` against the repo.
 - A change that makes a wiki page stale fixes it in the same change; skill
   `docs-sync` is the procedure.

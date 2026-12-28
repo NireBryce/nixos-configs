@@ -100,4 +100,5 @@ the menu appears without descriptions and there is no error. This is intended.
 - Skill `home-manager-dotfiles`: why `.blerc` lines go through `blesh.nix` and
   nothing else.
 
+_Version: 1_
 _Last modified: 2026-12-27_

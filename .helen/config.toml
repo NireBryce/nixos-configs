@@ -160,7 +160,7 @@ filters = ["just agent untrusted", "untrusted.py"]
 topics = ["nix", "scripts"]
 
 [checks]
-names = ["no-faces", "short-names", "step-refs", "trailers"]
+names = ["no-faces", "short-names", "skill-stamps", "step-refs", "trailers"]
 
 [checks.short-names]
 baseline = "flake/scripts/short-names-baseline.json"
