@@ -16,9 +16,10 @@ orphan message, so an unrelated failure does not satisfy them.
 `test_the_gate_stays_at_eval` fails when checks.nix stops setting
 `checkOrphans = "eval"`, which is what ties `just check` to this test.
 
-Runs in preflight and CI. Skips without `nix`, except the setting check,
-which reads a file. Checks the host's own system only, not --all-systems: the
-orphan check is platform independent, and `just check` covers every host.
+Runs in preflight and CI. Skips without `nix`, except the setting check and
+the copy check, which only use files. Checks the host's own system only, not
+--all-systems: the orphan check is platform independent, and `just check`
+covers every host.
 """
 import re
 import shutil
@@ -38,6 +39,14 @@ HEADER = """# This is a dirs-as-categories module file, which means its name is 
 ORPHAN = "general-config/zz-orphan-gate/inner/zz-orphan-module.nix"
 
 
+def copy_flake(source, target):
+    # Preflight runs its steps concurrently, and other steps write bytecode into
+    # flake/scripts/__pycache__. Python writes a temporary file there and renames
+    # it, and copytree fails when a file it listed is gone (CI, 2026-12-28).
+    ignore = shutil.ignore_patterns(".git", "result*", "__pycache__")
+    shutil.copytree(source, target, ignore=ignore)
+
+
 def flake_check(tree):
     return subprocess.run(
         ["nix", "flake", "check", "--no-build", "--no-write-lock-file", f"path:{tree}"],
@@ -54,13 +63,28 @@ class GateSetting(unittest.TestCase):
                          '`--no-build` only fails on an orphan when checkOrphans = "eval"')
 
 
+class CopyFlake(unittest.TestCase):
+    def test_a_bytecode_file_that_disappears_does_not_stop_the_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source"
+            cache = source / "scripts" / "__pycache__"
+            cache.mkdir(parents=True)
+            (source / "scripts" / "tool.py").write_text("")
+            # A dangling symlink is listed but cannot be opened, like a file
+            # that is renamed between the listing and the copy.
+            (cache / "tool.pyc.123").symlink_to(cache / "gone")
+            target = Path(tmp) / "target"
+            copy_flake(source, target)
+            self.assertTrue((target / "scripts" / "tool.py").is_file())
+
+
 @unittest.skipUnless(shutil.which("nix"), "needs nix on PATH")
 class OrphanGate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.tree = Path(cls.tmp.name) / "flake"
-        shutil.copytree(FLAKE, cls.tree, ignore=shutil.ignore_patterns(".git", "result*"))
+        copy_flake(FLAKE, cls.tree)
 
     @classmethod
     def tearDownClass(cls):
