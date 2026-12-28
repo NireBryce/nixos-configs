@@ -1,10 +1,11 @@
 # `hardware` — `hardware-config/hardware/` (+ nested `amd`)
 
-_Last modified: 2026-10-22_
+_Last modified: 2026-12-28_
 
 ## Contents
 
 - [Category contents](#category-contents)
+- [Firmware](#firmware)
 - [Nested categories overlap their parents on purpose](#nested-categories-overlap-their-parents-on-purpose)
 - [Imported by](#imported-by)
 - [See also](#see-also)
@@ -21,9 +22,10 @@ Every file is `nixos`-class:
   in this repo is AMD.
 - **`bluetooth/bluetooth.nix`** — `hardware.bluetooth` enabled, power on at
   boot, `FastConnectable`, discoverable/pairable timeouts set.
-- **`firmware/`** — `firmware-all.nix` (`hardware.enableAllFirmware`,
-  `enableRedistributableFirmware`) and `fwupd.nix` (`services.fwupd`, `mkDefault true`). `firmware-all.nix` also
-  sets `nixpkgs.config` to the shared `flake.lib.nixpkgs.config` (`allowUnfree`), which `enableAllFirmware` needs.
+- **`firmware/`** — `firmware-all.nix` (`hardware.enableRedistributableFirmware`)
+  and `fwupd.nix` (`services.fwupd`, `mkDefault true`). `firmware-all.nix` also
+  sets `nixpkgs.config` to the shared `flake.lib.nixpkgs.config` (`allowUnfree`).
+  Which firmware a host gets, and how to add one: [Firmware](#firmware).
 - **`storage/`** — `smartd.nix` (S.M.A.R.T. monitoring: smartd with autodetect, a short
   self-test daily and a long one weekly) and
   `coredump-limit.nix` (`systemd.coredump` `MaxUse`/`KeepFree` caps).
@@ -37,6 +39,38 @@ Every file is `nixos`-class:
 the [system](system.md) category until 2026-10-15; the hosts that import
 `hardware` are the same ones that took them through `system`, so no host
 gained or lost anything in the move.
+
+## Firmware
+
+Leave `hardware.enableAllFirmware` off. It does not detect hardware: it adds a
+fixed list of extra packages to every host, and one that fails to build stops
+the whole system from building. On 2026-12-28 nire-cube failed to build this
+way: the list includes `facetimehd-calibration` (MacBook webcam files), whose
+build needs `unrar-wrapper`, `unar` and `gnustep-base`, and `gnustep-base`
+failed to configure.
+
+Each kind of firmware has its own source of updates:
+
+- **Files the kernel loads** (GPU, Wi-Fi, Bluetooth, audio):
+  `hardware.enableRedistributableFirmware` in `firmware-all.nix`. They update
+  with the nixpkgs lock.
+- **CPU microcode**: `hardware.cpu.amd.updateMicrocode` in each host's hardware
+  module. It updates with the nixpkgs lock.
+- **Firmware stored on a device** (BIOS, SSD), where the vendor publishes it to
+  LVFS: `services.fwupd`. Apply updates with `fwupdmgr update`.
+- **A package that only one host needs**: add it in that host's own hardware
+  module, so that a broken package blocks only that host:
+
+  ```nix
+  hardware.firmware = [ pkgs.broadcom-bt-firmware ];
+  ```
+
+To find a missing file, run this on the host after a switch and a reboot. The
+kernel usually names the file it could not load:
+
+```sh
+journalctl -k -b | grep -iE 'firmware.*(fail|error|missing)|failed to load'
+```
 
 ## Nested categories overlap their parents on purpose
 
