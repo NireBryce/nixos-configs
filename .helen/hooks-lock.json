@@ -1,7 +1,7 @@
 {
   "source": "helen",
-  "commit": "2eb47457c71b6b1e2df1b1c2796c70dbd1bee1dc1006b6d5b81c2c70e2e6510a",
-  "version": "0.1.0",
+  "commit": "663cea986b8b5d7de00abd65b3fc1a34e44c5e6c483efe7b148ca804a45ba87a",
+  "version": "0.1.2",
   "updated": "2026-12-28",
   "config": {
     "scripts": [
@@ -92,7 +92,7 @@
     ]
   },
   "files": {
-    ".agents/hooks/choices-reminder-stop.py": "0ae4791f37752f83b660e0d254e19ae0e7eab8f1bc82e3d05671ad80c7b0a8ca",
+    ".agents/hooks/choices-reminder-stop.py": "a253455af3bdd9096e3172e37dbf49cf3f5a331ef78d5c92312972a10ab97f53",
     ".agents/hooks/git-guard-pretooluse.sh": "68255ee151e8e2b2e8278f7a2e8f8ad355d363cea57f9d3224d7167161cae593",
     ".agents/hooks/git_guard.py": "646b372f324219c111dfebdd2fc6b1f1aa0345492702dd0d7fe8371212056f7e",
     ".agents/hooks/heredoc_data.py": "e66e5bca3068315a602b923a8a9662079713d746cee0e49a491e9f538fece38b",
