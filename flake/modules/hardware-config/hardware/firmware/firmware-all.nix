@@ -5,9 +5,15 @@
 { inputs, ... }:
 {
     nixos = {
-        hardware.enableAllFirmware = true;
+        # Leave hardware.enableAllFirmware off. It adds a fixed list of extra
+        # packages to every host whatever its hardware, and one that fails to
+        # build stops the whole system from building (2026-12-28:
+        # facetimehd-calibration, MacBook webcam files, on nire-cube). A host
+        # that needs one of them adds it in its own hardware module:
+        #   hardware.firmware = [ pkgs.<name> ];
         hardware.enableRedistributableFirmware = true;
-        # enableAllFirmware depends on allowUnfree, which the shared config sets
+        # A package that a host adds that way can be unfree; the shared config
+        # sets allowUnfree.
         nixpkgs.config = inputs.self.lib.nixpkgs.config;
     };
 }
