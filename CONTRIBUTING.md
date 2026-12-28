@@ -22,6 +22,27 @@ check left, and should check each command with `just agent guard-check`
 (skill `guards-without-hooks`). What matches what is in
 [checks, guards and hooks](book/src/agent-checks-and-guards.md).
 
+## Turn off your agent's built-in memory
+
+Turn off the built-in memory of your coding agent while you work here. What
+agents learn about this repo is kept in the repo's own files, where everyone
+gets it and a PR reviews it. Notes in a built-in memory stay on your computer,
+nobody reviews them, and they can contradict these files after a change.
+
+In Claude Code, put this in `.claude/settings.local.json`, which this repo's
+`.gitignore` lists:
+
+```json
+{ "autoMemoryEnabled": false }
+```
+
+In another program, look for its own setting. As of 2026-12-28 the repo does
+not turn the memory off for you.
+
+When you or your agent learn something that the next session needs, commit it.
+[How the repo remembers things](wiki/meta/memory.md) says which file it goes
+in.
+
 ## Before you start
 
 - Read [`wiki/00-INDEX.md`](wiki/00-INDEX.md) to find the page for your task,
