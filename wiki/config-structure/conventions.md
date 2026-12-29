@@ -1,6 +1,6 @@
 # Conventions & workflow
 
-_Last modified: 2026-12-25_
+_Last modified: 2026-12-29_
 
 ## Contents
 
@@ -52,10 +52,12 @@ old URL keep working silently forever — a checkout's `origin` can point at
 the pre-rename URL with nothing erroring; the tell is `This repository
 moved...` on every push (noticed here 2026-08-31).
 
-Check with `git remote -v`; fix with:
+Check with `git remote -v`. To fix it, write the full path of the checkout
+into the command. Without the path, it changes the repository of whatever
+folder the terminal is in, and the git guard denies it to an agent:
 
 ```sh
-git remote set-url origin https://github.com/NireBryce/nixos-configs.git
+git -C /full/path/to/nixos-configs remote set-url origin https://github.com/NireBryce/nixos-configs.git
 ```
 
 Nothing breaks by leaving it — courtesy, not a bug with consequences.

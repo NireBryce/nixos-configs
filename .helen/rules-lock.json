@@ -1,7 +1,7 @@
 {
   "source": "helen",
-  "commit": "9ab896bae47e739011684ba8c2d12e163816881829afcd707658291fbb6c8225",
-  "version": "0.2.1",
+  "commit": "384c8c1e5ff9b3bc60d7d91c0820da1ae219c9b856e8ca25bc4aa2c6fa229724",
+  "version": "0.2.8",
   "updated": "2026-12-29",
   "config": {
     "topics": [
