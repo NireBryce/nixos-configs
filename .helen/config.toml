@@ -136,7 +136,7 @@ links = """
   about: Topic index over the repo's own docs -- check whether a page already covers it."""
 
 [hooks]
-scripts = ["choices-reminder", "git-guard", "nix-untracked", "session-start", "untrusted-output"]
+scripts = ["choices-reminder", "git-guard", "nix-untracked", "remote-path", "session-start", "untrusted-output"]
 
 [hooks.git-guard]
 trunks = "main experimental"

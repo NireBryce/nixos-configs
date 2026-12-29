@@ -53,6 +53,7 @@ a security boundary.
 | Impermanence edit guard | `Edit`/`Write`, or a `Bash` write, in the impermanence tree or a host hardware module | Safety context before the edit | Warns | `.agents/hooks/impermanence-edit-guard-pretooluse.sh`, `.agents/hooks/impermanence_guard.py` |
 | Lesson-reminder hook ([lessons](glossary.md#lesson)) | `Bash` or `Edit`/`Write` matching a topic in `.agents/lessons-map.toml` | The lesson for that area, once per session | Reminds | `.agents/hooks/lesson-reminder-pretooluse.py` |
 | Choices reminder | The agent finishes a turn (`Stop`) | A turn that changed something reports its "Choices I made" section | Blocks the stop once | `.agents/hooks/choices-reminder-stop.py` |
+| Remote path | The agent finishes a turn (`Stop`) | A reply gives `git remote set-url` with the full path of the repository | Blocks the stop once | `.agents/hooks/remote-path-stop.py` |
 | Edit-check hook | After an `Edit`/`Write` | Stale sibling pair, shell-shaped `${…}` in a Nix `''` string, untracked new module | Reminds | `.agents/hooks/edit-check-posttooluse.sh` |
 | pre-commit | `git commit` | [Lint ratchet](glossary.md#lint-ratchet), or the [offline checks](glossary.md#offline-checks) where nix cannot run | Blocks the commit | `.githooks/pre-commit` |
 | commit-msg | `git commit` | Canonical `Co-Authored-By: Claude` trailer, added when missing and `CLAUDECODE` is set; no kaomoji or text faces in the message | Rewrites or adds the trailer; blocks the commit on a face | `.githooks/commit-msg` |
@@ -257,6 +258,19 @@ Limits:
 To remove it, delete the `Stop` entry in `.agents/settings.json` and the
 script together: the wiring test fails when a hook script on disk is not
 wired.
+
+## The remote path reminder
+
+`remote-path-stop.py` comes from helen and runs when the agent finishes a
+turn. The git guard sees only the commands that an agent runs, and not one
+that a reply asks you to paste. In the wrong terminal, a `git remote set-url`
+changes another repository, and git prints nothing.
+
+When a reply in the turn has such a command with a URL and without a full
+path after `-C` or `--git-dir`, the hook blocks the stop once and asks the
+agent for the command with the path. The first reply is on your screen by
+then, so use the command that follows it. The second stop passes, and so does
+a transcript that the hook cannot read.
 
 ## The lesson-reminder hook
 

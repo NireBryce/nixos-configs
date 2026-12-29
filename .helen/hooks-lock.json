@@ -8,6 +8,7 @@
       "choices-reminder",
       "git-guard",
       "nix-untracked",
+      "remote-path",
       "session-start",
       "untrusted-output"
     ],
@@ -69,6 +70,13 @@
         30
       ]
     ],
+    ".agents/hooks/remote-path-stop.py": [
+      [
+        "Stop",
+        "",
+        30
+      ]
+    ],
     ".agents/hooks/session-start.sh": [
       [
         "SessionStart",
@@ -101,6 +109,7 @@
     ".agents/hooks/heredoc_data.py": "e66e5bca3068315a602b923a8a9662079713d746cee0e49a491e9f538fece38b",
     ".agents/hooks/shell_vars.py": "65903b0ba5b0bcf5e1fbd06a4175ece1f41e87a31743c23fb409c72e37c22ce8",
     ".agents/hooks/nix-untracked-guard-pretooluse.sh": "73f047cf1599106f1c0d7d60d4ba8300255c773ffe0cf1daa238e75c5740c387",
+    ".agents/hooks/remote-path-stop.py": "820705a9170ec4005b8a7b77ad57d995385035ea7ecc9f8e39f73ca8a9c2354b",
     ".agents/hooks/session-start.sh": "2c5f82a1d26c8764a58ca6b1cb6b8b8caf7625605e33316ec72f118ee3cbafa0",
     ".agents/hooks/untrusted-output-posttooluse.sh": "e24fc9dea79971bab6de1dce6395e12f90c1395031954d752935b176670268bd"
   }
