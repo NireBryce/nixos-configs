@@ -45,12 +45,12 @@
   },
   "local": {
     "chat-and-reference": "d3aff1856b24955216de967a1271bc767718d4d3982c017c7f0f4c5fa2beea6a",
-    "repository": "78d57a57fcf4696718b772dd27074e426f8d708c7edf9d7998bedefeae376f46",
+    "repository": "8637af1b845c964205383f44e82ed84411db3ddac29c5d1bbad13f685a9fdb4e",
     "write-plainly.intro": "cdf588491ed7acd7206a0d2b4cc457e57c8dc60a4b26841d2e2056967d6f25f4",
     "writing-here": "7e34c6075836b3fa3e50397555a17cae8cf5b8fff957bdfb9fe04766d7b99ed3"
   },
   "files": {
     ".helen/blocks/shared/write-plainly.md": "3dc9d1c0904d88812fb092ff3b41d730f50c634d50d9df426e508f3291e130d0",
-    "AGENTS.md": "f0210d6839a8b95a380f8adb166327c34a90351ef68c653d2f368416461a032c"
+    "AGENTS.md": "47d1af582615df4c308fdd637339c5e095913621563e361bb0d9dab351427055"
   }
 }

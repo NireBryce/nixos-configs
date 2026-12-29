@@ -397,8 +397,9 @@ right. When the dates do not decide it, follow `NireBryce/factcheck`, then this
 repo as it was before 2026-12-24, and helen last. This file is an exception:
 when helen changes a rule that this repo replaces or drops in it, `just helen
 blocks sync --update` keeps this repo's text and prints a finding. Ask the user
-which text to keep (skill `sort-blocks`). Never pass `--force` to `helen.py` to get past a message that something here is newer, before you have
-read both texts.
+which text to keep (skill `sort-blocks`). Never pass `--force` to `helen.py` to
+get past a message that something here is newer, before you have read both
+texts.
 
 **Read `wiki/config-structure/module-style-guide.md` before writing a new
 module.** Its formatting is intentional, not a cleanup target. The other
