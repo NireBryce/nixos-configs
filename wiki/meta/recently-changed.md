@@ -20,6 +20,7 @@ recently: [recently-created.md](recently-created.md).
 | Page | Path | Last modified |
 |---|---|---|
 | [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-29 |
+| [Conventions & workflow](../config-structure/conventions.md) | `wiki/config-structure/conventions.md` | 2026-12-29 |
 | [Writing style guide](../llm-aided-dev/writing-style-guide.md) | `wiki/llm-aided-dev/writing-style-guide.md` | 2026-12-29 |
 | [`hardware` — `hardware-config/hardware/` (+ nested `amd`)](../config-structure/categories/hardware.md) | `wiki/config-structure/categories/hardware.md` | 2026-12-28 |
 | [54. Name variables for what they hold](../agent-lessons-learned/54-name-variables-for-what-they-hold.md) | `wiki/agent-lessons-learned/54-name-variables-for-what-they-hold.md` | 2026-12-26 |
@@ -32,7 +33,6 @@ recently: [recently-created.md](recently-created.md).
 | [52. A step that deletes by name takes the name from verified facts](../agent-lessons-learned/52-derive-deletes-from-verified-facts.md) | `wiki/agent-lessons-learned/52-derive-deletes-from-verified-facts.md` | 2026-12-25 |
 | [Concepts glossary](../concepts/glossary.md) | `wiki/concepts/glossary.md` | 2026-12-25 |
 | [`desktop-env` — `general-config/desktop-env/`](../config-structure/categories/desktop-env.md) | `wiki/config-structure/categories/desktop-env.md` | 2026-12-25 |
-| [Conventions & workflow](../config-structure/conventions.md) | `wiki/config-structure/conventions.md` | 2026-12-25 |
 | [plasma-manager](../config-structure/plasma-manager.md) | `wiki/config-structure/plasma-manager.md` | 2026-12-25 |
 
 <!-- /generated -->

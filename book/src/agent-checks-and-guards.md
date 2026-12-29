@@ -42,7 +42,7 @@ a security boundary.
 | Layer | Triggered by | Enforces | On failure | Lives in |
 |---|---|---|---|---|
 | Session-start hook | Session start | Puts host, branch, worktree, dirty count, hooks path and helper names in context; sets `core.hooksPath` to `.githooks` when unset | Reminds | `.agents/hooks/session-start.sh`, `.agents/hooks/session-start-extra` |
-| git guard | `Bash` call that runs git | No discarding uncommitted work; a pause before force pushes, branch force-deletes, history rewrites and similar | Denies discarding operations on a dirty tree (a clean tree passes); asks for the pause-worthy operations | `.agents/hooks/git-guard-pretooluse.sh`, `.agents/hooks/git_guard.py` |
+| git guard | `Bash` call that runs git | No discarding uncommitted work; a pause before force pushes, branch force-deletes, history rewrites and similar | Denies discarding operations on a dirty tree (a clean tree passes), and a `git remote set-url` without a full path; asks for the pause-worthy operations | `.agents/hooks/git-guard-pretooluse.sh`, `.agents/hooks/git_guard.py` |
 | just guard | `Bash` call that runs `just` | A `Bash(just …)` allow rule only ever approves this repo's `.justfile` | Asks | `.agents/hooks/just-guard-pretooluse.sh`, `.agents/hooks/just_guard.py` |
 | Workflow guard | `Bash` call that runs git or gh | Worktree for branch-moving git; no push to `main`; filings only in this repo | Asks for the worktree and filing rules; denies a push to `main` | `.agents/hooks/workflow-guard-pretooluse.py` |
 | Untracked-nix guard | `Bash` call that evaluates the flake | `git add` before `nix eval` | Warns, once per session or subagent for the same files | `.agents/hooks/nix-untracked-guard-pretooluse.sh` |
@@ -90,7 +90,8 @@ helper names and the note about the Bash guards.
 ## The git guard
 
 The guard comes from [helen](https://github.com/NireBryce/helen), with this
-repo's settings in `.helen/config.toml`. It works in two tiers.
+repo's settings in `.helen/config.toml`. It works in two tiers, and has one
+rule that applies before them.
 
 - State-checked tier: `reset --hard`, `checkout .`, `clean -f`, a forced
   `checkout` or `switch`, `checkout` onto paths, a `restore` that writes files,
@@ -120,6 +121,13 @@ repo's settings in `.helen/config.toml`. It works in two tiers.
   `worktree remove --force`, `reflog expire` or `delete`, `gc --prune=<when>`,
   `update-ref -d`, resetting an existing branch pointer, and a `reset --hard`
   that would leave commits in no branch, tag or remote branch.
+
+The rule before the tiers denies a `git remote set-url` that does not name
+its repository with a full path, as in `git -C /full/path remote set-url
+origin <url>`. Git prints nothing when such a command changes the wrong
+repository, and the next push then goes to another project. When the command
+is only in the text of another program, such as `bash -c`, the guard asks. If
+it has another reason to ask about the same call, it gives both.
 
 The status checks run with `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`
 cleared and `core.fsmonitor` off, so the check never runs a program the

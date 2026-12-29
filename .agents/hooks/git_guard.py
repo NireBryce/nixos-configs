@@ -30,6 +30,11 @@ It reads the command as the shell does: quotes, escapes, comments, heredocs, sep
 
 3. ASK about what no status can settle (`ASKS`), such as a forced push.
 
+Before these steps it denies a `git remote set-url` that does not name its repository with
+a full path (`unnamed_repository`), whatever the state of the tree (§30 in helen's lessons).
+When it is only in the text of another program, it asks after step 2, together with what
+step 3 finds.
+
 A deny wins over an ask. `stash push` is in neither list, because it moves work and does not
 drop it, and neither is `checkout <word>` when the word is a commit: git carries local
 changes over, or refuses.
@@ -661,6 +666,29 @@ ASKS = (
 )
 
 
+def unnamed_repository(git):
+    """Whether a command gives a remote a new URL without a full path to the repository. A
+    `cd` before it does not count: the command alone, pasted into another terminal, changes
+    the repository of that terminal."""
+    words = [arg for arg in git.args if not arg.startswith("-")]
+    if git.name != "remote" or words[:1] != ["set-url"]:
+        return False
+    given = [git.folder] if git.folder else []
+    # `options` has the value of an option before the option.
+    given += [value for value, option in zip(git.options, git.options[1:])
+              if option.text in ("-C", "--git-dir")]
+    given += [Word(option.text.split("=", 1)[1], option.sure) for option in git.options
+              if option.text.startswith("--git-dir=")]
+    return not any(word.sure and word.text.startswith(("/", "~/")) for word in given)
+
+
+UNNAMED = (
+    "'git remote set-url' changes the repository of the folder that it runs in, and git "
+    "prints nothing. In the wrong folder, the next push goes to another project. Write the "
+    "repository into the command, with its full path and no variable: git -C /full/path "
+    "remote set-url <name> <url>. Write it like this in a reply to the user too.")
+
+
 # ---- sorting the commands -------------------------------------------------
 
 # Programs that print or search, and run nothing that they are given.
@@ -691,7 +719,22 @@ def is_data(command):
 
 
 SEPARATORS = re.compile(r"&&|\|\||[;|\n]")
-GIT_IN_TEXT = re.compile(r"(?:^|[^\w-])git((?:\s+-[Cc]\s+\S+|\s+-\S+)*\s+[a-z][^;&|()<>]*)")
+
+
+def git_in_text(before, *with_value):
+    """A pattern for a git command in a text. `with_value` are the options that can have a
+    value after a space. A value that starts with a hyphen counts as an option: a pattern
+    that can read a text in two ways takes too long on a long one."""
+    after_one = "|".join(rf"(?<=\s{option})" for option in with_value)
+    return re.compile(rf"(?:^|{before})git((?:\s+-\S+|(?:{after_one})\s+[^-\s]\S*)*"
+                      r"\s+[a-z][^;&|()<>]*)")
+
+
+GIT_IN_TEXT = git_in_text(r"[^\w-]", "-C", "-c")
+# Only for `git remote set-url`: more options, and not the end of a name such as `.git`.
+URL_IN_TEXT = git_in_text(r"[^\w.-]", "-C", "-c", "--git-dir", "--work-tree", "--namespace",
+                          "--config-env")
+JOINED = re.compile(r"(?<!\\)((?:\\\\)*)\\\n")
 CD_IN_TEXT = re.compile(r"cd(?:\s+(.*))?$")
 LITERAL = re.compile(r"[\w./:@=+,^%~-]+")
 
@@ -709,6 +752,15 @@ def read_text(text):
             yield "git", Git(text_words(match[1]), sure=False)
 
 
+def urls_in_text(text):
+    """The git commands in a text, to look for `remote set-url`. The shell joins a line that
+    ends with a backslash with the next one. This reads the text in both ways, because a
+    second git command would become an argument of the first in a joined line."""
+    for part in SEPARATORS.split(text + "\n" + JOINED.sub(r"\1 ", text)):
+        for match in URL_IN_TEXT.finditer(part):
+            yield Git(text_words(match[1]), sure=False)
+
+
 def text_words(text):
     words = [word.strip("'\"") for word in text.split()]
     return [Word(word, bool(LITERAL.fullmatch(word))) for word in words if word]
@@ -716,16 +768,17 @@ def text_words(text):
 
 class Line:
     """A whole command line, sorted: `steps` are the `cd` and git commands in their order,
-    `odd` is why it is not certain what the line does, or "", and `loose` is the text of
-    everything that is no certain git command."""
+    `odd` is why it is not certain what the line does, or "", `loose` is the text of
+    everything that is no certain git command, and `texts` is what was read as the text of
+    another program."""
 
     def __init__(self, text):
-        self.steps, self.odd, self.loose = [], "", ""
+        self.steps, self.odd, self.loose, self.texts = [], "", "", []
         try:
             commands = read_commands(text)
         except Unsure as why:
             self.odd, self.loose = f"{why}", text
-            self.steps = list(read_text(text))
+            self.read(text)
             self.count = 2
             return
         self.count = len(commands)
@@ -736,18 +789,22 @@ class Line:
             if kind == "other" or (kind == "data" and runs_data):
                 text = "\n".join([command.raw, *command.data])
                 loose.append(text)
-                self.steps += read_text(text)
+                self.read(text)
             elif kind == "cd":
                 self.steps.append(("cd", command.words[1:]))
             elif kind == "git":
                 self.add_git(command, loose)
             for code in command.code if kind != "other" else ():
                 loose.append(code)
-                self.steps += read_text(code)
+                self.read(code)
             if not self.odd and not self.is_certain(command, kind):
                 self.odd = (f"'{command.raw}' is outside the plain 'cd <path>' / 'git [-C "
                             "<path>] <subcommand> <args>' shapes the guard can follow")
         self.loose = "\n".join(loose)
+
+    def read(self, text):
+        self.texts.append(text)
+        self.steps += read_text(text)
 
     @staticmethod
     def kind_of(command):
@@ -766,12 +823,12 @@ class Line:
         # heredoc_data.py has taken out what is certain to be a message.
         for text in command.data:
             loose.append(text)
-            self.steps += read_text(text)
+            self.read(text)
         if git.options or git.name not in GIT_DATA:
             for word in command.words:
                 if re.search(r"\s", word.text):
                     loose.append(word.text)
-                    self.steps += read_text(word.text)
+                    self.read(word.text)
 
     @staticmethod
     def is_certain(command, kind):
@@ -795,7 +852,9 @@ SHELL_RM = re.compile(r"((?:^|[^\w-])(?:-exec|-execdir|-ok|-okdir|xargs|sudo|doa
 def may_discard(text):
     """Whether a text has a word such as `reset` with its flag anywhere, as in git through a
     variable or an alias. The shell's own `rm` is not one: it is where the name of a program
-    goes, or after a program that starts another one."""
+    goes, or after a program that starts another one. The shell joins a line that ends with
+    a backslash with the next one, so an `rm` there is not at the start of a command."""
+    text = text.replace("\\\n", " ")
     if re.search(r"\breset\b", text) and re.search(r"--ha(?:rd?)?\b", text):
         return True
     if re.search(r"\bcheckout\s+(?:--\s+)?\.(?=\s|$)", text):
@@ -1136,6 +1195,13 @@ def decide(payload):
             r"worktree|reflog|filter-repo|update-ref|read-tree|\bgc\b", command):
         return None
     line = Line(resolved(command))
+    sure = [step for kind, step in line.steps if kind == "git" and step.sure]
+    unnamed = [*filter(unnamed_repository, [*sure, *urls_in_text("\n".join(line.texts))])]
+    # What is only in a text, such as that of `bash -c`, is not certain to be a command.
+    certain = any(git.sure for git in unnamed) or not asks_hold(payload)
+    message = f"⚠️  git remote set-url WITHOUT A PATH: {UNNAMED}"
+    if unnamed and certain:
+        return answer("deny", message, UNNAMED)
     folder = payload.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
     walk = Walk(folder)
     walk.go(line.steps)
@@ -1152,6 +1218,10 @@ def decide(payload):
     if moved and not walk.branch and (line.odd or inherited()):
         walk.branch = f"the guard can't tell whether branch '{moved.text}' already exists"
     reason, routine = reason_to_ask(line, walk)
+    if unnamed:
+        # Both reasons, because the person sees only what the guard says.
+        both = f"{reason}\n\nAlso: {UNNAMED}" if reason else UNNAMED
+        return answer("ask", f"⚠️  DESTRUCTIVE GIT COMMAND: {both}" if reason else message, both)
     if not reason:
         return None
     decision = "ask"
