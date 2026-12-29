@@ -14,9 +14,12 @@ to a fork or to a remote other than `origin` is an ordinary push, and not this s
   toplevel and home, darwin included, so there is no host to pick. If a drvPath moved,
   find out what changed with `just diff HEAD`; a permuted `systemPackages` order is not a
   value change.
-- **Docs-only diff:** when every changed path is under `wiki/`, `.agents/skills/` or
-  `.agents/rules/`, or is `AGENTS.md`, run `just wiki-lint` instead, and `just agent
-  book-lint check` if `book/` changed. Report the rung as "doc lint passes". Any `.nix`,
+- **Docs-only diff:** when every changed path is under `wiki/`, `.agents/skills/`,
+  `.agents/rules/` or `.helen/portals/local/`, or is `AGENTS.md` or
+  `.helen/portals-lock.json`, run `just wiki-lint` instead, and `just agent book-lint
+  check` if `book/` changed. Run `just helen check` too when `AGENTS.md` or a portal
+  changed, because `just wiki-lint` does not find an edit to the compiled file. Report the
+  rung as "doc lint passes". Any `.nix`,
   script, hook or `.justfile` change needs the full preflight, a comment-only one
   included, and so does renaming or deleting a skill or rule file, which
   `lessons-map.toml` cites by path.

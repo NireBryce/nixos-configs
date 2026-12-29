@@ -1,6 +1,6 @@
 # Writing style guide
 
-_Last modified: 2026-12-26_
+_Last modified: 2026-12-29_
 
 Rules for text written in this repo: docs, skills, code comments, commit
 messages, PR bodies and issues. The general rules come first. Issue bodies,
@@ -18,9 +18,10 @@ PR bodies and commit messages have their own sections after them.
 ## Quick facts
 
 - The general rules are AGENTS.md "Write plainly", copied under "Plain
-  writing". AGENTS.md is the source: change it there, then run
-  `factcheck fix-mirrors write-plainly` to update the copy. `just wiki-lint`
-  fails while the two differ.
+  writing". helen shares most of them. To change one here, write the file
+  `.helen/portals/local/write-plainly.<rule>.md`, run `just helen portals
+  sync`, then `factcheck fix-mirrors write-plainly` to update the copy.
+  `just wiki-lint` fails while the two differ.
 - Re-read anything you write before sending it ("Read-through").
 - Issue bodies have a fixed shape and extra word rules ("Issue bodies").
 - PR bodies: re-read against the final diff before merging ("PR bodies").
@@ -34,8 +35,9 @@ PR bodies and commit messages have their own sections after them.
 The rules below are the "Write plainly" section of AGENTS.md as written
 there; "this file" in it means AGENTS.md.
 
-<!-- block:write-plainly -- copy of AGENTS.md; edit it there -->
+<!-- block:write-plainly -- copy of the block in AGENTS.md -->
 
+<!-- block:write-plainly.intro source=".helen/portals/local/write-plainly.intro.md" -->
 **Write plainly.** This applies to everything you write here: this file, rule
 files, skills, the wiki, code comments, commit messages, PR bodies, and every
 file under `_loose-ends/`, whatever its subfolder. It
@@ -44,27 +46,45 @@ no copy of this file (2026-12-14: a `helen` README written without the
 heading rule below was rewritten after the user called it yucky). The readers
 are agents and contributors who haven't seen the history, and they need to act
 on the text.
-- Lead with the instruction or fact, then give the reason in one sentence. A
-  reader who knows why can handle the case the rule didn't anticipate.
+<!-- /block:write-plainly.intro -->
+
+- Lead with the instruction or fact, then give the reason in one sentence. A reader who
+  knows the reason can handle a case that the rule does not mention.
+- A heading is for navigation and the text under it is for clarity. Readers
+  skim without re-reading the heading, so the text has to make sense without
+  its words: the heading is not the first half of a sentence. A bullet is fine.
+  Under "Before you start", write "do all work in a worktree", not "a
+  worktree". Under "Applies to", state the case itself ("a sweep of the docs that is
+  the whole task"), not "use this when asked to sweep". Begin a section with a
+  sentence that names its subject, also when a table, a block of code or a
+  numbered list follows.
+- Write complete sentences. Do not leave out the subject or the verb because a
+  heading, a bold label, the header of a column, the line before a list or the
+  previous sentence implies it. Repeating words from the heading is fine. Table
+  cells, lists of commands or paths, and the `description` of a skill can be
+  shorter.
 - Use imperatives for instructions and plain declaratives for facts. Define a
-  term at first use, and call the same thing by the same name throughout.
+  term at first use and call the same thing by the same name throughout.
 - Show a command with its expected output instead of describing it with
   adjectives.
-- Cut emphasis and filler: *deliberately, critically, importantly, notably,
-  actually, genuinely, simply*, "it's worth noting", "the key insight",
-  "turns out". If a point matters, say what breaks when it's ignored.
+- Cut emphasis and filler (*deliberately, critically, importantly, notably,
+  actually, genuinely, simply*, "it's worth noting", "the key insight", "turns
+  out"). If a point matters, say what breaks when it is ignored.
 - Say literally what you mean: no metaphors ("bitten", "footgun", "paper
   over"), no rhetorical questions, no "not X, but Y" framing where a direct
   statement works, and no triplets chosen for rhythm.
-- A heading is for navigation and the text under it is for clarity. Readers
-  skim and don't re-read the heading, so the text has to make sense without
-  its words: the heading is not the first half of a sentence. A bullet is
-  fine. Under "Before you start", write "do all work in a worktree", not "a
-  worktree". Under "Applies to", state the case itself ("a sweep of
-  `.agents/skills/` that is the whole task"), not "use this when asked to
-  sweep".
-- Don't narrate your own process ("I found", "we discovered"). State the
-  result; for an incident, one dated line of facts.
+- Write the instruction itself, not a saying or a description of the mistake that it
+  prevents.
+- Name who acts: "`check` reads the lock file", not "the lock file is read". Do not give a
+  file or a script wishes or knowledge. Repeat the noun when "it" would refer to something
+  more than a clause back.
+- Do not narrate your own process ("I found", "we discovered"). State the
+  result. For an incident, write one dated line of facts.
+- Write absolute dates ("as of 2026-12-14"), never "now" or "recently". Do not
+  copy a count, a version or a value from another file: point at the file.
+- Write "likely" for a cause until you have read it in the code or reproduced it, and say
+  what would confirm it.
+<!-- block:writing-here source=".helen/portals/local/writing-here.md" -->
 - An issue body follows "Issue bodies" in
   `wiki/llm-aided-dev/writing-style-guide.md`: the defect in the first
   sentences, evidence as a command with its output, no section that restates
@@ -83,6 +103,7 @@ on the text.
   source. Don't delegate the choices list; it needs your own judgment.
 - Existing text is fixed when you edit that passage (skill `boyscouting`),
   not in a sweep that buries the real change.
+<!-- /block:writing-here -->
 
 <!-- /block:write-plainly -->
 
