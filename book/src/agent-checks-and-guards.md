@@ -272,6 +272,10 @@ agent for the command with the path. The first reply is on your screen by
 then, so use the command that follows it. The second stop passes, and so does
 a transcript that the hook cannot read.
 
+Claude Code does not say which hook blocked the first stop. When the choices
+reminder did, this hook does not read what the agent adds after that. Look for
+the path yourself before you paste such a command.
+
 ## The lesson-reminder hook
 
 The hook reads `.agents/lessons-map.toml` from the nearest ancestor of the
