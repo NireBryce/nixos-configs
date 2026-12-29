@@ -1,9 +1,9 @@
 {
-  "commit": "71035e77565e3c973c2a4881e2f85e39573f253855b80c45a77c5bc1d0bdc6bb",
-  "version": "0.2.9",
+  "commit": "14c6b448761936350b9d4452abb95c8b86063c3bc50d8084a5c2e726ffe667a2",
+  "version": "0.2.10",
   "updated": "2026-12-29",
   "files": {
-    "helen.py": "62227a84efc25547c9b94d65ae747a2451885486c7985d75f4f0de3b1c9981b0",
+    "helen.py": "3a0547766bf80a8645d20b3edac6c064fcf3ccb79f54151bdbe37351afe0abaf",
     "skills/remote/boyscouting/SKILL.md": "349261df735f22ae0fdce0939dfc2d4a689b287c2f1810c32d10aeb1a025742c",
     "skills/remote/boyscouting-all/SKILL.md": "58ef973ab231ff36ca67393306ba6fcf67442c30a03e1aceddefff6f9ebcf589",
     "skills/remote/docs-audit-all/SKILL.md": "fd166a60fee048b5aaa9b75b6915a7d6feff9f98ee896c3b8d46ef34f390392a",

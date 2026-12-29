@@ -1,7 +1,7 @@
 {
   "source": "helen",
-  "commit": "71035e77565e3c973c2a4881e2f85e39573f253855b80c45a77c5bc1d0bdc6bb",
-  "version": "0.2.9",
+  "commit": "14c6b448761936350b9d4452abb95c8b86063c3bc50d8084a5c2e726ffe667a2",
+  "version": "0.2.10",
   "updated": "2026-12-29",
   "config": {
     "workflows": [
