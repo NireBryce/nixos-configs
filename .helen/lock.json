@@ -1,5 +1,5 @@
 {
-  "commit": "2c3936329c44b2e8732467c69835b740e1939948d0f37222eba8146c60cdfe17",
+  "commit": "384c8c1e5ff9b3bc60d7d91c0820da1ae219c9b856e8ca25bc4aa2c6fa229724",
   "version": "0.2.8",
   "updated": "2026-12-29",
   "files": {
@@ -17,6 +17,7 @@
     "skills/remote/git-archaeology/scripts/find_change.py": "477b7b08785d9da7815babe85fc621b83e84d9c5181ef7b89d99ab558864d45a",
     "skills/remote/guards-without-hooks/SKILL.md": "debaee6f1247bf7fd6258ca8c65180c6b1d9aa784d739e4236d27031ece0df56",
     "skills/remote/guards-without-hooks/scripts/guard_check.py": "33af441e14a393fd394206595e597e612a0a63996d59274f0aa1c51c0002f307",
+    "skills/remote/handling-contributions/SKILL.md": "6d504f0e27c9bccd3b1f16f25286b1c35ee1c21c77eb7bacc8c1b9b816d1e5eb",
     "skills/remote/handoff/SKILL.md": "a7414b68db96d86e9f35b86fe5f58b7317834b3e0d595a1cbf0c4408ac1863c2",
     "skills/remote/handoff/scripts/check_handoff.py": "21cf8419f43ba481d4a0527a9b2c4da8338ddba6b00671ed6e84bddebab0c4fa",
     "skills/remote/handoff/scripts/read_handoff.py": "2a0594a261fcb9d4c408f399f12b1375c0ced81816c59c3e4548b9fbc62af76c",

@@ -14,9 +14,10 @@ those. The ones in .helen/portals/shared are helen's: to say something else here
 >
 > This file is canonical; `CLAUDE.md` is a symlink to it. `just helen portals
 > sync` compiles it from `.helen/portals/local/` (this repo's text) and
-> `.helen/portals/shared/` (helen's). Edit the file that a marker names as its
-> `source`, then run that command: `just helen check` fails on an edit made
-> here. Skills named below
+> `.helen/portals/shared/` (helen's). Edit only files in `local/`, then run
+> that command: `just helen check` fails on an edit made here or in `shared/`.
+> To change a rule of helen's here, write the whole rule to
+> `.helen/portals/local/<portal>.<rule>.md`. Skills named below
 > live at `.agents/skills/<name>/SKILL.md`; `.claude/skills` is a symlink to
 > that directory, so both paths are the same files. A skill there that is a
 > link into `.helen/skills/remote/` is shared with other repos: `just helen
