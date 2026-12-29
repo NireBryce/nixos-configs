@@ -1,9 +1,9 @@
 {
-  "commit": "1f595bede7af24f271371f947bf60446baea4525d1ec83eb6a15927048d3da72",
-  "version": "0.2.7",
+  "commit": "2c3936329c44b2e8732467c69835b740e1939948d0f37222eba8146c60cdfe17",
+  "version": "0.2.8",
   "updated": "2026-12-29",
   "files": {
-    "helen.py": "5729dd6f1212ad461d35428a408d0af425a4c77452e0f6d4ebad2a52853ad864",
+    "helen.py": "7e9ea5f54c2f87f2ae70ee93e1eb58b0d1f416b72c842a1de22af01850737818",
     "skills/remote/boyscouting/SKILL.md": "349261df735f22ae0fdce0939dfc2d4a689b287c2f1810c32d10aeb1a025742c",
     "skills/remote/boyscouting-all/SKILL.md": "58ef973ab231ff36ca67393306ba6fcf67442c30a03e1aceddefff6f9ebcf589",
     "skills/remote/docs-audit-all/SKILL.md": "fd166a60fee048b5aaa9b75b6915a7d6feff9f98ee896c3b8d46ef34f390392a",
@@ -37,7 +37,7 @@
     "skills/remote/security-release/SKILL.md": "4aa11cc4719279aaf3d73ebd03ccffea7d35087d779c9f16c94c1f8ab6f7cc08",
     "skills/remote/ship/SKILL.md": "a6a5dee97b70a2e7b81c20d9bb450e375b581b92c05ea5145c7bcf9c68f5cbe4",
     "skills/remote/ship/scripts/ship.py": "70a368f993ba8a9f996d74423ad621adba94b71be38ccc39643de1ac1ff39163",
-    "skills/remote/sort-blocks/SKILL.md": "60377c9530694b8ab19e5873cb440a906d51db694f26428bbc08d7b300dd268f",
+    "skills/remote/sort-portals/SKILL.md": "484a6bcef4ff501509e878f0fc2eb3f379170183cf87527e57f9c5e881752bc4",
     "skills/remote/suggest-features/SKILL.md": "caff110307ed39da7d523c2303479bc437f1f309953be69df98324f3f7e65241",
     "skills/remote/task-report/SKILL.md": "a378d69f82edce8fa86a8be235c6ffc3fcda72bf569b57974979b59a7bac1f28",
     "skills/remote/trim-docs/SKILL.md": "4f481912b57a530c6140bc680c233e5217a87baaf6c82c3271e10233062d7808",

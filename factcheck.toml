@@ -109,7 +109,7 @@ load = ["tools/docchecks/tree.py",
 
 # AGENTS.md "Write plainly" is copied into the writing style guide; the
 # mirrors check fails when the copy differs. Edit the text in
-# .helen/blocks/local/, run `just helen blocks sync`, and then
+# .helen/portals/local/, run `just helen portals sync`, and then
 # `factcheck fix-mirrors write-plainly`.
 [[mirrors]]
 id = "write-plainly"

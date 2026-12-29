@@ -5,9 +5,9 @@
 > user has corrected the load-bearing claims. `README.md` is the human entry
 > point.
 >
-> This file is canonical; `CLAUDE.md` is a symlink to it. `just helen blocks
-> sync` compiles it from `.helen/blocks/local/` (this repo's text) and
-> `.helen/blocks/shared/` (helen's). Edit the file that a block names as its
+> This file is canonical; `CLAUDE.md` is a symlink to it. `just helen portals
+> sync` compiles it from `.helen/portals/local/` (this repo's text) and
+> `.helen/portals/shared/` (helen's). Edit the file that a marker names as its
 > `source`, then run that command: `just helen check` fails on an edit made
 > here. Skills named below
 > live at `.agents/skills/<name>/SKILL.md`; `.claude/skills` is a symlink to
@@ -396,8 +396,8 @@ you correct one of them. The change that somebody made last on purpose is
 right. When the dates do not decide it, follow `NireBryce/factcheck`, then this
 repo as it was before 2026-12-24, and helen last. This file is an exception:
 when helen changes a rule that this repo replaces or drops in it, `just helen
-blocks sync --update` keeps this repo's text and prints a finding. Ask the user
-which text to keep (skill `sort-blocks`). Never pass `--force` to `helen.py` to
+portals sync --update` keeps this repo's text and prints a finding. Ask the user
+which text to keep (skill `sort-portals`). Never pass `--force` to `helen.py` to
 get past a message that something here is newer, before you have read both
 texts.
 

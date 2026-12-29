@@ -21,7 +21,7 @@ region and a target region, each a marked block (`<!-- block:name -->` to
 `<!-- /block:name -->`). `just wiki-lint` fails with `MIRROR DRIFT` when the
 target's text differs from the source's. AGENTS.md "Write plainly" is the
 source for the copy in the writing style guide. Edit the text in
-`.helen/blocks/local/`, run `just helen blocks sync`, then
+`.helen/portals/local/`, run `just helen portals sync`, then
 `factcheck fix-mirrors write-plainly`.
 
 Where: `factcheck.toml`, `wiki/llm-aided-dev/writing-style-guide.md`

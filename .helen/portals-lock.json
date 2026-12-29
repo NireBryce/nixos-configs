@@ -1,9 +1,9 @@
 {
   "source": "helen",
-  "commit": "1f595bede7af24f271371f947bf60446baea4525d1ec83eb6a15927048d3da72",
-  "version": "0.2.7",
+  "commit": "2c3936329c44b2e8732467c69835b740e1939948d0f37222eba8146c60cdfe17",
+  "version": "0.2.8",
   "updated": "2026-12-29",
-  "portals": 1,
+  "format": 1,
   "config": {
     "agents": [
       "repository",
@@ -45,12 +45,12 @@
   },
   "local": {
     "chat-and-reference": "d3aff1856b24955216de967a1271bc767718d4d3982c017c7f0f4c5fa2beea6a",
-    "repository": "8637af1b845c964205383f44e82ed84411db3ddac29c5d1bbad13f685a9fdb4e",
+    "repository": "5d534a95dbcef34768944c4fddcfac6c38c39adab0f4cec7ad0026ca0da600dc",
     "write-plainly.intro": "cdf588491ed7acd7206a0d2b4cc457e57c8dc60a4b26841d2e2056967d6f25f4",
     "writing-here": "7e34c6075836b3fa3e50397555a17cae8cf5b8fff957bdfb9fe04766d7b99ed3"
   },
   "files": {
-    ".helen/blocks/shared/write-plainly.md": "3dc9d1c0904d88812fb092ff3b41d730f50c634d50d9df426e508f3291e130d0",
-    "AGENTS.md": "47d1af582615df4c308fdd637339c5e095913621563e361bb0d9dab351427055"
+    ".helen/portals/shared/write-plainly.md": "3dc9d1c0904d88812fb092ff3b41d730f50c634d50d9df426e508f3291e130d0",
+    "AGENTS.md": "f8b0cd13527eba9bd2167953d3070ea55cd52193864fab1c9d7030cca7981978"
   }
 }

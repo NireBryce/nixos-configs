@@ -19,7 +19,7 @@ PR bodies and commit messages have their own sections after them.
 
 - The general rules are AGENTS.md "Write plainly", copied under "Plain
   writing". helen shares most of them. To change one here, write the file
-  `.helen/blocks/local/write-plainly.<rule>.md`, run `just helen blocks
+  `.helen/portals/local/write-plainly.<rule>.md`, run `just helen portals
   sync`, then `factcheck fix-mirrors write-plainly` to update the copy.
   `just wiki-lint` fails while the two differ.
 - Re-read anything you write before sending it ("Read-through").
@@ -37,7 +37,7 @@ there; "this file" in it means AGENTS.md.
 
 <!-- block:write-plainly -- copy of the block in AGENTS.md -->
 
-<!-- block:write-plainly.intro source=".helen/blocks/local/write-plainly.intro.md" -->
+<!-- block:write-plainly.intro source=".helen/portals/local/write-plainly.intro.md" -->
 **Write plainly.** This applies to everything you write here: this file, rule
 files, skills, the wiki, code comments, commit messages, PR bodies, and every
 file under `_loose-ends/`, whatever its subfolder. It
@@ -84,7 +84,7 @@ on the text.
   copy a count, a version or a value from another file: point at the file.
 - Write "likely" for a cause until you have read it in the code or reproduced it, and say
   what would confirm it.
-<!-- block:writing-here source=".helen/blocks/local/writing-here.md" -->
+<!-- block:writing-here source=".helen/portals/local/writing-here.md" -->
 - An issue body follows "Issue bodies" in
   `wiki/llm-aided-dev/writing-style-guide.md`: the defect in the first
   sentences, evidence as a command with its output, no section that restates
