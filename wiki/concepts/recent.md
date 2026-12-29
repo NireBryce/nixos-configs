@@ -1,6 +1,6 @@
 # Recently introduced concepts
 
-_Last modified: 2026-12-26_
+_Last modified: 2026-12-29_
 
 Terms, conventions and mechanisms this repo introduced recently, newest
 first, so a reader who meets one without a definition can look it up. The
@@ -20,7 +20,8 @@ A mirror is a `[[mirrors]]` entry in `factcheck.toml` that names a source
 region and a target region, each a marked block (`<!-- block:name -->` to
 `<!-- /block:name -->`). `just wiki-lint` fails with `MIRROR DRIFT` when the
 target's text differs from the source's. AGENTS.md "Write plainly" is the
-source for the copy in the writing style guide; edit AGENTS.md, then run
+source for the copy in the writing style guide. Edit the text in
+`.helen/blocks/local/`, run `just helen blocks sync`, then
 `factcheck fix-mirrors write-plainly`.
 
 Where: `factcheck.toml`, `wiki/llm-aided-dev/writing-style-guide.md`

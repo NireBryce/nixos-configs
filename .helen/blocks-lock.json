@@ -1,0 +1,56 @@
+{
+  "source": "helen",
+  "commit": "1f595bede7af24f271371f947bf60446baea4525d1ec83eb6a15927048d3da72",
+  "version": "0.2.7",
+  "updated": "2026-12-29",
+  "portals": 1,
+  "config": {
+    "agents": [
+      "repository",
+      "write-plainly",
+      "chat-and-reference"
+    ],
+    "write-plainly": {
+      "drop": [
+        "variables",
+        "severity"
+      ],
+      "after": {
+        "likely": [
+          "writing-here"
+        ]
+      }
+    }
+  },
+  "agents": "AGENTS.md",
+  "rules": {
+    "write-plainly.intro": {
+      "helen": "58154a84261d2f6b9eb5bc329a831bfd4c22d3ea504c09ad33bf56bf3b67c37c",
+      "here": "cdf588491ed7acd7206a0d2b4cc457e57c8dc60a4b26841d2e2056967d6f25f4",
+      "open": "",
+      "decision": ""
+    },
+    "write-plainly.variables": {
+      "helen": "8b264d4edc4405454692ff0427b80d4b8dfe31194796609f4d89efe2e565fb75",
+      "here": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "open": "",
+      "decision": ""
+    },
+    "write-plainly.severity": {
+      "helen": "269fa7311710dd3a57e131159b677155da12fa8c41ecda475add9784085a6fe4",
+      "here": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "open": "",
+      "decision": ""
+    }
+  },
+  "local": {
+    "chat-and-reference": "d3aff1856b24955216de967a1271bc767718d4d3982c017c7f0f4c5fa2beea6a",
+    "repository": "6e3194b3f233b7ed303ef8edd8b6e27eb089f1b44bbd9e5e01af5a70ef2fb5bc",
+    "write-plainly.intro": "cdf588491ed7acd7206a0d2b4cc457e57c8dc60a4b26841d2e2056967d6f25f4",
+    "writing-here": "7e34c6075836b3fa3e50397555a17cae8cf5b8fff957bdfb9fe04766d7b99ed3"
+  },
+  "files": {
+    ".helen/blocks/shared/write-plainly.md": "3dc9d1c0904d88812fb092ff3b41d730f50c634d50d9df426e508f3291e130d0",
+    "AGENTS.md": "8e53e9b5ee45c889e3d43073c718a6181c45e7f128d86bf56aa80786d580b04f"
+  }
+}
