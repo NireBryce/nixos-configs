@@ -269,12 +269,11 @@ changes another repository, and git prints nothing.
 When a reply in the turn has such a command with a URL and without a full
 path after `-C` or `--git-dir`, the hook blocks the stop once and asks the
 agent for the command with the path. The first reply is on your screen by
-then, so use the command that follows it. The second stop passes, and so does
-a transcript that the hook cannot read.
+then, so use the command that follows it. The next stop passes.
 
-Claude Code does not say which hook blocked the first stop. When the choices
-reminder did, this hook does not read what the agent adds after that. Look for
-the path yourself before you paste such a command.
+When the choices reminder blocked the first stop, this hook still checks what
+the agent adds after that. It asks once in a turn. When the transcript does not
+show which hook blocked the stop, it does nothing, so it cannot loop.
 
 ## The lesson-reminder hook
 
