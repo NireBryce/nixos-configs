@@ -41,6 +41,7 @@ paths:
   a guard's path patterns and its fixtures change together.
 - helen writes `git-guard-pretooluse.sh`, `git_guard.py`, which that file starts and
   which decides, its modules `shell_vars.py` and `heredoc_data.py`, `session-start.sh`, `choices-reminder-stop.py`,
+  `remote-path-stop.py`,
   `nix-untracked-guard-pretooluse.sh` and `untrusted-output-posttooluse.sh`.
   `just helen check` fails on an edit to one: change it in `NireBryce/helen`,
   with its test there, then run `just helen hooks sync --update`. The settings
@@ -82,7 +83,9 @@ paths:
   a turn changed something and reported no "Choices I made" section; it
   passes when `stop_hook_active` is set, and on any transcript it cannot
   parse (it fails open). Its payload and transcript shape are not verified
-  live; its limits are in the book chapter. The
+  live; its limits are in the book chapter.
+  `remote-path-stop.py` reads the transcript in the same way. It blocks a stop once
+  when a reply shows a `git remote set-url` without a full path. The
   wiring test accepts `*-pretooluse.py`, `*-posttooluse.py` and `*-stop.py`.
 - **A guard that reads a shell command gets its calls from `shell_calls.py`**, a module
   beside the hooks. It reads the command as the shell does, with the reader of helen's
