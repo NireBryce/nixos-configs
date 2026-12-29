@@ -228,11 +228,13 @@ def calls(text, folder, last_folder=None, depth=0):
         call = Call(command, stripped, folder, last_folder)
         for inner in call.inner:
             found += calls(inner, folder, last_folder, depth + 1)
-        for inner in inner_words(words):
-            found.append(Call(command, strip_wrappers(inner), folder, last_folder))
-        found.append(call)
-        pipeline.append(call)
-        call.pipeline = pipeline
+        # What it starts prints into the same pipe.
+        started = [Call(command, strip_wrappers(inner), folder, last_folder)
+                   for inner in inner_words(words)]
+        found += [*started, call]
+        pipeline += [call, *started]
+        for member in (call, *started):
+            member.pipeline = pipeline
         if not call.feeds_pipe:
             pipeline = []
         if call.program in ("cd", "pushd", "popd"):

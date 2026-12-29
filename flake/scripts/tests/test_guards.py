@@ -371,6 +371,16 @@ class SecretsGuardPreToolUse(GuardCase):
                     "find /run -type f -exec cat {} +"):
             self.assertDeny(self.script, cmd)
 
+    def test_a_program_that_another_one_starts_in_a_pipe(self):
+        for cmd in ("nix develop --command just check | tail -3",
+                    "find . -name x -exec cat {} + | head",
+                    "nix develop -c echo done | cat"):
+            self.assertPass(self.script, cmd)
+        for cmd in ("nix develop --command sops -d f | tail -3",
+                    "find /etc -exec cat /run/secrets/k ';' | head",
+                    "nix develop -c echo 'cat /run/secrets/k' | bash"):
+            self.assertDeny(self.script, cmd)
+
     def test_an_unreadable_command_is_searched_as_text(self):
         self.assertDeny(self.script, "sops -d f; echo 'open")
         self.assertDeny(self.script, "cat /run/secrets/k; echo 'open")
