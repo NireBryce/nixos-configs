@@ -273,6 +273,10 @@ keep the inputs they check without narrating what they would do. Merged
 history through #380, and #435's commit messages, predate this rule and are
 not precedent.
 
+**After you fix a security issue, tell the user what makes the fix run** (skill
+`security-release`): a switch on each host that it reaches, a `git pull` in a
+checkout for a hook, or a release in the repo that the file comes from.
+
 **Commits are SSH-signed through the Bitwarden desktop app's SSH agent**
 (`~/.bitwarden-ssh-agent.sock`). The agent's Bash shell is non-interactive
 and may have no `SSH_AUTH_SOCK`. Git signs through the `git-ssh-sign` wrapper
