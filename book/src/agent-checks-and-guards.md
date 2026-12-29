@@ -126,7 +126,8 @@ The rule before the tiers denies a `git remote set-url` that does not name
 its repository with a full path, as in `git -C /full/path remote set-url
 origin <url>`. Git prints nothing when such a command changes the wrong
 repository, and the next push then goes to another project. When the command
-is only in the text of another program, such as `bash -c`, the guard asks.
+is only in the text of another program, such as `bash -c`, the guard asks. If
+it has another reason to ask about the same call, it gives both.
 
 The status checks run with `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`
 cleared and `core.fsmonitor` off, so the check never runs a program the
