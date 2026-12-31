@@ -25,7 +25,9 @@
             virt-viewer     # standalone SPICE/VNC console, no virt-manager needed
             virt-top        # top(1) for domains
             guestfs-tools   # virt-cat, virt-df, virt-sysprep, virt-customize
-            libguestfs      # guestfish, and the library those are built on
+            # The plain libguestfs package has no appliance, the small VM that
+            # guestfish boots to open a disk image (seen on nire-cube, 2026-12-31).
+            libguestfs-with-appliance   # guestfish, and its library
 
             # Windows guest paravirt drivers, as an ISO to attach at install
             # time -- storage and network in a Windows guest are unusably slow
