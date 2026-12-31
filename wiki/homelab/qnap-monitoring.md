@@ -1,6 +1,6 @@
 # Monitoring the QNAP (`ts-hive`)
 
-_Last modified: 2026-12-16_
+_Last modified: 2026-12-30_
 
 Prometheus on `nire-cube` polls the QNAP over SNMPv3 and raises alerts on
 what it reads. This page covers setting up the NAS side, checking that it
@@ -11,6 +11,7 @@ is the part still to confirm.
 
 ## Contents
 
+- [Quick facts](#quick-facts)
 - [What it does](#what-it-does)
 - [NAS side](#nas-side)
 - [Credentials](#credentials)
@@ -18,6 +19,19 @@ is the part still to confirm.
 - [Alerts](#alerts)
 - [Adding a disk or RAID status alert](#adding-a-disk-or-raid-status-alert)
 - [See also](#see-also)
+
+## Quick facts
+
+- Run every check on `nire-cube`: only cube has the `udp:161` grant to
+  `ts-hive`.
+- The credentials are in the sops key `snmp-exporter-env`. After a change,
+  `just switch` on cube restarts the exporter.
+- A request timeout while `tailscale ping ts-hive` works means the tailnet
+  grant is missing. An authentication failure means the credentials differ.
+- To test a login by hand, use the block in
+  [First check after a switch](#first-check-after-a-switch). Never put an SNMP
+  password on a command line.
+
 ## What it does
 
 - cube's `snmp-exporter` asks the NAS for disk, RAID, storage-pool, fan,
@@ -87,9 +101,23 @@ curl -s '127.0.0.1:9116/snmp?module=qnap&auth=qnap_v3&target=ts-hive' | grep -c 
   and the env file:
 
   ```sh
-  read -rs A; echo; read -rs X; echo
-  nix shell nixpkgs#net-snmp -c snmpget -v3 -l authPriv -u <user> -a SHA -A "$A" -x DES -X "$X" ts-hive 1.3.6.1.2.1.1.3.0
+  (
+    conf=$(mktemp -d "${XDG_RUNTIME_DIR:?}/snmp.XXXXXX") || exit 1
+    trap 'rm -rf "$conf"' EXIT
+    echo 'SNMP user:';        read -r snmp_user
+    echo 'Auth password:';    read -rs auth_pass
+    echo 'Privacy password:'; read -rs priv_pass
+    printf '%s\n' 'defVersion 3' 'defSecurityLevel authPriv' \
+      'defAuthType SHA' 'defPrivType DES' "defSecurityName $snmp_user" \
+      "defAuthPassphrase $auth_pass" "defPrivPassphrase $priv_pass" > "$conf/snmp.conf"
+    SNMPCONFPATH=$conf nix shell nixpkgs#net-snmp -c snmpget ts-hive 1.3.6.1.2.1.1.3.0
+  )
   ```
+
+  Paste the block as it is and type the values at its prompts. Do not pass the
+  passwords with `-A` and `-X`: arguments show in the process list, and typed
+  values stay in the shell history. The block gives them to `snmpget` in a
+  config file that only your user can read, and deletes the file when it ends.
 
   An uptime means the NAS accepts those credentials, so look at what the
   secret holds. An authentication failure means the NAS side needs fixing.
@@ -98,8 +126,9 @@ curl -s '127.0.0.1:9116/snmp?module=qnap&auth=qnap_v3&target=ts-hive' | grep -c 
   `storagepoolStatus` means the NAS answers but not under the `QTS-MIB` tree
   (`1.3.6.1.4.1.55062`). The `QnapMetricsMissing` alert fires after 15
   minutes in that state. Walk the NAS to see what it serves:
-  `nix shell nixpkgs#net-snmp -c snmpwalk -v3 …` with the exporter's
-  credentials, starting at `1.3.6.1.4.1`, then fix the OIDs in
+  run the block above with the exporter's credentials and
+  `snmpwalk ts-hive 1.3.6.1.4.1` in place of
+  `snmpget ts-hive 1.3.6.1.2.1.1.3.0`, then fix the OIDs in
   `snmp-exporter.nix`.
 - Prometheus should show the target up:
   `curl -s 127.0.0.1:9090/api/v1/query --data-urlencode 'query=up{job="qnap"}'`.
