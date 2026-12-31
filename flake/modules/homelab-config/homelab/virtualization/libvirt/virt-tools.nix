@@ -24,13 +24,8 @@
         environment.systemPackages = with pkgs; [
             virt-viewer     # standalone SPICE/VNC console, no virt-manager needed
             virt-top        # top(1) for domains
-            # TEMPORARY -- listed in
-            # wiki/upkeep-and-admin/temporary-patches-and-hacks.md.
-            # guestfs-tools (virt-cat, virt-df, virt-sysprep, virt-customize)
-            # and libguestfs (guestfish, and the library they are built on)
-            # are off while nixpkgs marks libguestfs broken: with them listed,
-            # nire-cube does not evaluate. Restore both, and delete this
-            # comment, once the cube toplevel evaluates with them back.
+            guestfs-tools   # virt-cat, virt-df, virt-sysprep, virt-customize
+            libguestfs      # guestfish, and the library those are built on
 
             # Windows guest paravirt drivers, as an ISO to attach at install
             # time -- storage and network in a Windows guest are unusably slow
@@ -40,3 +35,9 @@
         ];
     };
 }
+
+# history
+#
+# 2026-11-04 to 2026-12-30: guestfs-tools and libguestfs were left out
+# because nixpkgs marked libguestfs broken and the nire-cube toplevel did
+# not evaluate with them listed.

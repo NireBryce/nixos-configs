@@ -1,6 +1,6 @@
 # Temporary patches and hacks
 
-_Last modified: 2026-12-16_
+_Last modified: 2026-12-30_
 
 This page lists every workaround in this config that exists only because a
 third-party project has a bug, with what each one works around and when it
@@ -26,9 +26,7 @@ that still needs the user to ask, report by report.
 
 | workaround | file | host | upstream bug | undo when |
 |---|---|---|---|---|
-| drop `guestfs-tools` and `libguestfs` | `flake/modules/homelab-config/homelab/virtualization/libvirt/virt-tools.nix` | nire-cube | nixpkgs marks `libguestfs` broken; no issue yet | `libguestfs` evaluates again (`nix eval` the cube toplevel with both restored) |
 | re-declare Valve's cmdline minus `amd_iommu=off` | `flake/modules/host-config/tenacity/fixes/iommu-tenacity.nix` | nire-tenacity | [#443](https://github.com/NireBryce/nixos-configs/issues/443) (Jovian) | Jovian stops setting `amd_iommu=off` for non-Deck hardware, or its param list changes (re-diff) |
-| null out avahi's deprecated `publish.{enable,userServices}` | `flake/modules/general-config/system/gaming/sunshine.nix` | every NixOS host | nixpkgs `sunshine.nix` still sets them; no issue yet | nixpkgs' `sunshine.nix` sets `services.avahi.settings.publish` itself |
 | replace a `read` in `_carapace_completer` | `flake/modules/general-config/shell-config/bash/carapace-completer-read-fix.bash`, sourced from `bash.nix` | all with bash + ble.sh | [#75](https://github.com/NireBryce/nixos-configs/issues/75) (ble.sh/carapace) | the repro no longer reproduces with the fix removed |
 | warm-up eval of every sops-enrolled host, and one retry of `nix flake check` | `.github/workflows/check.yml`, `flake/scripts/flake-check.sh` | CI (all hosts) | none identified; may be obsolete, [#701](https://github.com/NireBryce/nixos-configs/issues/701) | a CI run without both never shows `secrets.yaml' is not valid` |
 
@@ -36,24 +34,6 @@ None of these is removed on the strength of a version bump alone: each
 section below says what to run first.
 
 ## Live workarounds
-
-### libguestfs is marked broken
-
-Added 2026-11-04, in the lock bump that picked up the change.
-
-**What breaks without it.** `virt-tools.nix` listed `guestfs-tools`
-(`virt-cat`, `virt-df`, `virt-sysprep`, `virt-customize`) and `libguestfs`
-(`guestfish`, and the library those are built on). nixpkgs now marks
-`libguestfs` broken, so with either listed the `nire-cube` toplevel does not
-evaluate: `Refusing to evaluate package 'libguestfs-...' ... because it has
-problems`.
-
-**What it does.** Both packages are left out of
-`environment.systemPackages` on cube, with a comment in place. Nothing else
-in the config uses them; the tools are interactive disk-image helpers.
-
-**Undo when** `nix eval` of the `nire-cube` toplevel succeeds with both
-packages back in the list. Restore them and delete the comment.
 
 ### Jovian turns the IOMMU off on tenacity
 
@@ -78,26 +58,6 @@ bump: a parameter Valve adds upstream does not reach tenacity while this
 override exists. To confirm after removal, suspend and read
 `/sys/power/suspend_stats/last_hw_sleep` (not `amd-s2idle`'s percentage;
 see [#442](https://github.com/NireBryce/nixos-configs/issues/442)).
-
-### sunshine sets avahi options nixpkgs deprecated
-
-Added 2026-10-21.
-
-**What breaks without it.** nixpkgs' `sunshine` module turns avahi on with
-`services.avahi.publish.enable` and `publish.userServices` (both
-`mkDefault`). The avahi module deprecated both in favour of
-`services.avahi.settings.publish`, so every evaluation of every NixOS host
-prints two "option is obsolete" warnings. Nothing misbehaves.
-
-**What it does.** `sunshine.nix` sets both options to `null` at normal
-priority, which drops the module's values and the warnings, and sets
-`settings.publish.disable-user-service-publishing = false` (what
-`userServices = true` used to derive). `avahi.nix` sets the other two keys.
-The rendered `services.avahi.settings.publish` is unchanged on every host.
-
-**Undo when** nixpkgs' `sunshine.nix` sets `services.avahi.settings.publish`
-itself. Delete the block, evaluate, and check the warnings stay gone and
-`services.avahi.settings.publish` is the same as before.
 
 ### carapace's completer loses a race with ble.sh
 

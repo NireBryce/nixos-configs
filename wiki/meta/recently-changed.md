@@ -20,6 +20,7 @@ recently: [recently-created.md](recently-created.md).
 | Page | Path | Last modified |
 |---|---|---|
 | [Monitoring the QNAP (`ts-hive`)](../homelab/qnap-monitoring.md) | `wiki/homelab/qnap-monitoring.md` | 2026-12-30 |
+| [Temporary patches and hacks](../upkeep-and-admin/temporary-patches-and-hacks.md) | `wiki/upkeep-and-admin/temporary-patches-and-hacks.md` | 2026-12-30 |
 | [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-29 |
 | [Conventions & workflow](../config-structure/conventions.md) | `wiki/config-structure/conventions.md` | 2026-12-29 |
 | [Writing style guide](../llm-aided-dev/writing-style-guide.md) | `wiki/llm-aided-dev/writing-style-guide.md` | 2026-12-29 |
@@ -33,7 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [Fleet maintenance](../upkeep-and-admin/maintenance.md) | `wiki/upkeep-and-admin/maintenance.md` | 2026-12-26 |
 | [52. A step that deletes by name takes the name from verified facts](../agent-lessons-learned/52-derive-deletes-from-verified-facts.md) | `wiki/agent-lessons-learned/52-derive-deletes-from-verified-facts.md` | 2026-12-25 |
 | [Concepts glossary](../concepts/glossary.md) | `wiki/concepts/glossary.md` | 2026-12-25 |
-| [`desktop-env` — `general-config/desktop-env/`](../config-structure/categories/desktop-env.md) | `wiki/config-structure/categories/desktop-env.md` | 2026-12-25 |
 
 <!-- /generated -->
 
