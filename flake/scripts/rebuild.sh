@@ -139,35 +139,12 @@ ssh_sign_note() {
     echo "  done; it does not repeat. See wiki/ssh/commit-signing.md." >&2
 }
 
-# Temporary note, shown after a build, boot or switch while devenv.nix overrides
-# devenv's Nix packaging: the override is still needed, or the locked nixpkgs
-# has the fix and it can go. The fix removes `nixComponents_git` from nixpkgs'
-# devenv package. Warn-only, and silent once devenv.nix has no override. Delete
-# it with the override: https://github.com/NireBryce/nixos-configs/issues/874
-devenv_override_note() {
-    local module nixpkgs package
-    module="$flake/modules/packages-config/development/tools/devenv/devenv.nix"
-    grep -qF 'devenv.override' "$module" 2>/dev/null || return 0
-    nixpkgs=$(nix eval --raw "${flake}#nixosConfigurations.${host}.pkgs.path" 2>/dev/null) || nixpkgs=
-    package="$nixpkgs/pkgs/by-name/de/devenv/package.nix"
-    echo >&2
-    if [ -z "$nixpkgs" ] || [ ! -r "$package" ]; then
-        echo "TEMPORARY OVERRIDE: devenv. Could not tell whether it is still needed." >&2
-    elif grep -qF 'nixComponents_git' "$package"; then
-        echo "TEMPORARY OVERRIDE: devenv. Still needed: the locked nixpkgs lacks the fix." >&2
-    else
-        echo "REMOVE THE DEVENV OVERRIDE: the locked nixpkgs has the fix." >&2
-    fi
-    echo "  See https://github.com/NireBryce/nixos-configs/issues/874" >&2
-}
-
 if [ "$action" = build ] || [ "$action" = boot ]; then
     status=0
     nh os "$action" "$flake" --hostname "$host" -o "$flake/result" || status=$?
     if [ "$status" -eq 0 ]; then
         lock_note_after
         ssh_sign_note
-        devenv_override_note
     fi
     exit "$status"
 fi
@@ -189,6 +166,5 @@ fi
 if [ "$status" -eq 0 ]; then
     lock_note_after
     ssh_sign_note
-    devenv_override_note
 fi
 exit "$status"
