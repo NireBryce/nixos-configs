@@ -16,10 +16,12 @@ choosing or changing a skill's `**Form:**` line. Do not use it for other
 body-only edits.
 
 A skill whose link in `.agents/skills/` points into `.helen/skills/remote/`
-is shared with other repos. Do not edit the copy: `just helen check` fails on
-it. Put what is true only here in `.helen/skills/extensions/<name>.md`, and
-make any other change in `NireBryce/helen`, then run `just helen sync
---update`.
+or `.helen/skills/compiled/` is shared with other repos. Do not edit the copy:
+`just helen check` fails on it. Put what is true only here in
+`.helen/skills/extensions/<name>.md`, and make any other change in
+`NireBryce/helen`, then run `just helen sync --update`. A compiled skill
+contains its extension, so run `just helen portals sync` after you change that
+extension.
 
 ## The rule
 
@@ -366,5 +368,5 @@ Good:
 - `docs-sync` skill: if the new skill's task touches something `wiki/`
   documents, that skill covers keeping the docs in sync as a separate step.
 
-_Version: 1_
-_Last modified: 2026-12-28_
+_Version: 2_
+_Last modified: 2026-12-31_

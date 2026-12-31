@@ -20,12 +20,13 @@ those. The ones in .helen/portals/shared are helen's: to say something else here
 > `.helen/portals/local/<portal>.<rule>.md`. Skills named below
 > live at `.agents/skills/<name>/SKILL.md`; `.claude/skills` is a symlink to
 > that directory, so both paths are the same files. A skill there that is a
-> link into `.helen/skills/remote/` is shared with other repos: `just helen
-> check` fails on an edit to it, and what is true only here goes in
-> `.helen/skills/extensions/<name>.md` (skill `new-skill`). helen also writes
-> the files that `.helen/*-lock.json` list (the lock-update workflow, templates,
-> some hooks, `.agents/checks/`, `.agents/rules/helen/`): change them through
-> `.helen/config.toml`.
+> link into `.helen/skills/remote/` or `.helen/skills/compiled/` is shared with
+> other repos: `just helen check` fails on an edit to it, and what is true only
+> here goes in `.helen/skills/extensions/<name>.md` (skill `new-skill`). After a
+> change to the extension of a compiled skill, run `just helen portals sync`.
+> helen also writes the files that `.helen/*-lock.json` list (the lock-update
+> workflow, templates, some hooks, `.agents/checks/`, `.agents/rules/helen/`):
+> change them through `.helen/config.toml`.
 >
 > **Where a harness has a skill-loading tool, load a named skill with it**
 > (Claude Code: the `Skill` tool, by name), not by reading the file. The tool
