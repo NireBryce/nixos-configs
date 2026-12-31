@@ -19,6 +19,7 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
+| [Where skills live, and how an agent loads one](../llm-aided-dev/skill-locations.md) | `wiki/llm-aided-dev/skill-locations.md` | 2026-12-31 |
 | [Monitoring the QNAP (`ts-hive`)](../homelab/qnap-monitoring.md) | `wiki/homelab/qnap-monitoring.md` | 2026-12-30 |
 | [Temporary patches and hacks](../upkeep-and-admin/temporary-patches-and-hacks.md) | `wiki/upkeep-and-admin/temporary-patches-and-hacks.md` | 2026-12-30 |
 | [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-29 |
@@ -28,7 +29,6 @@ recently: [recently-created.md](recently-created.md).
 | [54. Name variables for what they hold](../agent-lessons-learned/54-name-variables-for-what-they-hold.md) | `wiki/agent-lessons-learned/54-name-variables-for-what-they-hold.md` | 2026-12-26 |
 | [Claude language examples](../llm-aided-dev/claude-language-examples.md) | `wiki/llm-aided-dev/claude-language-examples.md` | 2026-12-26 |
 | [Claude Code cloud sessions: plan and runbook](../llm-aided-dev/cloud-sessions.md) | `wiki/llm-aided-dev/cloud-sessions.md` | 2026-12-26 |
-| [Where skills live, and how an agent loads one](../llm-aided-dev/skill-locations.md) | `wiki/llm-aided-dev/skill-locations.md` | 2026-12-26 |
 | [Traps & skills](traps-and-skills.md) | `wiki/meta/traps-and-skills.md` | 2026-12-26 |
 | [`flake.lock` updates](../upkeep-and-admin/flake-lock-weekly-bump.md) | `wiki/upkeep-and-admin/flake-lock-weekly-bump.md` | 2026-12-26 |
 | [Fleet maintenance](../upkeep-and-admin/maintenance.md) | `wiki/upkeep-and-admin/maintenance.md` | 2026-12-26 |

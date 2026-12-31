@@ -10,6 +10,9 @@
       "write-plainly",
       "chat-and-reference"
     ],
+    "skills": [
+      "boyscouting"
+    ],
     "write-plainly": {
       "drop": [
         "variables",
@@ -43,14 +46,16 @@
       "decision": ""
     }
   },
+  "repository": "NireBryce/nixos-configs",
   "local": {
     "chat-and-reference": "d3aff1856b24955216de967a1271bc767718d4d3982c017c7f0f4c5fa2beea6a",
-    "repository": "b51b7f58a9e3c19573425b5e90cf790d9f1e5306e57132f6fd39c8317ac098bf",
+    "repository": "52b99b61c175409ece6bbef0d6fe07200460f3feac5167922c528352c30f000f",
     "write-plainly.intro": "cdf588491ed7acd7206a0d2b4cc457e57c8dc60a4b26841d2e2056967d6f25f4",
     "writing-here": "7e34c6075836b3fa3e50397555a17cae8cf5b8fff957bdfb9fe04766d7b99ed3"
   },
   "files": {
     ".helen/portals/shared/write-plainly.md": "3dc9d1c0904d88812fb092ff3b41d730f50c634d50d9df426e508f3291e130d0",
-    "AGENTS.md": "2ef7a65cc01890325688066b2d853b5fded976f27c021396e7764bbf8d3cfcda"
+    ".helen/skills/compiled/boyscouting/SKILL.md": "c949c2e0e434b2e082db72e6d2a94efb4214a28bd2e04848a8baffc0acbbc368",
+    "AGENTS.md": "58220fc4e9db3da2e82bf4103a963012fa544643193aa834309a4f23a3a1d5d0"
   }
 }

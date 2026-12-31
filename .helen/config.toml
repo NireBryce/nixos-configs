@@ -170,6 +170,9 @@ baseline = "flake/scripts/short-names-baseline.json"
 # run `just helen portals sync`.
 [portals]
 agents = ["repository", "write-plainly", "chat-and-reference"]
+# helen writes each of these skills together with its extension, as one file in
+# .helen/skills/compiled/.
+skills = ["boyscouting"]
 
 # "Name variables for what they hold" and "Calibrate severity" are rules of
 # this repo in the portal `repository`, so helen's versions would repeat them.

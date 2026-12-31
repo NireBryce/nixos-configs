@@ -1,6 +1,6 @@
 # Where skills live, and how an agent loads one
 
-_Last modified: 2026-12-26_
+_Last modified: 2026-12-31_
 
 Skills are written once under `.agents/skills/` and reached from Claude Code
 through the symlink `.claude/skills`. This page records what Claude Code's
@@ -31,9 +31,10 @@ instead of reading its `SKILL.md`. Documentation checked 2026-11-08 against
   `.helen/lock.json`, and `just helen check` (in preflight) fails when the
   copy or the link differs. This repo's additions are in
   `.helen/skills/extensions/<name>.md`, which the skill's first step reads.
-  The skills copied this way are the `skills` list in `.helen/config.toml`.
-- Edit a skill that is not shared through `.agents/skills/`. A tool that follows the `.claude` path
-  edits the same file.
+  `skills` in `.helen/config.toml` names them.
+- A compiled skill, `.helen/skills/compiled/<name>`, joins a shared skill and its
+  extension. `skills` under `[portals]` names them.
+- Edit a skill that is not shared through `.agents/skills/`.
 
 ## Which skills are shared through helen
 
