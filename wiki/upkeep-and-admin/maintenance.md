@@ -1,6 +1,6 @@
 # Fleet maintenance
 
-_Last modified: 2026-12-26_
+_Last modified: 2026-12-31_
 
 The fleet's recurring upkeep is the weekly flake.lock PR, deploying to a host
 and verifying it, and store hygiene (issue #295). This page says which parts
@@ -100,6 +100,10 @@ login and unlock fail until a reboot, or a re-login plus
 `just switch` checks for this before building and warns
 ([`glibc-guard.sh`](../../flake/scripts/glibc-guard.sh)); a stuck lock screen
 is escaped with `loginctl unlock-sessions`.
+
+**Restart VS Code after a switch that upgrades it.** A window opened while the
+old version still runs can fail to load extension panels:
+[vscode-webview-error.md](vscode-webview-error.md).
 
 There is no fixed per-host cadence: hosts move when work targets them,
 plus the weekly lock PR when it merges. The habit that wraps every

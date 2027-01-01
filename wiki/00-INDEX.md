@@ -1,6 +1,6 @@
 # Wiki
 
-_Last modified: 2026-12-07_
+_Last modified: 2026-12-31_
 
 This is the wiki's topic index. The `flake/` folder is meant to be browsed by
 its file tree, with documentation next to the code; the heavy modularization
@@ -127,6 +127,7 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
 | run the fleet's periodic upkeep — lock PR, deploys, store hygiene | [upkeep-and-admin/maintenance.md](upkeep-and-admin/maintenance.md), [upkeep-and-admin/flake-lock-weekly-bump.md](upkeep-and-admin/flake-lock-weekly-bump.md) |
 | work out which name or IP answers for what (forward, reverse, `.local`, `svc:`) | [fleet/name-resolution.md](fleet/name-resolution.md) |
 | nix commands hang, or home-manager fails with a timeout, after a switch | [fleet/nix-daemon-lock-hang.md](fleet/nix-daemon-lock-hang.md) |
+| VS Code shows "Could not register service worker" in place of an extension's panel | [upkeep-and-admin/vscode-webview-error.md](upkeep-and-admin/vscode-webview-error.md) |
 | create a YubiKey SSH key (FIDO2 or PIV) and authorize it on the fleet | [ssh/minting-yubikey-ssh-keys.md](ssh/minting-yubikey-ssh-keys.md) |
 | a commit fails to sign, or what the `git-ssh-sign:` line means | [ssh/commit-signing.md](ssh/commit-signing.md) |
 
@@ -193,6 +194,9 @@ or a skill (`.agents/skills/<name>/SKILL.md`) — nothing here is new content.
 - [Temporary patches and hacks](upkeep-and-admin/temporary-patches-and-hacks.md) — every
   workaround in the config that exists because of a third-party bug, and
   the condition for removing each.
+- [VS Code webview error](upkeep-and-admin/vscode-webview-error.md) — an extension's
+  panel fails to load ("Could not register service worker") after a switch
+  upgraded VS Code.
 - [Maintenance schedule](upkeep-and-admin/maintenance-schedule.md) — the fleet's keys,
   credentials, and certificates that have an actual expiry, rotation
   cadence, or silent-breakage property; tended by skill

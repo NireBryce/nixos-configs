@@ -19,11 +19,11 @@ original date. A page not yet committed counts as created today. A
 
 | Page | Path | Created |
 |---|---|---|
+| [VS Code webviews fail to load after an upgrade](../upkeep-and-admin/vscode-webview-error.md) | `wiki/upkeep-and-admin/vscode-webview-error.md` | 2026-12-31 |
 | [Rust toolchain](../config-structure/rust-toolchain.md) | `wiki/config-structure/rust-toolchain.md` | 2026-12-22 |
 | [Writing style guide](../llm-aided-dev/writing-style-guide.md) | `wiki/llm-aided-dev/writing-style-guide.md` | 2026-12-20 |
 | [Claude language examples](../llm-aided-dev/claude-language-examples.md) | `wiki/llm-aided-dev/claude-language-examples.md` | 2026-12-20 |
 | [How the repo remembers things](memory.md) | `wiki/meta/memory.md` | 2026-12-15 |
-| [60. A session-start line that says a safety net is off is a finding](../agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md) | `wiki/agent-lessons-learned/60-a-session-start-line-that-says-a-safety-net-is-off.md` | 2026-12-15 |
 
 <!-- /generated -->
 
