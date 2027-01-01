@@ -528,6 +528,33 @@ class Commit(Base):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.committed(), ["d/f"])
 
+    def test_the_current_directory_and_its_parent_commit(self):
+        # "z" sorts after "f", so a listing of d starts with a file.
+        (self.repo / "d" / "z").mkdir(parents=True)
+        (self.repo / "d" / "f").write_text("x\n")
+        (self.repo / "d" / "z" / "g").write_text("x\n")
+        git(self.repo, "add", "d")
+        self._commit_only("d")
+        for number, (cwd, path) in enumerate((
+                (self.repo / "d", "."), (self.repo / "d" / "z", ".."),
+                (self.repo, "."), (self.repo, str(self.repo / "d")))):
+            with self.subTest(cwd=cwd, path=path):
+                (self.repo / "d" / "f").write_text(f"{number}\n")
+                result = self.ship("commit", "--", path, stdin=self.MSG, cwd=cwd)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("d/f", self.committed())
+
+    def test_a_file_replaced_by_the_current_directory_is_refused(self):
+        (self.repo / "d").write_text("x\n")
+        git(self.repo, "add", "d")
+        self._commit_only("d")
+        (self.repo / "d").unlink()
+        (self.repo / "d").mkdir()
+        (self.repo / "d" / "f").write_text("x\n")
+        result = self.ship("commit", "--", ".", stdin=self.MSG, cwd=self.repo / "d")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("changed type", result.stderr)
+
     def test_deletions_and_renames_commit(self):
         for name in ("gone", "before"):
             (self.repo / name).write_text(f"{name}\n")

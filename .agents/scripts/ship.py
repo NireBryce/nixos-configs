@@ -198,12 +198,22 @@ def undone_untracks(paths):
 def type_changed(path):
     """True when `path` is a directory in the work tree but a file or symlink
     in HEAD, or a file or symlink in the work tree but a directory in HEAD.
-    Relative to the cwd, like the pathspec itself. A trailing slash is
-    dropped first: `ls-tree HEAD -- d/` lists d's contents, not d."""
+    Relative to the cwd, like the pathspec itself. git is asked by the name
+    from the top of the repository, because `ls-tree HEAD -- .` and
+    `ls-tree HEAD -- d/` list what a directory holds, not the directory."""
     path = path.rstrip("/") or path
-    entry = out(["git", "ls-tree", "HEAD", "--", path]) or ""
+    top = out(["git", "rev-parse", "--show-toplevel"])
+    if top is None or not os.path.lexists(path):
+        return False
+    full = os.path.abspath(path)
+    if os.path.isabs(path):
+        # git's top has its symlinks resolved, so resolve them here too.
+        full = os.path.join(os.path.realpath(os.path.dirname(full)),
+                            os.path.basename(full))
+    name = os.path.relpath(full, top)
+    entry = out(["git", "ls-tree", "--full-tree", "HEAD", "--", name]) or ""
     kind = entry.split(" ", 2)[1:2]
-    if not kind or not os.path.lexists(path):
+    if name == "." or not kind:
         return False
     is_dir = os.path.isdir(path) and not os.path.islink(path)
     return (kind == ["blob"] and is_dir) or (kind == ["tree"] and not is_dir)
