@@ -19,7 +19,10 @@ recently: [recently-created.md](recently-created.md).
 
 | Page | Path | Last modified |
 |---|---|---|
+| [Wiki](../00-INDEX.md) | `wiki/00-INDEX.md` | 2026-12-31 |
 | [Where skills live, and how an agent loads one](../llm-aided-dev/skill-locations.md) | `wiki/llm-aided-dev/skill-locations.md` | 2026-12-31 |
+| [Fleet maintenance](../upkeep-and-admin/maintenance.md) | `wiki/upkeep-and-admin/maintenance.md` | 2026-12-31 |
+| [VS Code webviews fail to load after an upgrade](../upkeep-and-admin/vscode-webview-error.md) | `wiki/upkeep-and-admin/vscode-webview-error.md` | 2026-12-31 |
 | [Monitoring the QNAP (`ts-hive`)](../homelab/qnap-monitoring.md) | `wiki/homelab/qnap-monitoring.md` | 2026-12-30 |
 | [Temporary patches and hacks](../upkeep-and-admin/temporary-patches-and-hacks.md) | `wiki/upkeep-and-admin/temporary-patches-and-hacks.md` | 2026-12-30 |
 | [Recently introduced concepts](../concepts/recent.md) | `wiki/concepts/recent.md` | 2026-12-29 |
@@ -31,9 +34,6 @@ recently: [recently-created.md](recently-created.md).
 | [Claude Code cloud sessions: plan and runbook](../llm-aided-dev/cloud-sessions.md) | `wiki/llm-aided-dev/cloud-sessions.md` | 2026-12-26 |
 | [Traps & skills](traps-and-skills.md) | `wiki/meta/traps-and-skills.md` | 2026-12-26 |
 | [`flake.lock` updates](../upkeep-and-admin/flake-lock-weekly-bump.md) | `wiki/upkeep-and-admin/flake-lock-weekly-bump.md` | 2026-12-26 |
-| [Fleet maintenance](../upkeep-and-admin/maintenance.md) | `wiki/upkeep-and-admin/maintenance.md` | 2026-12-26 |
-| [52. A step that deletes by name takes the name from verified facts](../agent-lessons-learned/52-derive-deletes-from-verified-facts.md) | `wiki/agent-lessons-learned/52-derive-deletes-from-verified-facts.md` | 2026-12-25 |
-| [Concepts glossary](../concepts/glossary.md) | `wiki/concepts/glossary.md` | 2026-12-25 |
 
 <!-- /generated -->
 
