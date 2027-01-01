@@ -157,7 +157,27 @@ def cmd_commit(args):
             "`git diff --cached --name-only` lists only what you mean, then "
             "`git commit -F <msgfile>` with the trailer in the message. To "
             "keep tracking it, `git add` it and run this again.")
+    unadded = untracked_under(paths)
+    if unadded is None:
+        sys.exit("cannot list the untracked files from git; nothing was committed")
+    if unadded:
+        listed = ", ".join(unadded[:4]) + (
+            f" and {len(unadded) - 4} more" if len(unadded) > 4 else "")
+        sys.exit(
+            f"refusing: {listed} not tracked, so `git commit -- <path>` would "
+            "leave it out. To commit it, `git add` it and run this again. To "
+            "leave it out, name the files to commit instead of their directory.")
     return run(["git", "commit", "-F", "-", "--", *paths], input=msg).returncode
+
+
+def untracked_under(paths):
+    """The files under `paths` that git neither tracks nor ignores, or None
+    when git fails. `git commit -- <directory>` skips them and exits 0."""
+    names = out(["git", "ls-files", "--others", "--exclude-standard", "-z",
+                 "--", *paths])
+    if names is None:
+        return None
+    return [name for name in names.split("\0") if name]
 
 
 def undone_untracks(paths):
