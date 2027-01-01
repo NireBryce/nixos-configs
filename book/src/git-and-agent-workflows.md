@@ -81,6 +81,8 @@ The helper:
   through a PR;
 - refuses a path that was untracked with `git rm --cached` and is still on disk,
   because `git commit -- <path>` would track it again;
+- refuses a directory that holds a file which git neither tracks nor ignores,
+  because `git commit -- <path>` would leave the file out and exit 0;
 - appends `Co-Authored-By: <agent>` (default `Claude`, or `--agent <name>`)
   unless the message already has one;
 - warns when that trailer carries an email or a model name.

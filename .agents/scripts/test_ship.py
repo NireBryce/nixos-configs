@@ -496,6 +496,38 @@ class Commit(Base):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("still on disk", result.stderr)
 
+    def test_an_untracked_file_under_a_named_directory_is_refused(self):
+        # `git commit -- <directory>` skips the file and exits 0.
+        (self.repo / "d").mkdir()
+        (self.repo / "d" / "f").write_text("x\n")
+        git(self.repo, "add", "d")
+        self._commit_only("d")
+        (self.repo / "d" / "f").write_text("y\n")
+        (self.repo / "d" / "caf\u00e9.md").write_text("x\n")
+        head = git(self.repo, "rev-parse", "HEAD")
+        for cwd, paths in ((self.repo, ("d",)), (self.repo / "d", ("../d",))):
+            with self.subTest(paths=paths):
+                result = self.ship("commit", "--", *paths, stdin=self.MSG, cwd=cwd)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("caf\u00e9.md", result.stderr)
+                self.assertIn("not tracked", result.stderr)
+                self.assertEqual(git(self.repo, "rev-parse", "HEAD"), head)
+        # Naming the tracked file says that the other one stays out.
+        result = self.ship("commit", "--", "d/f", stdin=self.MSG)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.committed(), ["d/f"])
+
+    def test_an_ignored_file_under_a_named_directory_is_left_out(self):
+        (self.repo / "d").mkdir()
+        (self.repo / "d" / "f").write_text("x\n")
+        (self.repo / "d" / "f.log").write_text("x\n")
+        (self.repo / ".git" / "info").mkdir(exist_ok=True)
+        (self.repo / ".git" / "info" / "exclude").write_text("*.log\n")
+        git(self.repo, "add", "d")
+        result = self.ship("commit", "--", "d", stdin=self.MSG)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.committed(), ["d/f"])
+
     def test_deletions_and_renames_commit(self):
         for name in ("gone", "before"):
             (self.repo / name).write_text(f"{name}\n")
